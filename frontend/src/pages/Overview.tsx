@@ -2,6 +2,7 @@ import { ArrowRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { Dawn } from '../components/Dawn';
 import { FieldSwipe } from '../components/FieldSwipe';
+import { Impact } from '../components/Impact';
 import { Note, RankList, SampleNote, Split } from '../components/ui';
 import { SOURCES, type Pair } from '../data';
 import { Num } from '../motion';
@@ -58,6 +59,8 @@ export function Overview() {
         <Note>{t('A result here is a what-if, never a forecast or a recommendation. The farmer decides.', 'এখানকার ফলাফল কল্পিত পরিস্থিতি, পূর্বাভাস বা সুপারিশ নয়। সিদ্ধান্ত কৃষকের।')}</Note>
         <dl className="limits">{LIMITS.map(x => <div key={x.title[0]}><dt>{L(x.title)}</dt><dd>{L(x.text)}</dd></div>)}</dl>
       </Split>
+
+      <Impact />
 
       <Split title={t('Goals it aims to support.', 'যে লক্ষ্যে সহায়তা করতে চায়।')} lead={t('UN Sustainable Development Goals', 'জাতিসংঘের টেকসই উন্নয়ন লক্ষ্য')}>
         <ul className="sdgs">{SDGS.map(s => <li key={s.no}><b>{n(s.no)}</b><span>{L(s.name)}</span><small>{L(s.text)}</small></li>)}</ul>
