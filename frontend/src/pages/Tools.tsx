@@ -11,7 +11,7 @@ export function Field() {
   const p = PLOTS[plot];
   return (
     <>
-      <PageHead title={t('Your field', 'আপনার জমি')}>{t('Choose a plot and confirm what the soil report says.', 'জমি বেছে নিন এবং মাটির রিপোর্ট নিশ্চিত করুন।')}</PageHead>
+      <PageHead art="field" title={t('Your field', 'আপনার জমি')}>{t('Choose a plot and confirm what the soil report says.', 'জমি বেছে নিন এবং মাটির রিপোর্ট নিশ্চিত করুন।')}</PageHead>
       <div className="wrap grid2">
         <section className="panel">
           <svg className="plots" viewBox="-4 -4 628 348" role="group" aria-label={t('Sample plot map', 'নমুনা জমির মানচিত্র')}>
@@ -43,7 +43,7 @@ export function Climate() {
   const { t } = useApp();
   return (
     <>
-      <PageHead title={t('Climate record', 'জলবায়ুর রেকর্ড')}>{t('NASA POWER, 25.07°N 91.40°E, 1995 to 2024. Area estimates, not a gauge in your field.', 'নাসা পাওয়ার, ২৫.০৭°উ ৯১.৪০°পূ, ১৯৯৫ থেকে ২০২৪। এলাকার অনুমান, জমির যন্ত্রের মাপ নয়।')}</PageHead>
+      <PageHead art="climate" title={t('Climate record', 'জলবায়ুর রেকর্ড')}>{t('NASA POWER, 25.07°N 91.40°E, 1995 to 2024. Area estimates, not a gauge in your field.', 'নাসা পাওয়ার, ২৫.০৭°উ ৯১.৪০°পূ, ১৯৯৫ থেকে ২০২৪। এলাকার অনুমান, জমির যন্ত্রের মাপ নয়।')}</PageHead>
       <div className="wrap stack">
         <section className="panel"><h2>{t('Yearly rainfall, mm', 'বার্ষিক বৃষ্টি, মিমি')}</h2><RainByYear /><Note>{t('Values jump after 2015. Part of this rise may come from a change in the data source, so check it against local gauges before calling it a trend.', '২০১৫ সালের পর মান হঠাৎ বেড়েছে। এর কিছু অংশ ডেটার উৎস বদলের কারণে হতে পারে, তাই প্রবণতা বলার আগে স্থানীয় মাপে মেলান।')}</Note></section>
         <div className="grid2 flush">
@@ -64,7 +64,7 @@ export function Planner() {
   const used = (place(plan) ?? []).reduce((a, p) => a + p.end - p.start, 0);
   return (
     <>
-      <PageHead title={t('Rotation planner', 'ফসল-চক্র প্ল্যানার')}>{t('Add crops in order. Each goes into its next open season.', 'ক্রম অনুযায়ী ফসল যোগ করুন। প্রতিটি পরের খালি মৌসুমে বসবে।')}</PageHead>
+      <PageHead art="planner" title={t('Rotation planner', 'ফসল-চক্র প্ল্যানার')}>{t('Add crops in order. Each goes into its next open season.', 'ক্রম অনুযায়ী ফসল যোগ করুন। প্রতিটি পরের খালি মৌসুমে বসবে।')}</PageHead>
       <div className="wrap stack">
         <section className="panel">
           <Timeline crops={plan} />
@@ -87,7 +87,7 @@ export function Compare() {
   const presets: [string, number[]][] = [[t('Save water', 'পানি বাঁচাই'), [20, 40, 30, 0, 10]], [t('Earn more', 'বেশি আয়'), [20, 20, 20, 0, 40]], [t('Balanced', 'সুষম'), DEFAULT_WEIGHTS]];
   return (
     <>
-      <PageHead title={t('Compare rotations', 'ফসল-চক্র তুলনা')}>{t('Say how much each thing matters to you. The ranking updates as you move a slider.', 'কোনটি কত গুরুত্বপূর্ণ ঠিক করুন। স্লাইডার সরালেই ক্রম বদলাবে।')}</PageHead>
+      <PageHead art="compare" title={t('Compare rotations', 'ফসল-চক্র তুলনা')}>{t('Say how much each thing matters to you. The ranking updates as you move a slider.', 'কোনটি কত গুরুত্বপূর্ণ ঠিক করুন। স্লাইডার সরালেই ক্রম বদলাবে।')}</PageHead>
       <div className="wrap stack">
         <div className="grid2 flush">
           <section className="panel" aria-live="polite"><RankList /></section>
@@ -108,10 +108,10 @@ export function Stress() {
   const [line, setLine] = useState(70);
   const rows = useRef<HTMLTableSectionElement>(null);
   useFlip(rows, ranked(weights, drop).map(r => r.id).join());
-  if (!weights.some(w => w > 0)) return <><PageHead title={t('Stress test', 'ঝুঁকি পরীক্ষা')}>{t('Raise at least one priority on the Compare page first.', 'আগে তুলনা পাতায় অন্তত একটি অগ্রাধিকার বাড়ান।')}</PageHead><div className="wrap stack" /></>;
+  if (!weights.some(w => w > 0)) return <><PageHead art="stress" title={t('Stress test', 'ঝুঁকি পরীক্ষা')}>{t('Raise at least one priority on the Compare page first.', 'আগে তুলনা পাতায় অন্তত একটি অগ্রাধিকার বাড়ান।')}</PageHead><div className="wrap stack" /></>;
   return (
     <>
-      <PageHead title={t('Stress test', 'ঝুঁকি পরীক্ষা')}>{t('See what happens if rainfall drops. This is a what-if, not a forecast.', 'বৃষ্টি কমলে কী হয় দেখুন। এটি পূর্বাভাস নয়, কল্পিত পরিস্থিতি।')}</PageHead>
+      <PageHead art="stress" title={t('Stress test', 'ঝুঁকি পরীক্ষা')}>{t('See what happens if rainfall drops. This is a what-if, not a forecast.', 'বৃষ্টি কমলে কী হয় দেখুন। এটি পূর্বাভাস নয়, কল্পিত পরিস্থিতি।')}</PageHead>
       <div className="wrap stack"><section className="panel">
         <div className="weather"><Rain count={Math.round(60 * (1 - drop / 100))} /><i className="sun" style={{ opacity: 0.25 + drop / 60 }} aria-hidden /><span className="mono">{drop ? `${t('Rain −', 'বৃষ্টি −')}${n(drop)}%` : t('Normal rain', 'স্বাভাবিক বৃষ্টি')}</span></div>
         <div className="actions" role="group" aria-label={t('Rainfall change', 'বৃষ্টির পরিবর্তন')}>{DROPS.map(d => <button key={d} className="btn ghost" aria-pressed={d === drop} onClick={() => setDrop(d)}>{d ? `${t('Rain −', 'বৃষ্টি −')}${n(d)}%` : t('Normal rain', 'স্বাভাবিক বৃষ্টি')}</button>)}</div>
@@ -143,7 +143,7 @@ export function Ask() {
   const top = ranked(weights)[0];
   return (
     <>
-      <PageHead title={t('Ask AgroOrbit', 'অ্যাগ্রোঅরবিটকে জিজ্ঞাসা')}>{t('Ask in English or Bangla. Replies are scripted from the sample scores; no AI model is connected.', 'বাংলা বা ইংরেজিতে জিজ্ঞাসা করুন। উত্তর নমুনা স্কোর থেকে আগে লেখা; কোনো এআই মডেল যুক্ত নেই।')}</PageHead>
+      <PageHead art="ask" title={t('Ask AgroOrbit', 'অ্যাগ্রোঅরবিটকে জিজ্ঞাসা')}>{t('Ask in English or Bangla. Replies are scripted from the sample scores; no AI model is connected.', 'বাংলা বা ইংরেজিতে জিজ্ঞাসা করুন। উত্তর নমুনা স্কোর থেকে আগে লেখা; কোনো এআই মডেল যুক্ত নেই।')}</PageHead>
       <div className="wrap ask"><section className="panel">
         <div className="chat" ref={log} role="log" aria-live="polite">{chat.length ? chat.map((m, i) => <p key={i} className={`msg ${m.from}`}>{m.text}</p>) : <p className="msg app">{t('Ask about the ranking, water, less rain or data sources.', 'ক্রম, পানি, কম বৃষ্টি বা তথ্যের উৎস নিয়ে জিজ্ঞাসা করুন।')}</p>}{waiting > 0 && <p className="msg app dots" aria-label={t('Replying', 'উত্তর আসছে')}><i /><i /><i /></p>}</div>
         <div className="actions">{ideas.map(q => <button key={q} className="btn ghost" onClick={() => ask(q)}>{q}</button>)}</div>

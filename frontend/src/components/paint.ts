@@ -100,21 +100,12 @@ function plant(g: G, crop: CropId, p: number, x: number, y: number, s: number, s
 
 function land(g: G, w: number, h: number, top: number, side: Side, s: Scene, x0: number, x1: number) {
   const { time } = s, wet = Math.min(1, s.rain / 600), H = h - top, at = (t: number) => top + H * t ** 1.6, k = Math.min(1, h / 420);
-  const flooded = !side.crop && s.wetness > 0.8;
-  g.fillStyle = flooded ? down(g, top, h, mix([204, 214, 193], [150, 172, 174], wet), mix([96, 158, 160], [86, 126, 138], wet), '#3f7778')
-    : side.crop ? down(g, top, h, mix([140, 166, 94], [114, 148, 94], wet), mix([104, 98, 56], [82, 88, 58], wet), mix([84, 63, 40], [60, 56, 42], s.wetness))
-    : down(g, top, h, '#dfc986', mix([176, 180, 94], [134, 164, 88], s.wetness), mix([104, 132, 62], [72, 116, 60], s.wetness));
+  g.fillStyle = side.crop ? down(g, top, h, mix([140, 166, 94], [114, 148, 94], wet), mix([104, 98, 56], [82, 88, 58], wet), mix([84, 63, 40], [60, 56, 42], s.wetness))
+    : down(g, top, h, mix([223, 201, 134], [156, 180, 110], wet), mix([176, 180, 94], [134, 164, 88], s.wetness), mix([104, 132, 62], [72, 116, 60], s.wetness));
   g.fillRect(0, top, w, H);
-  if (flooded) {
-    for (let i = 0; i < 34; i++) { const y = at(0.06 + rnd(i) * 0.92), l = (y - top) * 0.22 + 10, x = (rnd(i + 40) * w + Math.sin(time * 0.6 + i) * 9); g.strokeStyle = `rgba(255,255,255,${0.12 + 0.16 * Math.abs(Math.sin(time + i))})`; g.lineWidth = 1.4; g.beginPath(); g.ellipse(x, y, l, l * 0.1, 0, 0, Math.PI); g.stroke(); }
-    const lilies = Array.from({ length: 38 }, (_, i) => ({ i, t: 0.14 + rnd(i + 3) * 0.86, x: rnd(i + 90) * w })).sort((a, b) => a.t - b.t);
-    for (const { i, t, x } of lilies) {
-      const r = (6 + 24 * t) * k, y = at(t) + Math.sin(time * 1.1 + i) * 1.4;
-      oval(g, x, y + r * 0.06, r, r * 0.34, '#2c6a4b'); oval(g, x, y, r * 0.95, r * 0.29, i % 2 ? '#5fa567' : '#4a9460');
-      if (i % 3 === 0) { for (let q = 0; q < 7; q++) { const a = Math.PI * (1.1 + q * 0.133); g.fillStyle = q % 2 ? '#f7b4c6' : '#fde3e9'; g.beginPath(); g.ellipse(x + Math.cos(a) * r * 0.26, y - r * 0.12 + Math.sin(a) * r * 0.26, r * 0.28, r * 0.1, a, 0, 7); g.fill(); } oval(g, x, y - r * 0.12, r * 0.09, r * 0.08, '#f2c14e'); }
-    }
-  } else if (side.crop) {
-    g.strokeStyle = 'rgba(60,45,22,.2)'; for (let i = -16; i <= 16; i++) { g.lineWidth = 3 + Math.abs(i) * 0.3; g.beginPath(); g.moveTo(w / 2 + i * w * 0.033, top); g.lineTo(w / 2 + i * w * 0.14, h); g.stroke(); }
+  // The same plot lines on both sides: it is one piece of land, cropped or not.
+  g.strokeStyle = side.crop ? 'rgba(60,45,22,.2)' : 'rgba(72,88,34,.2)'; for (let i = -16; i <= 16; i++) { g.lineWidth = 3 + Math.abs(i) * 0.3; g.beginPath(); g.moveTo(w / 2 + i * w * 0.033, top); g.lineTo(w / 2 + i * w * 0.14, h); g.stroke(); }
+  if (side.crop) {
     const rows = 17;
     for (let r = 0; r < rows; r++) {
       const t = (r + 0.6) / rows, y = at(t), gap = (11 + 34 * t) * k, size = (14 + 76 * t ** 1.15) * k;
@@ -135,7 +126,7 @@ function land(g: G, w: number, h: number, top: number, side: Side, s: Scene, x0:
         if (rnd(seed + 8) > 0.94) oval(g, x + sway, y - size, 1.2 + 2 * t, 1.2 + 2 * t, ['#fff6da', '#f2b94a', '#d98ac0'][i % 3]);
       }
     }
-    for (const [fx, t] of [[0.16, 0.42], [0.84, 0.46], [0.38, 0.56], [0.66, 0.6]]) {
+    if (s.wetness < 0.8) for (const [fx, t] of [[0.16, 0.42], [0.84, 0.46], [0.38, 0.56], [0.66, 0.6]]) {
       const x = fx * w, y = at(t), r = (14 + 46 * t) * k;
       oval(g, x + r * 0.2, y + 2, r * 0.95, r * 0.15, 'rgba(60,60,25,.28)');
       const f = g.createLinearGradient(x - r, 0, x + r, 0); f.addColorStop(0, '#f2cf7c'); f.addColorStop(0.5, '#d8a650'); f.addColorStop(1, '#a87734'); g.fillStyle = f;
