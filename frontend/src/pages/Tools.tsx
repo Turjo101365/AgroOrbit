@@ -1,17 +1,18 @@
 import { Plus, Send } from 'lucide-react';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { ByMonth, Note, PageHead, RainByYear, RankList, SampleNote, Sequence, Timeline } from '../components/ui';
+import { SoilReport } from '../components/SoilReport';
 import { CLIMATE, CROP_IDS, CROPS, DROPS, FACTORS, PLOTS, ROTATIONS, type CropId, type Drop } from '../data';
 import { after, answer, margin, place, ranked, score, SLOTS } from '../lib';
 import { motionOn, Num, Rain, useFlip } from '../motion';
 import { DEFAULT_WEIGHTS, useApp } from '../state';
 
 export function Field() {
-  const { t, L, n, plot, setPlot, ph, setPh } = useApp();
+  const { t, L, n, plot, setPlot } = useApp();
   const p = PLOTS[plot];
   return (
     <>
-      <PageHead art="field" title={t('Your field', 'আপনার জমি')}>{t('Choose a plot and confirm what the soil report says.', 'জমি বেছে নিন এবং মাটির রিপোর্ট নিশ্চিত করুন।')}</PageHead>
+      <PageHead art="field" title={t('Your field', 'আপনার জমি')}>{t('Choose a plot and add a photo of its soil report.', 'জমি বেছে নিন এবং তার মাটির রিপোর্টের ছবি দিন।')}</PageHead>
       <div className="wrap grid2">
         <section className="panel">
           <svg className="plots" viewBox="-4 -4 628 348" role="group" aria-label={t('Sample plot map', 'নমুনা জমির মানচিত্র')}>
@@ -28,11 +29,8 @@ export function Field() {
           <p className="src">{t('Plots and field details are examples.', 'জমি ও তথ্যগুলো উদাহরণ।')}</p>
         </section>
         <section className="panel">
-          <h2>{t('Soil report', 'মাটির রিপোর্ট')}</h2>
-          {ph ? <><span className="badge ok">{t('Confirmed by you', 'আপনি নিশ্চিত করেছেন')}</span><p className="huge pop">{t('pH', 'পিএইচ')} {n(ph)}</p><button className="btn ghost" onClick={() => setPh(null)}>{t('Change pH', 'পিএইচ বদলান')}</button></>
-            : <><Note>{t('Two readings of the photo disagree. Which value is printed on your report?', 'ছবির দুটি পাঠ মেলেনি। আপনার রিপোর্টে কোনটি লেখা আছে?')}</Note><div className="actions">{[5.8, 5.3].map(v => <button key={v} className="btn ghost" onClick={() => setPh(v)}>{t('pH', 'পিএইচ')} {n(v)}</button>)}</div></>}
-          <dl className="facts"><dt>{t('Texture', 'বুনট')}</dt><dd>{t('Silty clay loam', 'পলি এঁটেল দোআঁশ')}</dd><dt>{t('Organic carbon', 'জৈব কার্বন')}</dt><dd>{n('1.1')}%</dd></dl>
-          <p className="src">{t('Example report. Photo reading is not connected, and pH does not change the sample scores.', 'উদাহরণ রিপোর্ট। ছবি পড়া চালু নেই, এবং পিএইচ নমুনা স্কোর বদলায় না।')}</p>
+          <h2>{t('Soil report', 'মাটির রিপোর্ট')} · {L(p.name)}</h2>
+          <SoilReport key={plot} />
         </section>
       </div>
     </>

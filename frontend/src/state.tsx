@@ -7,13 +7,16 @@ type Theme = 'light' | 'dark';
 type Setter<T> = Dispatch<SetStateAction<T>>;
 export interface Message { from: 'me' | 'app'; text: string }
 
+/** A farmer's own report for one plot. Values are text exactly as typed until saved. */
+export interface Soil { photo: string; name: string; ph: string; carbon: string; texture: string; done: boolean }
+
 interface App {
   lang: Lang; setLang: Setter<Lang>;
   theme: Theme; setTheme: Setter<Theme>;
   weights: number[]; setWeights: Setter<number[]>;
   motion: boolean; setMotion: Setter<boolean>;
   plot: number; setPlot: Setter<number>;
-  ph: number | null; setPh: Setter<number | null>;
+  soil: Partial<Record<number, Soil>>; setSoil: Setter<Partial<Record<number, Soil>>>;
   plan: CropId[]; setPlan: Setter<CropId[]>;
   chat: Message[]; setChat: Setter<Message[]>;
   t: (en: string, bn: string) => string;
@@ -34,7 +37,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [motion, setMotion] = useState(() => load('motion') !== 'off');
   const [weights, setWeights] = useState(DEFAULT_WEIGHTS);
   const [plot, setPlot] = useState(1);
-  const [ph, setPh] = useState<number | null>(null);
+  const [soil, setSoil] = useState<Partial<Record<number, Soil>>>({});
   const [plan, setPlan] = useState<CropId[]>(['aman', 'mung', 'boro']);
   const [chat, setChat] = useState<Message[]>([]);
 
@@ -49,11 +52,11 @@ export function AppProvider({ children }: { children: ReactNode }) {
   }, [motion]);
 
   const value = useMemo<App>(() => ({
-    lang, setLang, theme, setTheme, motion, setMotion, weights, setWeights, plot, setPlot, ph, setPh, plan, setPlan, chat, setChat,
+    lang, setLang, theme, setTheme, motion, setMotion, weights, setWeights, plot, setPlot, soil, setSoil, plan, setPlan, chat, setChat,
     t: (en, bn) => (lang === 'bn' ? bn : en),
     L: p => p[lang === 'bn' ? 1 : 0],
     n: x => (lang === 'bn' ? bnDigits(x) : String(x)),
-  }), [lang, theme, motion, weights, plot, ph, plan, chat]);
+  }), [lang, theme, motion, weights, plot, soil, plan, chat]);
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }
 

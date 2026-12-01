@@ -1,5 +1,5 @@
 // Frontend-only prototype: everything here is fixed. Rotation scores, stress drops,
-// plots and soil values are samples. Climate numbers are from NASA POWER.
+// and plots are samples. Soil values come only from the user. Climate numbers are from NASA POWER.
 
 export type Pair = readonly [en: string, bn: string];
 export type CropId = 'aman' | 'boro' | 'aus' | 'mustard' | 'mung' | 'wheat';
