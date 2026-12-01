@@ -4,9 +4,11 @@ import { CLIMATE, CROP_MONTHS, CROPS, MONTHS, type CropId, type Rotation } from 
 import { place, ranked, score } from '../lib';
 import { Num, useFlip } from '../motion';
 import { useApp } from '../state';
+import { Art, type ArtName } from './Art';
+import { Dawn } from './Dawn';
 
-export function PageHead({ title, children }: { title: string; children: ReactNode }) {
-  return <div className="page-head"><div className="wrap"><h1>{title}</h1><p>{children}</p></div></div>;
+export function PageHead({ art, title, children }: { art: ArtName; title: string; children: ReactNode }) {
+  return <><Dawn fixed /><div className="page-head"><div className="wrap"><div><h1>{title}</h1><p>{children}</p></div><Art name={art} /></div></div></>;
 }
 
 /** Reference layout: heading on the left, content on the right. */

@@ -48,7 +48,7 @@ export function Layout() {
           </div>
         </div>
       </header>
-      <main id="main" ref={main}><div key={pathname} className="page"><Outlet /></div></main>
+      <main id="main" ref={main}><div key={pathname} className={`page p-${pathname.slice(1) || 'home'}`}><Outlet /></div></main>
       <footer>
         <div className="wrap foot">
           <div><strong>{t('AgroOrbit', 'অ্যাগ্রোঅরবিট')}</strong><p>{t('Frontend prototype. Scores are samples and no AI model is connected.', 'ফ্রন্টএন্ড প্রোটোটাইপ। স্কোরগুলো নমুনা, কোনো এআই মডেল যুক্ত নেই।')}</p></div>

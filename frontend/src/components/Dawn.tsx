@@ -1,9 +1,9 @@
 import type { CSSProperties } from 'react';
 
 /** Decorative hero background: sunrise dome, rays, orbit arcs and drifting particles. */
-export function Dawn() {
+export function Dawn({ fixed = false }: { fixed?: boolean }) {
   return (
-    <div className="dawn" aria-hidden>
+    <div className={fixed ? 'dawn fixed' : 'dawn'} aria-hidden>
       <div className="rays">{Array.from({ length: 23 }, (_, i) => (
         <i key={i} style={{ '--a': `${(i - 11) * 4.6}deg`, '--h': `${62 + ((i * 37) % 38)}%`, '--w': `${26 + ((i * 29) % 50)}px`, '--d': `${-((i * 1.7) % 8)}s`, '--c': i % 3 === 1 ? 'var(--ray2)' : 'var(--ray1)' } as CSSProperties} />
       ))}</div>
