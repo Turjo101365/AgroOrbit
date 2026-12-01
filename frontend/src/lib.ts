@@ -51,7 +51,7 @@ export function growthAt(crops: CropId[], month: number): Growth | null {
 
 export const isBangla = (s: string): boolean => /[ঀ-৿]/.test(s);
 export const bnDigits = (s: string | number): string => String(s).replace(/\d/g, d => '০১২৩৪৫৬৭৮৯'[+d]);
-const enDigits = (s: string) => s.replace(/[০-৯]/g, d => String('০১২৩৪৫৬৭৮৯'.indexOf(d)));
+export const enDigits = (s: string) => s.replace(/[০-৯]/g, d => String('০১২৩৪৫৬৭৮৯'.indexOf(d)));
 
 /** Scripted reply. It reads the same sample scores as the screens; no AI model is involved. */
 export function answer(question: string, weights: number[]): string {

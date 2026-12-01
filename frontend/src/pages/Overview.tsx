@@ -8,7 +8,7 @@ import { Num } from '../motion';
 import { useApp } from '../state';
 
 const STEPS: { title: Pair; text: Pair; link: Pair; to: string }[] = [
-  { title: ['Pick your plot', 'জমি বেছে নিন'], text: ['Choose a plot and confirm the soil pH when two readings of the report disagree.', 'জমি বাছুন, আর রিপোর্টের দুটি পাঠ না মিললে পিএইচ নিশ্চিত করুন।'], link: ['Open Field', 'জমি খুলুন'], to: '/field' },
+  { title: ['Pick your plot', 'জমি বেছে নিন'], text: ['Choose a plot, upload a photo of its soil report and enter the values.', 'জমি বাছুন, মাটির রিপোর্টের ছবি আপলোড করুন এবং মানগুলো লিখুন।'], link: ['Open Field', 'জমি খুলুন'], to: '/field' },
   { title: ['Lay out the seasons', 'মৌসুম সাজান'], text: ['Add crops to a two-year calendar. A crop with no open season left is refused.', 'দুই বছরের পঞ্জিকায় ফসল যোগ করুন। খালি মৌসুম না থাকলে ফসল বসবে না।'], link: ['Open Planner', 'প্ল্যানার খুলুন'], to: '/planner' },
   { title: ['Say what matters', 'অগ্রাধিকার ঠিক করুন'], text: ['Weigh climate, water, soil, crop fit and income. The ranking follows you.', 'জলবায়ু, পানি, মাটি, উপযোগিতা ও আয়ের গুরুত্ব দিন। ক্রম সেই অনুযায়ী বদলাবে।'], link: ['Compare rotations', 'চক্র তুলনা করুন'], to: '/compare' },
   { title: ['Take away the rain', 'বৃষ্টি কমিয়ে দেখুন'], text: ['Cut rainfall by 10 to 40% and see which plans stay above your safe line.', 'বৃষ্টি ১০ থেকে ৪০% কমিয়ে দেখুন কোন পরিকল্পনা নিরাপদ সীমার উপরে থাকে।'], link: ['Run the stress test', 'ঝুঁকি পরীক্ষা করুন'], to: '/stress' },
