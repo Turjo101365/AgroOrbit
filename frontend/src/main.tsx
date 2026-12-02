@@ -6,6 +6,7 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { Layout } from './components/Layout';
+import { Health } from './pages/Health';
 import { Overview } from './pages/Overview';
 import { Ask, Climate, Compare, Field, Planner, Stress } from './pages/Tools';
 import { AppProvider } from './state';
@@ -22,6 +23,7 @@ createRoot(document.getElementById('root')!).render(
             <Route path="planner" element={<Planner />} />
             <Route path="compare" element={<Compare />} />
             <Route path="stress" element={<Stress />} />
+            <Route path="health" element={<Health />} />
             <Route path="ask" element={<Ask />} />
             <Route path="*" element={<Navigate to="/" replace />} />
           </Route>
