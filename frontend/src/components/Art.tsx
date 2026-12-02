@@ -3,7 +3,7 @@ import { CLIMATE, CROP_MONTHS, CROPS, DROPS, MONTHS, PLOTS, ROTATIONS } from '..
 import { after, place, ranked, score } from '../lib';
 import { useApp } from '../state';
 
-export type ArtName = 'field' | 'climate' | 'planner' | 'compare' | 'stress' | 'ask';
+export type ArtName = 'field' | 'climate' | 'planner' | 'compare' | 'stress' | 'ask' | 'health';
 const TINTS = ['#8fca7c', '#edc94c', '#b5d67a', '#5fb37a', '#dcb37a', '#7fc4b0'];
 const LINES = { now: '#8a8f86', a: '#2f9e63', b: '#d49320', c: '#9574c4' };
 const order = (i: number) => ({ '--i': i }) as CSSProperties;
@@ -94,11 +94,20 @@ function AskArt() {
   </>;
 }
 
-const ARTS = { field: FieldArt, climate: ClimateArt, planner: PlannerArt, compare: CompareArt, stress: StressArt, ask: AskArt };
+/** A rice leaf under a magnifier: a sample disease check. */
+function HealthArt() {
+  return <g className="health-art">
+    <path d="M40 210C120 120 250 100 360 120C270 170 150 220 40 210Z" fill="#5f9440" /><path d="M44 208C150 170 260 135 356 121" stroke="#3f6e2c" strokeWidth="3" fill="none" />
+    {[[120, 178], [175, 160], [230, 146], [285, 134]].map(([x, y], i) => <path key={i} style={order(i)} className="spot" d={`M${x - 16} ${y}L${x} ${y - 7}L${x + 16} ${y}L${x} ${y + 7}Z`} fill="#8a5a2b" />)}
+    <g className="lens"><circle cx="230" cy="146" r="54" fill="#ffffff2e" stroke="currentColor" strokeWidth="9" /><path d="M268 184l52 52" stroke="currentColor" strokeWidth="16" strokeLinecap="round" /></g>
+  </g>;
+}
+
+const ARTS = { field: FieldArt, climate: ClimateArt, planner: PlannerArt, compare: CompareArt, stress: StressArt, ask: AskArt, health: HealthArt };
 export function Art({ name }: { name: ArtName }) {
   const { t, n } = useApp();
   const Draw = ARTS[name];
   // Everything drawn here is also on the page as text or a control, so it is hidden from screen readers.
-  const note = { field: t('Your chosen plot', 'আপনার বাছাই করা জমি'), climate: t(`Average rain by month, ${n(3494)} mm a year`, `মাসভিত্তিক গড় বৃষ্টি, বছরে ${n(3494)} মিমি`), planner: t('Outer ring year 1, inner ring year 2', 'বাইরের বলয় বছর ১, ভেতরের বলয় বছর ২'), compare: t('Sample scores, live', 'নমুনা স্কোর, সঙ্গে সঙ্গে'), stress: t('Sample score as rain falls', 'বৃষ্টি কমলে নমুনা স্কোর'), ask: t('Scripted reply, sample score', 'আগে লেখা উত্তর, নমুনা স্কোর') }[name];
+  const note = { field: t('Your chosen plot', 'আপনার বাছাই করা জমি'), climate: t(`Average rain by month, ${n(3494)} mm a year`, `মাসভিত্তিক গড় বৃষ্টি, বছরে ${n(3494)} মিমি`), planner: t('Outer ring year 1, inner ring year 2', 'বাইরের বলয় বছর ১, ভেতরের বলয় বছর ২'), compare: t('Sample scores, live', 'নমুনা স্কোর, সঙ্গে সঙ্গে'), stress: t('Sample score as rain falls', 'বৃষ্টি কমলে নমুনা স্কোর'), ask: t('Scripted reply, sample score', 'আগে লেখা উত্তর, নমুনা স্কোর'), health: t('Sample check, no photo is read', 'নমুনা পরীক্ষা, ছবি পড়া হয় না') }[name];
   return <figure className={`art art-${name}`} aria-hidden><svg viewBox="0 0 400 324"><Draw /></svg><figcaption>{note}</figcaption></figure>;
 }
