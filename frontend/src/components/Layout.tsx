@@ -25,7 +25,7 @@ export function Layout() {
   return (
     <>
       <a className="skip" href="#main">{t('Skip to content', 'মূল অংশে যান')}</a>
-      <div className="notice"><div className="wrap"><Info size={15} aria-hidden /><span><b>{t('Prototype', 'প্রোটোটাইপ')}</b> {t('Sample scores, no AI model connected', 'নমুনা স্কোর, কোনো এআই মডেল যুক্ত নেই')}</span></div></div>
+      <div className="notice" role="note"><div className="wrap"><Info size={18} aria-hidden /><span><b>{t('This is a frontend prototype. There is no backend.', 'এটি একটি ফ্রন্টএন্ড প্রোটোটাইপ। কোনো ব্যাকএন্ড নেই।')}</b> <small>{t('Sample scores, no server, database or AI model connected.', 'নমুনা স্কোর; কোনো সার্ভার, ডেটাবেস বা এআই মডেল যুক্ত নেই।')}</small></span></div></div>
       <Header />
       <main id="main" ref={main} tabIndex={-1}><div key={pathname} className={`page p-${pathname.slice(1) || 'home'}`}><Outlet /></div></main>
       <Footer />
