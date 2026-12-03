@@ -19,7 +19,7 @@
   <img src="docs/screens/overview.webp" width="1200" alt="AgroOrbit overview: &quot;Test next season before you plant it&quot; with a before/after field swipe">
 </p>
 
-**Contents:** [In 30 seconds](#in-30-seconds) · [How it works](#how-it-works) · [What's inside](#whats-inside) · [Tech stack](#tech-stack) · [Quick start](#quick-start) · [Project structure](#project-structure) · [Limitations](#limitations) · [Team](#team)
+**Contents:** [In 30 seconds](#in-30-seconds) · [How it works](#how-it-works) · [What's inside](#whats-inside) · [Screenshots](#screenshots) · [Tech stack](#tech-stack) · [Quick start](#quick-start) · [Project structure](#project-structure) · [Limitations](#limitations) · [Team](#team)
 
 ## In 30 seconds
 
@@ -46,6 +46,17 @@ flowchart LR
 | Farmers | Compare current vs. alternative rotations, re-weight climate / water / soil / crop fit / income, and see the season on a calendar |
 | Extension workers | Rainfall stress test with yield loss per plan, NASA POWER climate history and a crop-health photo mock-up |
 | Everyone | Illustrated before/after field swipe, scripted “Ask AgroOrbit” answers, Bangla ⇄ English and light ⇄ dark |
+
+## Screenshots
+
+Every page, one picture each. Captured from the live site.
+
+<table>
+<tr><td width="50%" valign="top"><img src="docs/screens/pages/overview.webp" alt="Overview"><br><sub><b>Overview</b></sub></td><td width="50%" valign="top"><img src="docs/screens/pages/field.webp" alt="Your field"><br><sub><b>Your field</b></sub></td></tr>
+<tr><td width="50%" valign="top"><img src="docs/screens/pages/climate.webp" alt="Climate (NASA POWER)"><br><sub><b>Climate (NASA POWER)</b></sub></td><td width="50%" valign="top"><img src="docs/screens/pages/planner.webp" alt="Season planner"><br><sub><b>Season planner</b></sub></td></tr>
+<tr><td width="50%" valign="top"><img src="docs/screens/pages/compare.webp" alt="Compare rotations"><br><sub><b>Compare rotations</b></sub></td><td width="50%" valign="top"><img src="docs/screens/pages/stress.webp" alt="Rainfall stress test"><br><sub><b>Rainfall stress test</b></sub></td></tr>
+<tr><td width="50%" valign="top"><img src="docs/screens/pages/health.webp" alt="Crop health"><br><sub><b>Crop health</b></sub></td><td width="50%" valign="top"><img src="docs/screens/pages/ask.webp" alt="Ask AgroOrbit"><br><sub><b>Ask AgroOrbit</b></sub></td></tr>
+</table>
 
 ## Tech stack
 
