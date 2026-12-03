@@ -1,1 +1,104 @@
-# AgroOrbit
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/brand/banner-dark.svg">
+  <img alt="AgroOrbit: Test next season before you plant it." src="docs/brand/banner-light.svg" width="100%">
+</picture>
+
+<p align="center"><b lang="bn">বোনার আগেই পরের মৌসুম যাচাই করুন</b><br><sub>"Test next season before you plant it."</sub></p>
+
+**A bilingual crop-rotation planner for Bangladeshi farmers, built by Team Last Call for Aethermind 2026 at BRAC University.** A farmer compares rotations for their own field, weights what matters to them, and stress-tests each plan against rainfall drops using 30 years of NASA POWER climate data.
+
+![Aethermind 2026: BRAC University](https://img.shields.io/badge/Aethermind%202026-BRAC%20University-0F766E) ![React: 19](https://img.shields.io/badge/React-19-1F1214?logo=react) ![TypeScript: strict](https://img.shields.io/badge/TypeScript-strict-1F1214?logo=typescript) ![Vite: build](https://img.shields.io/badge/Vite-build-1F1214?logo=vite) [![licence: MIT](https://img.shields.io/badge/licence-MIT-1F1214)](LICENSE)
+
+|  |  |
+| --- | --- |
+| **Live app** | <https://agroorbit-ljio.onrender.com> (English and Bangla; switch at the top right) |
+| **Event** | Aethermind 2026 · BRAC University |
+| **Repository** | https://github.com/Turjo101365/agroorbit |
+
+<p align="center">
+  <img src="docs/screens/overview.webp" width="1200" alt="AgroOrbit overview: &quot;Test next season before you plant it&quot; with a before/after field swipe">
+</p>
+
+**Contents:** [In 30 seconds](#in-30-seconds) · [How it works](#how-it-works) · [What's inside](#whats-inside) · [Tech stack](#tech-stack) · [Quick start](#quick-start) · [Project structure](#project-structure) · [Limitations](#limitations) · [Team](#team)
+
+## In 30 seconds
+
+- **The problem.** Farmers in flood- and drought-prone districts choose next season’s crops by habit, with no simple way to compare rotations or see which plan survives a weaker monsoon.
+- **What we built.** An eight-screen planner: field, climate, planner, compare, stress test, crop health and an “Ask AgroOrbit” helper.
+- **How it decides.** Rotations are scored on five factors the farmer can re-weight; the stress test shows yield loss under −10 % to −40 % rainfall and an Adaptation Margin.
+- **Where it stands.** Frontend prototype, live. Scores and stress drops are sample values; climate figures are real NASA POWER data for Sunamganj (25.07 N, 91.40 E, 1995–2024).
+
+## How it works
+
+```mermaid
+flowchart LR
+  A["Your field<br/>soil & water"] --> C["Score rotations<br/>5 weighted factors"]
+  B["NASA POWER<br/>30-year climate"] --> C
+  C --> D["Season planner<br/>half-month calendar"]
+  C --> E["Stress test<br/>−10 % … −40 % rain"]
+  E --> F["Adaptation Margin<br/>which plan holds up"]
+```
+
+## What's inside
+
+| For | What they get |
+| --- | --- |
+| Farmers | Compare current vs. alternative rotations, re-weight climate / water / soil / crop fit / income, and see the season on a calendar |
+| Extension workers | Rainfall stress test with yield loss per plan, NASA POWER climate history and a crop-health photo mock-up |
+| Everyone | Illustrated before/after field swipe, scripted “Ask AgroOrbit” answers, Bangla ⇄ English and light ⇄ dark |
+
+## Tech stack
+
+| Layer | Technology |
+| --- | --- |
+| Frontend | React 19, TypeScript, Vite, React Router 7, lucide-react |
+| Data | NASA POWER climate (fixed), sample rotation scores |
+| Hosting | Render static site (`render.yaml`), Vercel config included |
+
+## Quick start
+
+```bash
+cd frontend
+npm ci
+npm run dev      # http://localhost:5173
+npm run build    # production build in dist/
+```
+
+## Project structure
+
+```text
+frontend/
+├── src/data.ts        fixed data: crops, rotations, NASA POWER climate
+├── src/lib.ts         scoring, season placement, Adaptation Margin
+├── src/state.tsx      language, theme and shared choices
+├── src/pages/         Overview, Tools, Health
+└── src/components/    field scene, soil report, swipe, layout
+render.yaml            Render static-site blueprint
+```
+
+## Limitations
+
+- Frontend only: no server, database, API calls or AI model.
+- Rotation scores, stress drops and plots are illustrative samples; only the climate numbers are real.
+- The crop-health screen is a mock-up — photos are not analysed.
+
+## Team
+
+| Name | Role | GitHub |
+| --- | --- | --- |
+| Tanmoy Chowdhury Turjo | Team leader | [@Turjo101365](https://github.com/Turjo101365) |
+| Prottoy Saha Dip | Team member | [@ProttoyDip](https://github.com/ProttoyDip) |
+| S.M. Sao Mio Rashid Sakin | Team member | — |
+| Md. Thouhidul Islam | Team member | — |
+
+## Licence
+
+Released under the [MIT licence](LICENSE).
+
+## Acknowledgements
+
+Climate data: NASA POWER project. Visual structure follows the team’s earlier MeghBhed prototype.
+
+---
+
+<p align="center"><sub>Part of <a href="https://github.com/Turjo101365">Tanmoy Chowdhury Turjo</a>’s portfolio · <a href="https://turjo-portfolio.onrender.com">turjo-portfolio.onrender.com</a></sub></p>
