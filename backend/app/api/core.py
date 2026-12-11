@@ -16,7 +16,7 @@ from app.schemas import (CropOut, MarginRequest, PlaceRequest, PlanIn, PlanOut, 
                          SoilPatch)
 
 router = APIRouter()
-MAX_PHOTO = 8 * 1024 * 1024
+MAX_PHOTO = 10 * 1024 * 1024
 PHOTO_TYPES = {"image/jpeg": ".jpg", "image/png": ".png", "image/webp": ".webp"}
 
 
@@ -174,7 +174,7 @@ async def add_soil(plot_id: int, photo: UploadFile | None = File(None), ph: floa
             raise HTTPException(415, "Photo must be JPEG, PNG or WebP")
         blob = await photo.read(MAX_PHOTO + 1)
         if len(blob) > MAX_PHOTO:
-            raise HTTPException(413, "Photo is larger than 8 MB")
+            raise HTTPException(413, "Photo is larger than 10 MB")
         folder: Path = get_settings().upload_dir
         folder.mkdir(parents=True, exist_ok=True)
         name = f"{uuid.uuid4().hex}{ext}"

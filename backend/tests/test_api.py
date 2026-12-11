@@ -60,6 +60,8 @@ def test_plots_soil_and_plans(client):
     assert client.patch("/soil/9999", json={"confirmed": True}).status_code == 404
     check = client.post(f"/rotations/check?plot_id={p['id']}", json={"crops": ["aman", "mung", "boro"]}).json()
     assert check["allowed"] is False  # low land floods in the Aman season
+    canal = client.post("/rotations/check?plot_id=2", json={"crops": ["aman"]}).json()
+    assert canal["crops"][0]["checks"][0]["passed"] is True  # rice stands shallow water on medium-low land
     plan = client.post("/plans", json={"plot_id": p["id"], "crops": ["aman", "mustard", "boro"]}).json()
     assert client.get(f"/plans/{plan['id']}").json()["crops"] == ["aman", "mustard", "boro"]
     assert client.post("/plans", json={"crops": ["aus", "aus", "aus"]}).status_code == 422
@@ -92,4 +94,6 @@ def test_rl_without_policies_uses_rules(client):
     r = client.post("/rl/propose", json={"land_type": "low", "history": ["boro"]}).json()
     assert r["simulated"] is True and r["policy"] == "rules_only"
     assert all(p["allowed"] for p in r["proposals"])
+    full = client.post("/rl/propose", json={"plot_id": 1, "history": ["mung", "boro"]}).json()
+    assert full["proposals"][0]["crop"] != "fallow"  # a full plan still gets next-season ideas
     assert client.post("/rl/propose", json={"history": ["rice"]}).status_code == 422

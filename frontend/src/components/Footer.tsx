@@ -34,7 +34,7 @@ export function Footer() {
         <div className="foot-grid">
           <div className="foot-about">
             <Brand />
-            <p>{t('A frontend prototype for comparing crop rotations. Scores are samples, no AI model is connected, and the farmer decides.', 'ফসল-চক্র তুলনার একটি ফ্রন্টএন্ড প্রোটোটাইপ। স্কোরগুলো নমুনা, কোনো এআই মডেল যুক্ত নেই, সিদ্ধান্ত কৃষকের।')}</p>
+            <p>{t('A crop-rotation planner with a rule engine, a checked AI helper and an RL simulator. Scores are samples: rules score, AI explains, and the farmer decides.', 'নিয়ম ইঞ্জিন, যাচাই করা এআই সহকারী ও আরএল সিমুলেটরসহ ফসল-চক্র পরিকল্পনাকারী। স্কোরগুলো নমুনা; নিয়ম স্কোর দেয়, এআই ব্যাখ্যা করে, সিদ্ধান্ত কৃষকের।')}</p>
             <div className="foot-goals"><span>{t('UN goals it aims to support', 'জাতিসংঘের যে লক্ষ্যে সহায়তা করতে চায়')}</span><ul>{GOALS.map(([no, bg, fg]) => <li key={no} style={{ background: bg, color: fg }} aria-label={t(`SDG ${no}`, `এসডিজি ${n(no)}`)}>{n(no)}</li>)}</ul></div>
           </div>
           <nav aria-labelledby="foot-pages"><h3 id="foot-pages">{t('Explore', 'ঘুরে দেখুন')}</h3><ul>{NAV.map(x => <li key={x.to}><Link to={x.to}>{L(x.name)}</Link></li>)}</ul></nav>
