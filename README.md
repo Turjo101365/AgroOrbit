@@ -291,14 +291,44 @@ To point the site at your own backend, run the frontend with `VITE_API_URL=http:
 
 ## Deploy
 
-| Part | Where | Setup |
-|---|---|---|
-| Site | Vercel, from `frontend/` | Redeploys on every push to `main` |
-| Site (copy) | Render static site, from `render.yaml` | <https://agroorbit-ljio.onrender.com> |
-| API | Render web service, Singapore, free plan | Build `cd backend && pip install -r requirements-render.txt`, start `cd backend && uvicorn app.main:app --host 0.0.0.0 --port $PORT`, `PYTHON_VERSION=3.13.7` |
-| Database | Render PostgreSQL, free plan (`agroorbit-db`) | Set `DATABASE_URL` on the API to its internal URL; until then the API uses SQLite |
+Both parts redeploy on their own on every push to `main`.
 
-`requirements-render.txt` leaves out PyTorch and the ML libraries to fit the free plan.
+| Part | Service | URL |
+|---|---|---|
+| Site | Vercel project `agroorbit-prototype.last-call` | <https://agroorbit-prototypelast-call.vercel.app> |
+| API | Render web service `agroorbit-api` (Singapore, free plan) | <https://agroorbit-api-drgu.onrender.com> |
+| Database | Render PostgreSQL `agroorbit-db` (Singapore, free plan) | Internal only |
+
+### Site on Vercel
+
+| Setting | Value |
+|---|---|
+| Root directory | `frontend` |
+| Framework | Vite |
+| Build command | `npm run build` (type check, then build) |
+| Output directory | `dist` |
+| Routing | `frontend/vercel.json` sends every path to `index.html` |
+| Environment | `VITE_API_URL` is optional; without it the site uses the Render API |
+
+### API on Render
+
+| Setting | Value |
+|---|---|
+| Runtime | Python, `PYTHON_VERSION=3.13.7` |
+| Build command | `cd backend && pip install -r requirements-render.txt` |
+| Start command | `cd backend && uvicorn app.main:app --host 0.0.0.0 --port $PORT` |
+| Check | `GET /health` returns `{"status":"ok","database":"ok"}` |
+| Environment | `DATABASE_URL` (the database's internal URL), and optionally `NVIDIA_API_KEY` and `LANGSMITH_API_KEY` |
+
+`requirements-render.txt` leaves out PyTorch and the ML libraries so the build fits the free plan; next-crop ideas then come from the rule engine alone. On first start the API creates its tables and fills them with the sample data.
+
+### Connect the database
+
+1. In the Render dashboard, open `agroorbit-db` and copy the **Internal Database URL**.
+2. Open `agroorbit-api` → **Environment**, add `DATABASE_URL` with that value, and save. Render redeploys the API.
+3. Check `/health`. Until this is done the API uses SQLite on its own disk, and saved soil reports are lost on every deploy.
+
+Keys go only into the Render dashboard, never into the repository. Free plan notes: the API sleeps after about 15 minutes without traffic and takes up to a minute to wake, and the free database expires 30 days after it was created (10 January 2027).
 
 ## Configuration
 
