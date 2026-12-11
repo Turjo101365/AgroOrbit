@@ -31,7 +31,7 @@ async def lifespan(_: FastAPI):
 
 app = FastAPI(title="AgroOrbit API", version="0.1.0", lifespan=lifespan,
               description="Rules score. AI explains. RL proposes, rules decide. Sample scores and simulated results are labelled.")
-app.add_middleware(CORSMiddleware, allow_origins=get_settings().origins, allow_origin_regex=r"https://.*\.vercel\.app",
+app.add_middleware(CORSMiddleware, allow_origins=get_settings().origins, allow_origin_regex=r"https://[a-z0-9-]+\.(vercel\.app|onrender\.com)",
                    allow_methods=["*"], allow_headers=["*"])
 app.include_router(core.router)
 app.include_router(ai.router)

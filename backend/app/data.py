@@ -42,12 +42,12 @@ ROTATIONS = [
 ]
 
 PLOTS = [
-    dict(name_en="North plot", name_bn="উত্তর জমি", area_ha=0.42, land_type="medium-high", outline=[[0, 0], [205, 0], [180, 150], [0, 165]]),
-    dict(name_en="Canal plot", name_bn="খালের জমি", area_ha=0.36, land_type="medium-low", outline=[[217, 0], [440, 0], [408, 136], [192, 149]]),
-    dict(name_en="Home plot", name_bn="বাড়ির জমি", area_ha=0.28, land_type="high", outline=[[452, 0], [620, 0], [620, 122], [420, 135]]),
-    dict(name_en="East plot", name_bn="পূর্ব জমি", area_ha=0.51, land_type="low", outline=[[0, 177], [179, 162], [155, 340], [0, 340]]),
-    dict(name_en="Road plot", name_bn="রাস্তার জমি", area_ha=0.33, land_type="medium-high", outline=[[191, 161], [407, 148], [382, 340], [167, 340]]),
-    dict(name_en="Pond plot", name_bn="পুকুর জমি", area_ha=0.24, land_type="medium-low", outline=[[419, 147], [620, 134], [620, 340], [394, 340]]),
+    dict(name_en="North plot", name_bn="উত্তর জমি", area_ha=0.42, land_type="medium-high", irrigation=False, outline=[[0, 0], [205, 0], [180, 150], [0, 165]]),
+    dict(name_en="Canal plot", name_bn="খালের জমি", area_ha=0.36, land_type="medium-low", irrigation=True, outline=[[217, 0], [440, 0], [408, 136], [192, 149]]),
+    dict(name_en="Home plot", name_bn="বাড়ির জমি", area_ha=0.28, land_type="high", irrigation=True, outline=[[452, 0], [620, 0], [620, 122], [420, 135]]),
+    dict(name_en="East plot", name_bn="পূর্ব জমি", area_ha=0.51, land_type="low", irrigation=False, outline=[[0, 177], [179, 162], [155, 340], [0, 340]]),
+    dict(name_en="Road plot", name_bn="রাস্তার জমি", area_ha=0.33, land_type="medium-high", irrigation=False, outline=[[191, 161], [407, 148], [382, 340], [167, 340]]),
+    dict(name_en="Pond plot", name_bn="পুকুর জমি", area_ha=0.24, land_type="medium-low", irrigation=True, outline=[[419, 147], [620, 134], [620, 340], [394, 340]]),
 ]
 
 CLIMATE = dict(
