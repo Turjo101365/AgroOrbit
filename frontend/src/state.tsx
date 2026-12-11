@@ -5,10 +5,15 @@ import type { CropId, Pair } from './data';
 type Lang = 'en' | 'bn';
 type Theme = 'light' | 'dark';
 type Setter<T> = Dispatch<SetStateAction<T>>;
-export interface Message { from: 'me' | 'app'; text: string }
+export interface Message {
+  from: 'me' | 'app'; text: string;
+  /** Set on replies from the server agent. */
+  live?: { sources: { name: string; url: string }[]; checks: { name: string; passed: boolean }[]; model: boolean };
+  fallback?: boolean;
+}
 
 /** A farmer's own report for one plot. Values are text exactly as typed until saved. */
-export interface Soil { photo: string; name: string; ph: string; carbon: string; texture: string; done: boolean }
+export interface Soil { photo: string; name: string; ph: string; carbon: string; texture: string; done: boolean; server?: 'saving' | 'saved' | 'failed' }
 
 interface App {
   lang: Lang; setLang: Setter<Lang>;

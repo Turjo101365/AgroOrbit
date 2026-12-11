@@ -9,11 +9,13 @@ import { Layout } from './components/Layout';
 import { Health } from './pages/Health';
 import { Overview } from './pages/Overview';
 import { Ask, Climate, Compare, Field, Planner, Stress } from './pages/Tools';
+import { ApiProvider } from './api';
 import { AppProvider } from './state';
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <AppProvider>
+      <ApiProvider>
       <BrowserRouter>
         <Routes>
           <Route element={<Layout />}>
@@ -29,6 +31,7 @@ createRoot(document.getElementById('root')!).render(
           </Route>
         </Routes>
       </BrowserRouter>
+      </ApiProvider>
     </AppProvider>
   </StrictMode>,
 );

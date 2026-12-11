@@ -135,10 +135,14 @@ def land_check(crop: str, start: int, end: int, land_type: str) -> Check:
     c = data.CROPS[crop]
     wet = FLOOD_SLOTS.get(land_type, range(0))
     flooded = any((s % 24) in wet for s in range(start, end))
-    if flooded and not c["flood_tolerant"]:
+    shallow_ok = land_type == "medium-low" and crop in RICE  # transplanted rice stands shallow monsoon water
+    if flooded and not c["flood_tolerant"] and not shallow_ok:
         return Check("land", False, f"{c['name_en']} would be under monsoon flood on {land_type} land.",
                      f"{c['name_bn']} বর্ষার বন্যায় ডুবে যাবে।")
-    return Check("land", True, f"{land_type} land is clear of flood in this season.", "এই মৌসুমে জমি বন্যামুক্ত।")
+    if flooded:
+        return Check("land", True, f"{land_type.capitalize()} land takes shallow monsoon water, which rice stands.",
+                     "জমিতে বর্ষায় অল্প পানি ওঠে, ধান তা সহ্য করে।")
+    return Check("land", True, f"{land_type.capitalize()} land is clear of flood in this season.", "এই মৌসুমে জমি বন্যামুক্ত।")
 
 
 def water_check(crop: str, start: int, end: int, irrigation: bool, drop: int = 0) -> tuple[Check, float]:

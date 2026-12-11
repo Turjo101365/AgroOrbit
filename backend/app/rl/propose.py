@@ -34,7 +34,7 @@ def propose(db: Session, land_type: str, irrigation: bool, soil: engine.Soil | N
     obs, info = env.reset(seed=0, options={"history": history, "soil": soil})
     if history:  # start after the last crop the farmer grew
         placed = engine.place(history)
-        env.free = placed[-1].end if placed else 0
+        env.free = placed[-1].end % 24 if placed else 0  # the next season after the last harvest
         obs = env._obs()
     mask = env.action_masks()
     pols = latest_policies(db)

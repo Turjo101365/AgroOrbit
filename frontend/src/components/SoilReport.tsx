@@ -1,6 +1,7 @@
-import { Check, ImageUp, Pencil, Trash2 } from 'lucide-react';
+import { Check, CloudUpload, ImageUp, Loader, Pencil, Trash2 } from 'lucide-react';
+import { api, serverPlot, useApi } from '../api';
 import { useRef, useState, type DragEvent, type FormEvent } from 'react';
-import type { Pair } from '../data';
+import { PLOTS, type Pair } from '../data';
 import { enDigits } from '../lib';
 import { useApp, type Soil } from '../state';
 import { Note } from './ui';
@@ -13,6 +14,7 @@ type Problem = 'type' | 'size' | 'open' | null;
 /** The photo stays in this browser tab. Nothing reads it, so the values are typed by the farmer. */
 export function SoilReport() {
   const { t, L, n, plot, soil, setSoil } = useApp();
+  const { status, plots } = useApi();
   const [problem, setProblem] = useState<Problem>(null);
   const [over, setOver] = useState(false);
   const [checked, setChecked] = useState(false);
@@ -45,7 +47,22 @@ export function SoilReport() {
   const num = (v: string) => (/^\d+(\.\d+)?$/.test(enDigits(v.trim())) ? Number(enDigits(v.trim())) : NaN);
   const badPh = !s || !(num(s.ph) >= 3 && num(s.ph) <= 11);
   const badCarbon = !!s?.carbon.trim() && !(num(s.carbon) >= 0 && num(s.carbon) <= 60);
-  const submit = (e: FormEvent) => { e.preventDefault(); setChecked(true); if (!badPh && !badCarbon && s) save({ done: true, ph: String(num(s.ph)), carbon: s.carbon.trim() ? String(num(s.carbon)) : '' }); };
+  const upload = async (v: Soil) => {
+    const sp = serverPlot(plots, PLOTS[plot].name[0]);
+    if (status !== 'online' || !sp) return;
+    save({ server: 'saving' });
+    try {
+      const blob = v.photo ? await fetch(v.photo).then(r => r.blob()) : null;
+      await api.saveSoil(sp.id, blob, v.name, v.ph, v.carbon, v.texture);
+      save({ server: 'saved' });
+    } catch { save({ server: 'failed' }); }
+  };
+  const submit = (e: FormEvent) => {
+    e.preventDefault(); setChecked(true);
+    if (badPh || badCarbon || !s) return;
+    const v = { ...s, done: true, ph: String(num(s.ph)), carbon: s.carbon.trim() ? String(num(s.carbon)) : '', server: undefined };
+    save(v); void upload(v);
+  };
 
   const picker = <input ref={input} id="soil-photo" className="sr" type="file" accept="image/*" aria-label={t('Soil report photo', 'মাটির রিপোর্টের ছবি')} onChange={e => { void load(e.target.files?.[0]); e.target.value = ''; }} />;
   const error = <div role="alert">{problem && <Note>{{
@@ -65,7 +82,9 @@ export function SoilReport() {
       <small>{t(`JPG, PNG or WebP, up to ${MAX_MB} MB`, `জেপিজি, পিএনজি বা ওয়েবপি, সর্বোচ্চ ${n(MAX_MB)} এমবি`)}</small>
     </label>
     {error}
-    <p className="src">{t('The photo stays in this browser tab. It is not sent anywhere.', 'ছবিটি এই ব্রাউজার ট্যাবেই থাকে। কোথাও পাঠানো হয় না।')}</p>
+    <p className="src">{status === 'online'
+      ? t('When you save the values, the photo and values are sent to the AgroOrbit server for this plot.', 'তথ্য রাখলে ছবি ও তথ্য এই জমির জন্য অ্যাগ্রোঅরবিট সার্ভারে পাঠানো হয়।')
+      : t('The photo stays in this browser tab. It is not sent anywhere.', 'ছবিটি এই ব্রাউজার ট্যাবেই থাকে। কোথাও পাঠানো হয় না।')}</p>
   </>;
 
   return <>
@@ -78,7 +97,11 @@ export function SoilReport() {
     </figure>
     {error}
     {s.done ? <>
-      <span className="badge ok pop">{t('Entered by you', 'আপনার দেওয়া তথ্য')}</span>
+      <div className="actions"><span className="badge ok pop">{t('Entered by you', 'আপনার দেওয়া তথ্য')}</span>
+        {s.server === 'saving' && <span className="src-pill wait"><Loader size={13} aria-hidden className="spin" /> {t('Saving to the server…', 'সার্ভারে রাখা হচ্ছে…')}</span>}
+        {s.server === 'saved' && <span className="src-pill live pop"><CloudUpload size={13} aria-hidden /> {t('Saved and confirmed on the server', 'সার্ভারে রাখা ও নিশ্চিত')}</span>}
+        {s.server === 'failed' && <button type="button" className="src-pill bad" onClick={() => void upload(s)}>{t('Not saved. Try again', 'রাখা যায়নি। আবার চেষ্টা')}</button>}
+      </div>
       <dl className="facts">
         <dt>{t('pH', 'পিএইচ')}</dt><dd>{n(s.ph)}</dd>
         {s.texture && <><dt>{t('Texture', 'বুনট')}</dt><dd>{L(TEXTURES.find(x => x[0] === s.texture)!)}</dd></>}
@@ -94,6 +117,8 @@ export function SoilReport() {
       <small id="soil-carbon-err" className="err">{checked && badCarbon && t('Enter a percentage between 0 and 60, or leave it empty.', '০ থেকে ৬০-এর মধ্যে শতাংশ লিখুন, বা খালি রাখুন।')}</small>
       <button className="btn"><Check size={17} aria-hidden /> {t('Save values', 'তথ্য রাখুন')}</button>
     </form>}
-    <p className="src">{t('Automatic photo reading is not connected. These values do not change the sample scores and are cleared when you reload.', 'ছবি থেকে নিজে পড়া চালু নেই। এই তথ্য নমুনা স্কোর বদলায় না, এবং পাতা রিলোড করলে মুছে যায়।')}</p>
+    <p className="src">{status === 'online'
+      ? t('Saved values feed the soil check on the Planner page. Automatic photo reading is not connected yet.', 'রাখা তথ্য প্ল্যানার পাতার মাটি যাচাইয়ে ব্যবহার হয়। ছবি থেকে নিজে পড়া এখনও চালু নেই।')
+      : t('Automatic photo reading is not connected. Without the server these values are cleared when you reload.', 'ছবি থেকে নিজে পড়া চালু নেই। সার্ভার ছাড়া পাতা রিলোড করলে এই তথ্য মুছে যায়।')}</p>
   </>;
 }
