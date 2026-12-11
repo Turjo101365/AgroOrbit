@@ -78,3 +78,15 @@ Put keys only in `backend/.env`, which Git ignores. Without them everything stil
 | POST /agent/ask, GET /agent/runs/{id} | Agent answer with sources, checks and steps |
 | POST /rl/propose, GET /rl/policies | Next-crop proposals with rule checks; trained policies vs baselines |
 | GET /ml/baselines | Leave-one-year-out results |
+
+## Deployed
+
+Live at <https://agroorbit-api-drgu.onrender.com> (docs at `/docs`), a Render web service in Singapore that redeploys on every push to `main`.
+
+| Setting | Value |
+|---|---|
+| Build | `cd backend && pip install -r requirements-render.txt` |
+| Start | `cd backend && uvicorn app.main:app --host 0.0.0.0 --port $PORT` |
+| Env | `PYTHON_VERSION=3.13.7`; add `DATABASE_URL`, `NVIDIA_API_KEY`, `LANGSMITH_API_KEY` in the Render dashboard |
+
+`requirements-render.txt` leaves out PyTorch and the ML libraries to fit the free plan; `/rl/propose` then ranks next crops with the rule engine. CORS allows `localhost:5173` and any `*.vercel.app` or `*.onrender.com` site.
