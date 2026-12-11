@@ -92,13 +92,14 @@ There is no authentication; this is a public demo and all plots are samples.
 
 ## Screenshots
 
-Every page, one picture each, captured from the live site before the API was connected on 11 December 2026. The Ask page now also shows sources and checks under each answer, and the Planner shows the rule check and next-crop ideas.
+Every page, one picture each, captured from the live site on 11 December 2026 with the API connected. The last row shows the two server features: the Planner's rule check with next-crop ideas, and an answer from the agent with its source and checks.
 
 <table>
 <tr><td width="50%" valign="top"><img src="docs/screens/pages/overview.webp" alt="Overview"><br><sub><b>Overview</b></sub></td><td width="50%" valign="top"><img src="docs/screens/pages/field.webp" alt="Your field"><br><sub><b>Your field</b></sub></td></tr>
 <tr><td width="50%" valign="top"><img src="docs/screens/pages/climate.webp" alt="Climate (NASA POWER)"><br><sub><b>Climate (NASA POWER)</b></sub></td><td width="50%" valign="top"><img src="docs/screens/pages/planner.webp" alt="Season planner"><br><sub><b>Season planner</b></sub></td></tr>
 <tr><td width="50%" valign="top"><img src="docs/screens/pages/compare.webp" alt="Compare rotations"><br><sub><b>Compare rotations</b></sub></td><td width="50%" valign="top"><img src="docs/screens/pages/stress.webp" alt="Rainfall stress test"><br><sub><b>Rainfall stress test</b></sub></td></tr>
 <tr><td width="50%" valign="top"><img src="docs/screens/pages/health.webp" alt="Crop health"><br><sub><b>Crop health</b></sub></td><td width="50%" valign="top"><img src="docs/screens/pages/ask.webp" alt="Ask AgroOrbit"><br><sub><b>Ask AgroOrbit</b></sub></td></tr>
+<tr><td width="50%" valign="top"><img src="docs/screens/pages/planner-check.webp" alt="Planner: rule check on the Canal plot and what to plant next"><br><sub><b>Planner: rule check and next-crop ideas (server)</b></sub></td><td width="50%" valign="top"><img src="docs/screens/pages/ask-answer.webp" alt="Ask AgroOrbit: an answer with its source and three passing checks"><br><sub><b>Ask: checked answer with its source (server)</b></sub></td></tr>
 </table>
 
 ## Architecture
