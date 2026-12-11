@@ -1,0 +1,37 @@
+"""Settings read from the environment or a local .env file. Keys never live in the code."""
+from functools import lru_cache
+from pathlib import Path
+
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+ROOT = Path(__file__).resolve().parent.parent
+
+
+class Settings(BaseSettings):
+    model_config = SettingsConfigDict(env_file=ROOT / ".env", env_file_encoding="utf-8", extra="ignore")
+
+    database_url: str = f"sqlite:///{(ROOT / 'agroorbit.db').as_posix()}"
+    cors_origins: str = "http://localhost:5173"
+    upload_dir: Path = ROOT / "uploads"
+    policy_dir: Path = ROOT / "policies"
+    guide_dir: Path = ROOT / "data" / "guides"
+
+    nvidia_api_key: str = ""
+    nvidia_chat_model: str = "nvidia/llama-3.3-nemotron-super-49b-v1"
+    nvidia_embed_model: str = "nvidia/llama-3.2-nv-embedqa-1b-v2"
+
+    langsmith_api_key: str = ""
+    langsmith_project: str = "agroorbit"
+
+    @property
+    def has_llm(self) -> bool:
+        return bool(self.nvidia_api_key)
+
+    @property
+    def origins(self) -> list[str]:
+        return [o.strip() for o in self.cors_origins.split(",") if o.strip()]
+
+
+@lru_cache
+def get_settings() -> Settings:
+    return Settings()

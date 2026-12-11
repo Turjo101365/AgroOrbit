@@ -1,0 +1,8 @@
+.venv/
+.env
+*.db
+uploads/
+policies/
+ml_results.json
+__pycache__/
+.pytest_cache/

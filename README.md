@@ -19,7 +19,7 @@
   <img src="docs/screens/overview.webp" width="1200" alt="AgroOrbit overview: &quot;Test next season before you plant it&quot; with a before/after field swipe">
 </p>
 
-**Contents:** [In 30 seconds](#in-30-seconds) · [How it works](#how-it-works) · [What's inside](#whats-inside) · [Screenshots](#screenshots) · [Tech stack](#tech-stack) · [Design](#design) · [Quick start](#quick-start) · [Project structure](#project-structure) · [Limitations](#limitations) · [Team](#team)
+**Contents:** [In 30 seconds](#in-30-seconds) · [How it works](#how-it-works) · [What's inside](#whats-inside) · [Screenshots](#screenshots) · [Tech stack](#tech-stack) · [Design](#design) · [Quick start](#quick-start) · [Backend](#backend) · [Project structure](#project-structure) · [Limitations](#limitations) · [AI tools](#ai-tools-outside-tools-and-data) · [Team](#team)
 
 ## In 30 seconds
 
@@ -80,6 +80,12 @@ npm run dev      # http://localhost:5173
 npm run build    # production build in dist/
 ```
 
+## Backend
+
+Started on 11 December 2026, in [`backend/`](backend). FastAPI with SQLAlchemy (SQLite on a laptop, PostgreSQL when deployed), a rule engine ported from `frontend/src/lib.ts`, a LangChain guide search, a LangGraph agent that checks every number against the rule engine before answering, and a two-year farm simulator for RL (DQN, Double DQN, PPO, offline RL) in which the rule engine blocks any crop it refuses. Setup, keys and the API list: [backend/README.md](backend/README.md). Design: [docs/backend-design.md](docs/backend-design.md).
+
+Rules that hold everywhere: **rules score, AI explains; RL proposes, rules decide;** every answer shows its source; sample scores and simulated results stay labelled.
+
 ## Project structure
 
 ```text
@@ -89,14 +95,36 @@ frontend/
 ├── src/state.tsx      language, theme and shared choices
 ├── src/pages/         Overview, Tools, Health
 └── src/components/    field scene, soil report, swipe, layout
+backend/
+├── app/rules/         rule engine: placement, score, stress test, land, water, soil checks
+├── app/api/           FastAPI routes
+├── app/db/            tables and seed data
+├── app/agent/         LangChain retriever, LangGraph agent
+├── app/rl/            farm simulator and RL trainers
+├── app/ml/            LightGBM, XGBoost and logistic regression baselines
+└── tests/             pytest
 render.yaml            Render static-site blueprint
 ```
 
 ## Limitations
 
-- Frontend only: no server, database, API calls or AI model.
+- The live site is still the frontend prototype. The backend runs locally and is not yet connected to the site.
 - Rotation scores, stress drops and plots are illustrative samples; only the climate numbers are real.
 - The crop-health screen is a mock-up — photos are not analysed.
+
+## AI tools, outside tools and data
+
+Listed as required by Aethermind 2026 rule 7.2.
+
+- **Claude Code (Anthropic):** wrote most of the frontend and backend code, the pitch deck, the video animation and captions, and the thumbnail, directed by the team.
+- **ChatGPT (OpenAI):** early project planning. The first sample rotation scores came from this plan and are not field results.
+- **Cartesia:** synthetic voice in the pitch video.
+- **NVIDIA Nemotron (build.nvidia.com):** writes agent answers from rule engine results, only when the team's key is set. Never sets a score.
+- **LangChain, LangGraph, LangSmith:** guide search, the agent graph with verify and retry, and optional tracing.
+- **Open-source packages:** FastAPI, SQLAlchemy, Alembic, Gymnasium, PyTorch, Stable-Baselines3, sb3-contrib, scikit-learn, LightGBM, XGBoost, pytest, plus the frontend packages above.
+- **Data:** NASA POWER monthly data, 25.07 N 91.40 E, 1995 to 2024, stored as fixed numbers.
+
+RL and ML results come from a simulator, not from fields.
 
 ## Team
 
