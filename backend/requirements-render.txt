@@ -1,0 +1,14 @@
+# What the deployed API needs. Training (torch, Stable-Baselines3, LightGBM, XGBoost) runs on a laptop
+# with requirements.txt; without torch, /rl/propose ranks next crops with the rule engine alone.
+fastapi[standard]==0.167.0
+SQLAlchemy==2.1.10
+alembic==1.20.1
+pydantic-settings==2.16.4
+python-multipart==0.0.34
+psycopg[binary]==3.3.10
+langchain-core==1.9.4
+langgraph==1.3.2
+langsmith==0.16.12
+langchain-nvidia-ai-endpoints==1.5.0
+gymnasium==1.4.0
+numpy==2.5.5

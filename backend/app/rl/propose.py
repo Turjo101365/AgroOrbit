@@ -8,13 +8,13 @@ from sqlalchemy.orm import Session
 from app import data
 from app.config import get_settings
 from app.db import models as m
-from app.rl.agents import PPOPolicy, QPolicy
 from app.rl.env import CROP_IDS, FALLOW, FarmEnv
 from app.rules import engine
 
 
 @lru_cache(maxsize=8)
 def _load(name: str, file: str, mtime: float):
+    from app.rl.agents import PPOPolicy, QPolicy  # needs torch; the deployed API may run without it
     path = get_settings().policy_dir / file
     return PPOPolicy.load(path) if file.endswith(".zip") else QPolicy.load(path)
 
@@ -43,9 +43,12 @@ def propose(db: Session, land_type: str, irrigation: bool, soil: engine.Soil | N
         row = max(pols.values(), key=lambda r: r.mean_reward) if policy == "best" else pols.get(policy)
         if row is not None:
             path = get_settings().policy_dir / row.file_path
-            pol = _load(row.name, row.file_path, path.stat().st_mtime)
-            vals = pol.values(obs, mask)
-            used = row
+            try:
+                pol = _load(row.name, row.file_path, path.stat().st_mtime)
+                vals = pol.values(obs, mask)
+                used = row
+            except ImportError:
+                used = None
     if used is None:  # no trained policy: rank by the rule engine alone
         vals = np.full(len(mask), -np.inf)
         for a in np.flatnonzero(mask[:FALLOW]):

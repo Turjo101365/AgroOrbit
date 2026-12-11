@@ -1,4 +1,6 @@
-"""Agent and RL endpoints."""
+"""Agent, RL and ML endpoints."""
+import json
+
 from fastapi import APIRouter, Depends, HTTPException
 from fastapi.concurrency import run_in_threadpool
 from sqlalchemy import select
@@ -62,8 +64,9 @@ def policies(db: Session = Depends(get_db)):
 
 @router.get("/ml/baselines", tags=["ml"])
 def ml_baselines():
-    from app.ml.baselines import load
-    res = load()
+    from app.config import ROOT
+    path = ROOT / "ml_results.json"
+    res = json.loads(path.read_text()) if path.exists() else None
     if res is None:
         raise HTTPException(404, "Not trained yet. Run: python -m app.ml.baselines")
     return res
