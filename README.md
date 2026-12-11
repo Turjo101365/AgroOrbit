@@ -1,70 +1,98 @@
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/brand/banner-dark.svg">
-  <img alt="AgroOrbit: Test next season before you plant it." src="docs/brand/banner-light.svg" width="100%">
-</picture>
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/brand/banner-dark.svg">
+    <img alt="AgroOrbit: Test next season before you plant it." src="docs/brand/banner-light.svg" width="100%">
+  </picture>
+</p>
 
-<p align="center"><b lang="bn">বোনার আগেই পরের মৌসুম যাচাই করুন</b><br><sub>"Test next season before you plant it."</sub></p>
+<h1 align="center">AgroOrbit</h1>
 
-**A bilingual crop-rotation planner for Bangladeshi farmers, built by Team Last Call for Aethermind 2026 at BRAC University.** A farmer compares rotations for their own field, weights what matters to them, and stress-tests each plan against rainfall drops using 30 years of NASA POWER climate data.
+<p align="center"><b lang="bn">বোনার আগেই পরের মৌসুম যাচাই করুন</b><br>Test next season before you plant it: a bilingual crop-rotation planner for Bangladeshi farmers</p>
 
-![Aethermind 2026: BRAC University](https://img.shields.io/badge/Aethermind%202026-BRAC%20University-0F766E) ![React: 19](https://img.shields.io/badge/React-19-1F1214?logo=react) ![TypeScript: strict](https://img.shields.io/badge/TypeScript-strict-1F1214?logo=typescript) ![Vite: build](https://img.shields.io/badge/Vite-build-1F1214?logo=vite) ![FastAPI: backend](https://img.shields.io/badge/FastAPI-backend-1F1214?logo=fastapi) ![LangGraph: agent](https://img.shields.io/badge/LangGraph-agent-1F1214?logo=langchain) ![Designed with: Claude](https://img.shields.io/badge/Designed%20with-Claude-1F1214?logo=anthropic&logoColor=D97757) [![licence: MIT](https://img.shields.io/badge/licence-MIT-1F1214)](LICENSE)
+<p align="center">
+  <img src="https://img.shields.io/badge/React-19-20232A?logo=react&logoColor=61DAFB" alt="React 19">
+  <img src="https://img.shields.io/badge/TypeScript-strict-3178C6?logo=typescript&logoColor=white" alt="TypeScript strict">
+  <img src="https://img.shields.io/badge/python-3.13-3776AB?logo=python&logoColor=white" alt="Python 3.13">
+  <img src="https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white" alt="FastAPI">
+  <img src="https://img.shields.io/badge/LangGraph-agent-1C3C3C?logo=langchain&logoColor=white" alt="LangGraph agent">
+  <img src="https://img.shields.io/badge/tests-33%20passing-2ea44f" alt="33 tests passing">
+  <img src="https://img.shields.io/badge/API-live%20on%20Render-46E3B7?logo=render&logoColor=black" alt="API live on Render">
+  <img src="https://img.shields.io/badge/site-live%20on%20Vercel-000000?logo=vercel&logoColor=white" alt="Site live on Vercel">
+  <img src="https://img.shields.io/badge/license-MIT-blue" alt="MIT license">
+</p>
 
-|  |  |
-| --- | --- |
-| **Live app** | <https://agroorbit-prototypelast-call.vercel.app> (English and Bangla; switch at the top right). Also on Render: <https://agroorbit-ljio.onrender.com> |
+<p align="center">Built by Team Last Call for <b>Aethermind 2026</b> at BRAC University, Agriculture track.</p>
+
+| | |
+|---|---|
+| **Live site** | <https://agroorbit-prototypelast-call.vercel.app> (English and Bangla; switch at the top right) |
 | **Live API** | <https://agroorbit-api-drgu.onrender.com> · interactive docs at [`/docs`](https://agroorbit-api-drgu.onrender.com/docs) |
-| **Event** | Aethermind 2026 · BRAC University |
-| **Repository** | https://github.com/Turjo101365/agroorbit |
+| **Repository** | <https://github.com/Turjo101365/AgroOrbit> |
 
 <p align="center">
   <img src="docs/screens/overview.webp" width="1200" alt="AgroOrbit overview: &quot;Test next season before you plant it&quot; with a before/after field swipe">
 </p>
 
-**Contents:** [In 30 seconds](#in-30-seconds) · [How it works](#how-it-works) · [What's inside](#whats-inside) · [Screenshots](#screenshots) · [Tech stack](#tech-stack) · [Design](#design) · [Quick start](#quick-start) · [Backend](#backend) · [Project structure](#project-structure) · [Limitations](#limitations) · [AI tools](#ai-tools-outside-tools-and-data) · [Team](#team)
+## Contents
 
-## In 30 seconds
+- [Overview](#overview)
+- [Screenshots](#screenshots)
+- [Architecture](#architecture)
+- [Request lifecycle](#request-lifecycle)
+- [Rule engine](#rule-engine)
+- [Agent](#agent)
+- [Reinforcement learning](#reinforcement-learning)
+- [Results](#results)
+- [Quick start](#quick-start)
+- [Deploy](#deploy)
+- [Configuration](#configuration)
+- [Reliability](#reliability)
+- [Limitations](#limitations)
+- [Security and privacy](#security-and-privacy)
+- [AI disclosure](#ai-disclosure)
+- [Credits](#credits)
+- [Team](#team)
 
-- **The problem.** Farmers in flood- and drought-prone districts choose next season’s crops by habit, with no simple way to compare rotations or see which plan survives a weaker monsoon.
-- **What we built.** An eight-screen planner: field, climate, planner, compare, stress test, crop health and an “Ask AgroOrbit” helper.
-- **How it decides.** Rotations are scored on five factors the farmer can re-weight; the stress test shows yield loss under −10 % to −40 % rainfall and an Adaptation Margin.
-- **Where it stands.** Frontend and backend are both live and connected. The server rule engine scores rotations and checks each plan against the plot's flood risk, water and soil; a LangGraph agent answers questions with sources and checks every number; soil reports are saved to the database. Rotation scores are still sample values; climate figures are real NASA POWER data for Sunamganj (25.07 N, 91.40 E, 1995–2024).
+## Overview
 
-## How it works
+Farmers in flood- and drought-prone districts choose next season's crops by habit, with no simple way to compare rotations or to see which plan survives a weaker monsoon. AgroOrbit lets a farmer pick a plot, lay out two years of crops, say what matters to them, and test each plan against 10 to 40 % less rain. A rule engine makes every score; an AI agent only explains it, and every answer shows its source.
 
-```mermaid
-flowchart LR
-  A["Your field<br/>soil & water"] --> C["Score rotations<br/>5 weighted factors"]
-  B["NASA POWER<br/>30-year climate"] --> C
-  C --> D["Season planner<br/>half-month calendar"]
-  C --> E["Stress test<br/>−10 % … −40 % rain"]
-  E --> F["Adaptation Margin<br/>which plan holds up"]
-```
+Two rules hold everywhere: **rules score, AI explains**, and **RL proposes, rules decide**. Rotation scores are sample values; climate figures are real NASA POWER data for Sunamganj (25.07 N, 91.40 E, 1995 to 2024).
 
-Under the screens, the backend follows two rules: **rules score, AI explains**, and **RL proposes, rules decide**.
+### Key features
 
-```mermaid
-flowchart LR
-  UI["React site<br/>Vercel"] -->|HTTPS JSON| API["FastAPI<br/>Render"]
-  API --> R["Rule engine<br/>score · stress · flood · water · soil"]
-  API --> G["LangGraph agent<br/>detect → route → tools → draft → verify → answer"]
-  G --> R
-  G --> K["LangChain guide search<br/>with sources"]
-  API --> P["Next-crop proposals<br/>RL policy or rules, masked by rules"]
-  P --> R
-  API --> DB[("Database<br/>plots · soil reports · plans · agent runs")]
-```
+- **Eight screens:** overview, field, climate, planner, compare, stress test, crop health and Ask AgroOrbit, in Bangla and English, light and dark.
+- **Weighted scoring:** five factors (climate, water, soil, crop fit, income) that the farmer re-weights with sliders or presets.
+- **Rain stress test:** each rotation's score after 10, 20, 30 or 40 % less rain, and its Adaptation Margin, the largest drop it survives above a safe line.
+- **Plot rule check:** the Planner checks every crop against the plot's monsoon flood, water (rain, soil moisture and irrigation) and soil pH, and says why a crop is refused.
+- **Next-crop ideas:** the server ranks what can go in next season, with crops the rules refuse left out.
+- **Checked answers:** the LangGraph agent answers in the asker's language, cites a guide or the rule engine, and rejects any number that did not come from a tool.
+- **Soil reports:** a photo and the values from a soil test card are saved to the database for the plot, after the farmer confirms them.
+- **Works offline:** if the server cannot be reached, the site falls back to built-in data and scripted answers.
 
-## What's inside
+### Endpoints
 
-| For | What they get |
-| --- | --- |
-| Farmers | Compare current vs. alternative rotations, re-weight climate / water / soil / crop fit / income, see the season on a calendar, and get a rule check plus next-crop ideas for their own plot |
-| Extension workers | Rainfall stress test with yield loss per plan, NASA POWER climate history and a crop-health photo mock-up |
-| Everyone | Illustrated before/after field swipe, “Ask AgroOrbit” answers from the server agent with sources and checks, Bangla ⇄ English and light ⇄ dark |
+| Method and path | Purpose |
+|---|---|
+| `GET /health` | Up check, database check, whether a model key is set |
+| `GET /crops`, `GET /climate` | Crop calendar; NASA POWER yearly and monthly rain and soil wetness |
+| `GET /rotations` | Rotations with factor scores and rain losses |
+| `POST /rotations/score` | Ranked rotations for given weights and rain drop |
+| `POST /rotations/place` | Season slots over two years, or the crop that does not fit |
+| `POST /rotations/margin` | Largest rain drop a rotation survives above the safe line |
+| `POST /rotations/check` | Rule scores and flood, water and soil checks for any crop list, optionally on one plot |
+| `GET /plots`, `POST /plots`, `GET /plots/{id}` | Plots with land type and irrigation |
+| `POST /plots/{id}/soil`, `PATCH /soil/{id}` | Save a soil report (photo and values), then confirm or correct it |
+| `POST /plans`, `GET /plans/{id}` | Save and load a planner layout |
+| `POST /agent/ask`, `GET /agent/runs/{id}` | Agent answer with sources, checks and steps |
+| `POST /rl/propose`, `GET /rl/policies` | Next-crop proposals with rule checks; trained policies against baselines |
+| `GET /ml/baselines` | Leave-one-year-out results of the ML baselines, when trained |
+
+There is no authentication; this is a public demo and all plots are samples.
 
 ## Screenshots
 
-Every page, one picture each. Captured from the live site.
+Every page, one picture each, captured from the live site before the API was connected on 11 December 2026. The Ask page now also shows sources and checks under each answer, and the Planner shows the rule check and next-crop ideas.
 
 <table>
 <tr><td width="50%" valign="top"><img src="docs/screens/pages/overview.webp" alt="Overview"><br><sub><b>Overview</b></sub></td><td width="50%" valign="top"><img src="docs/screens/pages/field.webp" alt="Your field"><br><sub><b>Your field</b></sub></td></tr>
@@ -73,98 +101,276 @@ Every page, one picture each. Captured from the live site.
 <tr><td width="50%" valign="top"><img src="docs/screens/pages/health.webp" alt="Crop health"><br><sub><b>Crop health</b></sub></td><td width="50%" valign="top"><img src="docs/screens/pages/ask.webp" alt="Ask AgroOrbit"><br><sub><b>Ask AgroOrbit</b></sub></td></tr>
 </table>
 
-## Tech stack
+## Architecture
 
-| Layer | Technology |
-| --- | --- |
-| Frontend | React 19, TypeScript, Vite, React Router 7, lucide-react |
-| Backend | FastAPI, SQLAlchemy, Alembic, PostgreSQL or SQLite, pytest |
-| AI | LangChain, LangGraph, LangSmith (optional), NVIDIA Nemotron (only with the team's key) |
-| RL and ML | Gymnasium, PyTorch, Stable-Baselines3, sb3-contrib, LightGBM, XGBoost, scikit-learn (training runs on a laptop) |
-| Data | NASA POWER climate (fixed), sample rotation scores |
-| Hosting | Frontend on Vercel (also a Render static site via `render.yaml`); API on a Render web service |
-| Design | Claude (Anthropic), used as the AI design tool |
+```mermaid
+flowchart LR
+    U["Farmer's browser"] --> W["React site (Vercel)"]
+    W -- "HTTPS JSON" --> A["FastAPI (Render)"]
+    W -. "server away" .-> L["Built-in data and scripted answers"]
+    A --> R["Rule engine"]
+    A --> G["LangGraph agent"]
+    G --> R
+    G --> K["LangChain guide search"]
+    G -. "only with a key" .-> N["NVIDIA Nemotron"]
+    A --> P["Next-crop proposals"]
+    P --> R
+    A --> DB[("Database: plots, soil reports, plans, agent runs, RL policies")]
+```
 
-## Design
+| File | Responsibility |
+|---|---|
+| `frontend/src/data.ts` | Crops, sample rotations, plots, NASA POWER climate |
+| `frontend/src/lib.ts` | Browser copy of the rule engine: score, placement, margin, scripted answers |
+| `frontend/src/api.tsx` | API client, connection state, fallback to built-in data |
+| `frontend/src/pages/` | Overview, the tool pages (field, climate, planner, compare, stress, ask) and crop health |
+| `frontend/src/components/` | Header, footer, field scene, soil report upload, charts |
+| `backend/app/main.py` | App start, CORS, routes; creates and seeds the database on first start |
+| `backend/app/api/core.py` | Health, crops, climate, rotations, plots, soil reports, plans |
+| `backend/app/api/ai.py` | Agent, RL and ML endpoints |
+| `backend/app/rules/engine.py` | The only place scores are made: placement, score, stress test, margin, land, water and soil checks |
+| `backend/app/agent/retriever.py` | LangChain loader, splitter, NVIDIA or word-match (BM25) retriever |
+| `backend/app/agent/graph.py` | LangGraph agent with verify and retry |
+| `backend/app/rl/` | Gymnasium farm simulator, DQN, Double DQN, offline RL, MaskablePPO, proposals |
+| `backend/app/ml/baselines.py` | Logistic regression, LightGBM and XGBoost, leave one year out |
+| `backend/app/db/` | Twelve tables, connection, seed data |
+| `backend/data/guides/` | Guide notes with source links, used by the retriever |
+| `backend/migrations/` | Alembic migrations |
+| `backend/tests/` | pytest |
 
-The interface was designed with **[Claude](https://claude.ai)** by Anthropic, used as an AI design tool. Claude produced the visual design: layout, colours, typography, the field scene and the page components. The team then reviewed, adjusted and built it into this app.
+## Request lifecycle
+
+A question on the Ask page:
+
+```mermaid
+sequenceDiagram
+    participant F as Farmer
+    participant W as Site
+    participant A as API
+    participant G as Agent
+    participant R as Rule engine
+    F->>W: "বৃষ্টি ২০% কমলে কী হবে?"
+    W->>A: POST /agent/ask (question, weights, plot)
+    A->>G: run the graph
+    G->>G: detect Bangla, route "rain"
+    G->>R: rank rotations at 20 % less rain
+    R-->>G: Rotation A 76.6, Rotation C loses 17
+    G->>G: draft, then verify numbers, source and language
+    G-->>A: answer, sources, checks
+    A-->>W: saved as an agent run
+    W-->>F: answer in Bangla with its source and checks
+```
+
+## Rule engine
+
+`backend/app/rules/engine.py` is a port of `frontend/src/lib.ts`, so the site and the API give the same scores, with three checks added on the server.
+
+| # | Step | What it does |
+|---|---|---|
+| 1 | Placement | Each crop takes its next open season over two years (48 half-months from 1 July), or the engine names the crop that does not fit |
+| 2 | Score | Weighted average of the five factors with the farmer's weights |
+| 3 | Stress test | Score after 0, 10, 20, 30 or 40 % less rain |
+| 4 | Margin | Largest tested drop that stays at or above the safe line (default 70) |
+| 5 | Land | Low land floods July to October, so crops there are refused; medium-low land floods August and September, which rice stands |
+| 6 | Water | Rain plus soil moisture against the crop's monthly need; below 65 % without irrigation, the crop is refused |
+| 7 | Soil | pH limits per crop, and no rice on sand, only from a soil report the farmer has confirmed |
+
+Each check returns pass, fail or "not checked", with a reason in Bangla and English.
+
+Default weights, which the farmer can change:
+
+```mermaid
+pie showData
+    title Default factor weights
+    "Climate" : 25
+    "Water" : 20
+    "Soil" : 25
+    "Crop fit" : 20
+    "Income" : 10
+```
+
+## Agent
+
+```mermaid
+flowchart LR
+    Q["Question"] --> D["detect: Bangla or English"]
+    D --> R["route: ranking, rain, water, soil, guide, source"]
+    R --> T["tools: rule engine, database, guide search"]
+    T --> DR["draft: Nemotron, or template without a key"]
+    DR --> V{"verify"}
+    V -- pass --> A["answer + sources + checks"]
+    V -- "fail, up to 2 retries" --> T
+    V -- "still failing" --> FB["rule engine results, marked unchecked"]
+```
+
+The verify step checks that every number in the answer appears in the tool results, that a source is present, and that the answer is in the asker's language. Every run is saved in `agent_runs`; with a LangSmith key, every node is also traced.
+
+## Reinforcement learning
+
+| Part | Definition |
+|---|---|
+| Episode | Two crop years on one plot |
+| State | Time in the plan, land type, last two crops, this year's rain drop, irrigation, soil pH group |
+| Action | One of six crops, or leave the land fallow for three months |
+| Rule mask | Crops the rule engine refuses are blocked before the agent picks |
+| Reward | Rule score of the season after the rain drop, minus a penalty for repeating a crop |
+| Weather | Each year's rain drop is drawn from the 1995 to 2024 NASA POWER record |
+
+Agents: DQN, Double DQN and offline RL (conservative Q-learning) in our own PyTorch trainer, and PPO from sb3-contrib (MaskablePPO). Each is compared with two rules-only baselines over the same 300 simulated runs. Training runs on a laptop; the deployed API has no trained policy yet, so its next-crop ideas come from the rule engine alone. All RL results are simulated, not field results.
+
+## Results
+
+Checked on 11 December 2026.
+
+| Check | Command | Result |
+|---|---|---|
+| Backend tests | `cd backend && .venv\Scripts\python -m pytest -q` | 33 passed |
+| Frontend type check and build | `cd frontend && npm run build` | Pass |
+| Backend matches frontend | `tests/test_rules.py` | Same sample scores as the live site: Rotation A 82.6, B 77.3, C 68.2, current 58.2 |
+| Live API | `GET /health` | `{"status":"ok","database":"ok"}` |
+| Live site | Ask page on Vercel | Answers come from the server agent with sources and three passing checks |
+
+Sample scores after less rain, from the live API with default weights:
+
+| Rotation | Normal | −10 % | −20 % | −30 % | −40 % | Margin (line 70) |
+|---|---|---|---|---|---|---|
+| Rotation A (Aman → Mungbean → Boro) | 82.6 | 80.6 | 76.6 | 64.6 | 48.6 | 20 % |
+| Rotation B (Aman → Mustard → Boro) | 77.3 | 75.3 | 71.3 | 61.3 | 46.3 | 20 % |
+| Rotation C (Aman → Wheat → Mungbean) | 68.2 | 61.2 | 51.2 | 40.2 | 28.2 | below the line |
+| Current (Boro → Aman → Boro) | 58.2 | 55.2 | 49.2 | 38.2 | 24.2 | below the line |
+
+```mermaid
+xychart-beta
+    title "Sample score after less rain (default weights)"
+    x-axis ["normal", "-10%", "-20%", "-30%", "-40%"]
+    y-axis "score" 0 --> 100
+    line [82.6, 80.6, 76.6, 64.6, 48.6]
+    line [77.3, 75.3, 71.3, 61.3, 46.3]
+    line [68.2, 61.2, 51.2, 40.2, 28.2]
+    line [58.2, 55.2, 49.2, 38.2, 24.2]
+```
+
+Lines from top: Rotation A, B, C, current. These are sample scores, not field results.
+
+Response time of the live API while awake, median of five calls from Bangladesh:
+
+| Endpoint | Median |
+|---|---|
+| `GET /health` | 0.12 s |
+| `POST /rotations/score` | 0.14 s |
+| `POST /agent/ask` (template, no model key) | 0.13 s |
+| `POST /rl/propose` | 0.14 s |
 
 ## Quick start
+
+Frontend:
 
 ```bash
 cd frontend
 npm ci
-npm run dev      # http://localhost:5173
+npm run dev      # http://localhost:5173, uses the live API
 npm run build    # production build in dist/
 ```
 
-The site talks to the live API by default. To use a backend on your own computer, start it (see [backend/README.md](backend/README.md)) and run the frontend with `VITE_API_URL=http://127.0.0.1:8000`. If the server cannot be reached, the site keeps working from its built-in data and says so in the bar at the top.
+Backend:
 
-## Backend
-
-Started on 11 December 2026, in [`backend/`](backend). FastAPI with SQLAlchemy (SQLite on a laptop, PostgreSQL when deployed), a rule engine ported from `frontend/src/lib.ts`, a LangChain guide search, a LangGraph agent that checks every number against the rule engine before answering, and a two-year farm simulator for RL (DQN, Double DQN, PPO, offline RL) in which the rule engine blocks any crop it refuses. It is deployed on Render and the live site uses it for the Ask page, the stress test, the plot facts, soil reports and the Planner's rule check. Setup, keys and the API list: [backend/README.md](backend/README.md). Design: [docs/backend-design.md](docs/backend-design.md).
-
-Rules that hold everywhere: **rules score, AI explains; RL proposes, rules decide;** every answer shows its source; sample scores and simulated results stay labelled.
-
-## Project structure
-
-```text
-frontend/
-├── src/data.ts        fixed data: crops, rotations, NASA POWER climate
-├── src/lib.ts         scoring, season placement, Adaptation Margin
-├── src/state.tsx      language, theme and shared choices
-├── src/api.tsx        API client, live/offline status, fallbacks
-├── src/pages/         Overview, Tools, Health
-└── src/components/    field scene, soil report, swipe, layout
-backend/
-├── app/rules/         rule engine: placement, score, stress test, land, water, soil checks
-├── app/api/           FastAPI routes
-├── app/db/            tables and seed data
-├── app/agent/         LangChain retriever, LangGraph agent
-├── app/rl/            farm simulator and RL trainers
-├── app/ml/            LightGBM, XGBoost and logistic regression baselines
-└── tests/             pytest
-render.yaml            Render static-site blueprint
+```bash
+cd backend
+python -m venv .venv
+.venv/Scripts/pip install torch --index-url https://download.pytorch.org/whl/cpu   # only for RL training
+.venv/Scripts/pip install -r requirements.txt
+cp .env.example .env
+.venv/Scripts/uvicorn app.main:app --reload     # http://127.0.0.1:8000/docs
+.venv/Scripts/python -m pytest -q               # 33 passed
+.venv/Scripts/python -m app.rl.train            # optional: DQN, Double DQN, PPO, offline RL
+.venv/Scripts/python -m app.ml.baselines        # optional: ML baselines
 ```
+
+To point the site at your own backend, run the frontend with `VITE_API_URL=http://127.0.0.1:8000`.
+
+## Deploy
+
+| Part | Where | Setup |
+|---|---|---|
+| Site | Vercel, from `frontend/` | Redeploys on every push to `main` |
+| Site (copy) | Render static site, from `render.yaml` | <https://agroorbit-ljio.onrender.com> |
+| API | Render web service, Singapore, free plan | Build `cd backend && pip install -r requirements-render.txt`, start `cd backend && uvicorn app.main:app --host 0.0.0.0 --port $PORT`, `PYTHON_VERSION=3.13.7` |
+| Database | Render PostgreSQL, free plan (`agroorbit-db`) | Set `DATABASE_URL` on the API to its internal URL; until then the API uses SQLite |
+
+`requirements-render.txt` leaves out PyTorch and the ML libraries to fit the free plan.
+
+## Configuration
+
+Backend settings come from environment variables or `backend/.env`; see `backend/.env.example`.
+
+| Var | Default | Meaning |
+|---|---|---|
+| `DATABASE_URL` | SQLite file `backend/agroorbit.db` | PostgreSQL in production; `postgres://` URLs work |
+| `CORS_ORIGINS` | `http://localhost:5173` | Extra allowed origins; any `*.vercel.app` and `*.onrender.com` site is always allowed |
+| `NVIDIA_API_KEY` | none | Nemotron writes answers and NVIDIA embeddings search the guides; without it, templates and word match |
+| `NVIDIA_CHAT_MODEL` | `nvidia/llama-3.3-nemotron-super-49b-v1` | Chat model |
+| `NVIDIA_EMBED_MODEL` | `nvidia/llama-3.2-nv-embedqa-1b-v2` | Embedding model |
+| `LANGSMITH_API_KEY`, `LANGSMITH_PROJECT` | none, `agroorbit` | Trace every agent node in LangSmith |
+| `UPLOAD_DIR`, `POLICY_DIR` | `backend/uploads`, `backend/policies` | Soil photos and trained RL policies |
+| `VITE_API_URL` (frontend) | `https://agroorbit-api-drgu.onrender.com` | API the site talks to |
+
+## Reliability
+
+| Layer | What it does |
+|---|---|
+| Fallback | The site waits up to 75 s for a sleeping server, then uses built-in data and scripted answers; requests time out after 30 to 45 s |
+| Agent | Up to 2 retries when verify fails, then rule engine results marked as unchecked; a failed model call falls back to the template |
+| Rule mask | RL agents can only pick crops the rule engine allows; proposals list the refused crops and why |
+| Validation | Five non-negative weights, rain drop of 0, 10, 20, 30 or 40, pH 3.5 to 9.5, organic carbon 0 to 10 %, photos JPEG, PNG or WebP up to 10 MB; bad input returns 422, 413 or 415 with a reason |
+| Database | Created and seeded on first start, safe to run again; Alembic migrations for schema changes |
+| Tests | 33 pytest tests: good and bad requests for the main endpoints, rule engine parity with the site, agent retry, RL mask |
 
 ## Limitations
 
-- The API runs on Render's free plan, so it sleeps when idle; the first visit can take up to a minute while it wakes. The site shows this in the bar at the top.
-- The deployed API has no trained RL policy yet, so next-crop ideas come from the rule engine alone. Policies are trained on a laptop with `python -m app.rl.train`.
+- Rotation scores, stress losses and plots are illustrative samples; only the climate numbers are real.
+- The API runs on Render's free plan, so it sleeps when idle; the first visit can take up to a minute.
+- Until `DATABASE_URL` is set, the API uses SQLite on the server's disk, and saved soil reports are lost on each deploy. Free Render PostgreSQL expires after 30 days.
+- The deployed API has no trained RL policy, so next-crop ideas come from the rule engine alone.
 - Without the team's NVIDIA key, agent answers are written by fixed templates from rule engine results.
-- Rotation scores, stress drops and plots are illustrative samples; only the climate numbers are real.
-- The crop-health screen is a mock-up — photos are not analysed. Soil report photos are stored, but values are typed by the farmer.
+- The crop-health screen is a mock-up: photos are not analysed. Soil report photos are stored, but the values are typed by the farmer.
+- Crop calendars, water needs and pH limits are simplified planning values, still to be checked against BRRI and BARI guides.
 
-## AI tools, outside tools and data
+## Security and privacy
+
+- There is no authentication. Plots and soil reports are visible to anyone who calls the API, so do not upload personal documents.
+- Keys (NVIDIA, LangSmith, database) live only in environment variables, never in the repository or in chat.
+- With a key, only the question and the rule engine's tool results go to NVIDIA. Soil photos are never sent to a model.
+- CORS allows only localhost, `*.vercel.app` and `*.onrender.com` sites.
+
+## AI disclosure
 
 Listed as required by Aethermind 2026 rule 7.2.
 
 - **Claude Code (Anthropic):** wrote most of the frontend and backend code, the pitch deck, the video animation and captions, and the thumbnail, directed by the team.
+- **Claude (Anthropic):** used as the AI design tool for the interface: layout, colours, typography, the field scene and the page components. The team reviewed, adjusted and built it into the app.
 - **ChatGPT (OpenAI):** early project planning. The first sample rotation scores came from this plan and are not field results.
 - **Cartesia:** synthetic voice in the pitch video.
-- **NVIDIA Nemotron (build.nvidia.com):** writes agent answers from rule engine results, only when the team's key is set. Never sets a score.
+- **NVIDIA Nemotron (build.nvidia.com):** writes agent answers from rule engine results, only when the team's key is set. It never sets a score.
 - **LangChain, LangGraph, LangSmith:** guide search, the agent graph with verify and retry, and optional tracing.
-- **Open-source packages:** FastAPI, SQLAlchemy, Alembic, Gymnasium, PyTorch, Stable-Baselines3, sb3-contrib, scikit-learn, LightGBM, XGBoost, pytest, plus the frontend packages above.
-- **Data:** NASA POWER monthly data, 25.07 N 91.40 E, 1995 to 2024, stored as fixed numbers.
 
-RL and ML results come from a simulator, not from fields.
+## Credits
+
+- Climate data: NASA POWER project, <https://power.larc.nasa.gov/>.
+- Open-source packages: React, React Router, Vite, TypeScript, lucide-react, Geist and Noto Sans Bengali fonts; FastAPI, SQLAlchemy, Alembic, Gymnasium, PyTorch, Stable-Baselines3, sb3-contrib, scikit-learn, LightGBM, XGBoost, pytest.
+- Visual structure follows the team's earlier MeghBhed prototype.
+- Backend design: [docs/backend-design.md](docs/backend-design.md). Backend setup: [backend/README.md](backend/README.md).
+- License: [MIT](LICENSE).
 
 ## Team
 
+Team: **Last Call**
+
 | Name | Role | GitHub |
-| --- | --- | --- |
+|---|---|---|
 | Tanmoy Chowdhury Turjo | Team leader | [@Turjo101365](https://github.com/Turjo101365) |
 | Prottoy Saha Dip | Team member | [@ProttoyDip](https://github.com/ProttoyDip) |
 | S.M. Sao Mio Rashid Sakin | Team member | — |
 | Md. Thouhidul Islam | Team member | — |
-
-## Licence
-
-Released under the [MIT licence](LICENSE).
-
-## Acknowledgements
-
-Climate data: NASA POWER project. UI design: Claude by Anthropic (AI design tool). Visual structure follows the team’s earlier MeghBhed prototype.
 
 ---
 

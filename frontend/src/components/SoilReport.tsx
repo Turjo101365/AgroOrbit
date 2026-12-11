@@ -45,8 +45,8 @@ export function SoilReport() {
   const drop = (e: DragEvent) => { e.preventDefault(); setOver(false); void load(e.dataTransfer.files[0]); };
 
   const num = (v: string) => (/^\d+(\.\d+)?$/.test(enDigits(v.trim())) ? Number(enDigits(v.trim())) : NaN);
-  const badPh = !s || !(num(s.ph) >= 3 && num(s.ph) <= 11);
-  const badCarbon = !!s?.carbon.trim() && !(num(s.carbon) >= 0 && num(s.carbon) <= 60);
+  const badPh = !s || !(num(s.ph) >= 3.5 && num(s.ph) <= 9.5);
+  const badCarbon = !!s?.carbon.trim() && !(num(s.carbon) >= 0 && num(s.carbon) <= 10);
   const upload = async (v: Soil) => {
     const sp = serverPlot(plots, PLOTS[plot].name[0]);
     if (status !== 'online' || !sp) return;
@@ -111,10 +111,10 @@ export function SoilReport() {
     </> : <form className="soil-form" onSubmit={submit} noValidate>
       <p>{t('Copy the values printed on your report.', 'আপনার রিপোর্টে লেখা মানগুলো লিখুন।')}</p>
       <label><span>{t('pH', 'পিএইচ')} *</span><input id="soil-ph" inputMode="decimal" autoComplete="off" value={s.ph} onChange={e => save({ ph: e.target.value })} aria-required aria-invalid={checked && badPh} aria-describedby="soil-ph-err" /></label>
-      <small id="soil-ph-err" className="err">{checked && badPh && t('Enter a pH between 3 and 11.', '৩ থেকে ১১-এর মধ্যে পিএইচ লিখুন।')}</small>
+      <small id="soil-ph-err" className="err">{checked && badPh && t('Enter a pH between 3.5 and 9.5.', '৩.৫ থেকে ৯.৫-এর মধ্যে পিএইচ লিখুন।')}</small>
       <label><span>{t('Texture', 'বুনট')}</span><select id="soil-texture" value={s.texture} onChange={e => save({ texture: e.target.value })}><option value="">{t('Not on my report', 'রিপোর্টে নেই')}</option>{TEXTURES.map(x => <option key={x[0]} value={x[0]}>{L(x)}</option>)}</select></label>
       <label><span>{t('Organic carbon, %', 'জৈব কার্বন, %')}</span><input id="soil-carbon" inputMode="decimal" autoComplete="off" value={s.carbon} onChange={e => save({ carbon: e.target.value })} aria-invalid={checked && badCarbon} aria-describedby="soil-carbon-err" /></label>
-      <small id="soil-carbon-err" className="err">{checked && badCarbon && t('Enter a percentage between 0 and 60, or leave it empty.', '০ থেকে ৬০-এর মধ্যে শতাংশ লিখুন, বা খালি রাখুন।')}</small>
+      <small id="soil-carbon-err" className="err">{checked && badCarbon && t('Enter a percentage between 0 and 10, or leave it empty.', '০ থেকে ১০-এর মধ্যে শতাংশ লিখুন, বা খালি রাখুন।')}</small>
       <button className="btn"><Check size={17} aria-hidden /> {t('Save values', 'তথ্য রাখুন')}</button>
     </form>}
     <p className="src">{status === 'online'
