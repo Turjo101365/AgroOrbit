@@ -1,7 +1,7 @@
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/brand/banner-dark.svg">
-    <img alt="AgroOrbit: Test next season before you plant it." src="docs/brand/banner-light.svg" width="100%">
+    <source media="(prefers-color-scheme: dark)" srcset="docs/brand/banner-dark.svg?v=2">
+    <img alt="AgroOrbit: Test next season before you plant it." src="docs/brand/banner-light.svg?v=2" width="100%">
   </picture>
 </p>
 
