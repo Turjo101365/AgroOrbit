@@ -1,519 +1,2187 @@
 {
  "version": "rotation_search_v1",
- "seeds": "900000..900299 (300)",
  "simulated": true,
- "scenarios": {
-  "new_chirps_2003_2025": {
-   "0": 16,
-   "10": 7
+ "seeds": "900000..900299 (300)",
+ "select_seeds": "800000..800299 (300)",
+ "worst_case_label": "Worst of the 23 past years: each plan year may get any past year's rain (CHIRPS 2003-2025).",
+ "limits": {
+  "2": {
+   "best_fixed_rotation": "rotation_b_skip",
+   "best_fixed_selection_objective": {
+    "rotation_now_skip": 1.9726,
+    "rotation_a_skip": 2.4035,
+    "rotation_b_skip": 3.1771,
+    "rotation_c_skip": 2.6122,
+    "rotation_aman_boro_skip": 2.3317
+   },
+   "overall": {
+    "exact_search": {
+     "objective": 3.308,
+     "drawn": 3.3079,
+     "worst": 3.249,
+     "n_crops": 3.8133,
+     "per_crop": 0.8675
+    },
+    "greedy_fair": {
+     "objective": 3.0575,
+     "drawn": 3.0573,
+     "worst": 3.0067,
+     "n_crops": 3.53,
+     "per_crop": 0.8662
+    },
+    "rotation_now": {
+     "objective": 1.2373,
+     "drawn": 1.236,
+     "worst": 1.2116,
+     "n_crops": 1.4567,
+     "per_crop": 0.8494
+    },
+    "rotation_now_skip": {
+     "objective": 2.132,
+     "drawn": 2.1323,
+     "worst": 2.0651,
+     "n_crops": 2.5933,
+     "per_crop": 0.8221
+    },
+    "rotation_a": {
+     "objective": 1.7057,
+     "drawn": 1.7055,
+     "worst": 1.6626,
+     "n_crops": 2,
+     "per_crop": 0.8528
+    },
+    "rotation_a_skip": {
+     "objective": 2.5815,
+     "drawn": 2.5812,
+     "worst": 2.5245,
+     "n_crops": 3.0333,
+     "per_crop": 0.8511
+    },
+    "rotation_b": {
+     "objective": 1.8734,
+     "drawn": 1.8728,
+     "worst": 1.8262,
+     "n_crops": 2.1867,
+     "per_crop": 0.8567
+    },
+    "rotation_b_skip": {
+     "objective": 3.2429,
+     "drawn": 3.243,
+     "worst": 3.178,
+     "n_crops": 3.75,
+     "per_crop": 0.8648
+    },
+    "rotation_c": {
+     "objective": 1.2472,
+     "drawn": 1.2463,
+     "worst": 1.2224,
+     "n_crops": 1.46,
+     "per_crop": 0.8542
+    },
+    "rotation_c_skip": {
+     "objective": 2.6869,
+     "drawn": 2.6867,
+     "worst": 2.6326,
+     "n_crops": 3.1933,
+     "per_crop": 0.8414
+    },
+    "rotation_aman_boro": {
+     "objective": 2.6514,
+     "drawn": 2.6515,
+     "worst": 2.5653,
+     "n_crops": 3.12,
+     "per_crop": 0.8498
+    },
+    "rotation_aman_boro_skip": {
+     "objective": 2.5192,
+     "drawn": 2.5188,
+     "worst": 2.4449,
+     "n_crops": 3.0367,
+     "per_crop": 0.8296
+    },
+    "greedy_rain_seeing": {
+     "objective": 3.1522,
+     "drawn": 3.1418,
+     "worst": 2.6672,
+     "n_crops": 3.6351,
+     "per_crop": 0.8672
+    }
+   },
+   "exact_vs_baselines": {
+    "greedy_fair": {
+     "farms_better": 115,
+     "farms_equal": 185,
+     "farms_worse": 0,
+     "mean_gain": 0.2505,
+     "better_with_more_crops": 85,
+     "better_with_more_crops_and_lower_per_crop": 85,
+     "better_with_same_or_fewer_crops": 30
+    },
+    "rotation_b_skip": {
+     "farms_better": 92,
+     "farms_equal": 208,
+     "farms_worse": 0,
+     "mean_gain": 0.0651,
+     "better_with_more_crops": 12,
+     "better_with_more_crops_and_lower_per_crop": 0,
+     "better_with_same_or_fewer_crops": 80
+    },
+    "rotation_now_skip": {
+     "farms_better": 292,
+     "farms_equal": 8,
+     "farms_worse": 0,
+     "mean_gain": 1.176,
+     "better_with_more_crops": 287,
+     "better_with_more_crops_and_lower_per_crop": 0,
+     "better_with_same_or_fewer_crops": 5
+    },
+    "rotation_aman_boro_skip": {
+     "farms_better": 292,
+     "farms_equal": 8,
+     "farms_worse": 0,
+     "mean_gain": 0.7888,
+     "better_with_more_crops": 154,
+     "better_with_more_crops_and_lower_per_crop": 0,
+     "better_with_same_or_fewer_crops": 138
+    }
+   },
+   "vs_rain_seeing_reference": {
+    "farms_better": 241,
+    "farms_equal": 39,
+    "farms_worse": 20,
+    "mean_gain": 0.1558,
+    "better_with_more_crops": 211,
+    "better_with_more_crops_and_lower_per_crop": 211,
+    "better_with_same_or_fewer_crops": 30
+   },
+   "zero_crop_farms": {
+    "exact_search": 8,
+    "greedy_fair": 8,
+    "rotation_now": 129,
+    "rotation_now_skip": 28,
+    "rotation_a": 66,
+    "rotation_a_skip": 18,
+    "rotation_b": 66,
+    "rotation_b_skip": 15,
+    "rotation_c": 66,
+    "rotation_c_skip": 30,
+    "rotation_aman_boro": 66,
+    "rotation_aman_boro_skip": 28,
+    "greedy_rain_seeing": 8
+   },
+   "by_land_and_irrigation": {
+    "high / irrigated": {
+     "farms": 44,
+     "exact_search": {
+      "objective": 3.403,
+      "drawn": 3.4011,
+      "worst": 3.3512,
+      "n_crops": 3.9091,
+      "per_crop": 0.8705
+     },
+     "greedy_fair": {
+      "objective": 3.0971,
+      "drawn": 3.0959,
+      "worst": 3.053,
+      "n_crops": 3.5682,
+      "per_crop": 0.868
+     },
+     "rotation_now": {
+      "objective": 2.492,
+      "drawn": 2.4881,
+      "worst": 2.4404,
+      "n_crops": 2.9318,
+      "per_crop": 0.85
+     },
+     "rotation_now_skip": {
+      "objective": 2.492,
+      "drawn": 2.4881,
+      "worst": 2.4404,
+      "n_crops": 2.9318,
+      "per_crop": 0.85
+     },
+     "rotation_a": {
+      "objective": 2.2028,
+      "drawn": 2.1984,
+      "worst": 2.1665,
+      "n_crops": 2.5682,
+      "per_crop": 0.8577
+     },
+     "rotation_a_skip": {
+      "objective": 2.67,
+      "drawn": 2.6676,
+      "worst": 2.6242,
+      "n_crops": 3.1136,
+      "per_crop": 0.8575
+     },
+     "rotation_b": {
+      "objective": 2.2509,
+      "drawn": 2.246,
+      "worst": 2.2141,
+      "n_crops": 2.6136,
+      "per_crop": 0.8612
+     },
+     "rotation_b_skip": {
+      "objective": 3.3989,
+      "drawn": 3.3963,
+      "worst": 3.3491,
+      "n_crops": 3.9091,
+      "per_crop": 0.8695
+     },
+     "rotation_c": {
+      "objective": 2.1849,
+      "drawn": 2.1813,
+      "worst": 2.1542,
+      "n_crops": 2.5682,
+      "per_crop": 0.8508
+     },
+     "rotation_c_skip": {
+      "objective": 2.9745,
+      "drawn": 2.9694,
+      "worst": 2.9242,
+      "n_crops": 3.5455,
+      "per_crop": 0.839
+     },
+     "rotation_aman_boro": {
+      "objective": 3.3449,
+      "drawn": 3.3394,
+      "worst": 3.2769,
+      "n_crops": 3.9091,
+      "per_crop": 0.8557
+     },
+     "rotation_aman_boro_skip": {
+      "objective": 3.3449,
+      "drawn": 3.3394,
+      "worst": 3.2769,
+      "n_crops": 3.9091,
+      "per_crop": 0.8557
+     },
+     "greedy_rain_seeing": {
+      "objective": 3.21,
+      "drawn": 3.1839,
+      "worst": 2.6595,
+      "n_crops": 3.6874,
+      "per_crop": 0.8705
+     },
+     "exact_vs_best_fixed": {
+      "farms_better": 7,
+      "farms_equal": 37,
+      "farms_worse": 0,
+      "mean_gain": 0.0041,
+      "better_with_more_crops": 0,
+      "better_with_more_crops_and_lower_per_crop": 0,
+      "better_with_same_or_fewer_crops": 7
+     },
+     "exact_vs_greedy_fair": {
+      "farms_better": 22,
+      "farms_equal": 22,
+      "farms_worse": 0,
+      "mean_gain": 0.3059,
+      "better_with_more_crops": 15,
+      "better_with_more_crops_and_lower_per_crop": 15,
+      "better_with_same_or_fewer_crops": 7
+     }
+    },
+    "high / rainfed": {
+     "farms": 37,
+     "exact_search": {
+      "objective": 3.177,
+      "drawn": 3.1807,
+      "worst": 3.1051,
+      "n_crops": 3.6757,
+      "per_crop": 0.8643
+     },
+     "greedy_fair": {
+      "objective": 2.7901,
+      "drawn": 2.7935,
+      "worst": 2.7335,
+      "n_crops": 3.2162,
+      "per_crop": 0.8675
+     },
+     "rotation_now": {
+      "objective": 0.0,
+      "drawn": 0.0,
+      "worst": 0.0,
+      "n_crops": 0,
+      "per_crop": 0.0
+     },
+     "rotation_now_skip": {
+      "objective": 2.1939,
+      "drawn": 2.2011,
+      "worst": 2.0878,
+      "n_crops": 2.7568,
+      "per_crop": 0.7958
+     },
+     "rotation_a": {
+      "objective": 2.0951,
+      "drawn": 2.0962,
+      "worst": 2.0181,
+      "n_crops": 2.4865,
+      "per_crop": 0.8426
+     },
+     "rotation_a_skip": {
+      "objective": 3.015,
+      "drawn": 3.0172,
+      "worst": 2.9307,
+      "n_crops": 3.5405,
+      "per_crop": 0.8516
+     },
+     "rotation_b": {
+      "objective": 2.289,
+      "drawn": 2.2901,
+      "worst": 2.2056,
+      "n_crops": 2.7027,
+      "per_crop": 0.8469
+     },
+     "rotation_b_skip": {
+      "objective": 3.1485,
+      "drawn": 3.1501,
+      "worst": 3.0673,
+      "n_crops": 3.6486,
+      "per_crop": 0.8629
+     },
+     "rotation_c": {
+      "objective": 0.7929,
+      "drawn": 0.7895,
+      "worst": 0.7622,
+      "n_crops": 0.9189,
+      "per_crop": 0.8629
+     },
+     "rotation_c_skip": {
+      "objective": 2.9027,
+      "drawn": 2.9039,
+      "worst": 2.825,
+      "n_crops": 3.4054,
+      "per_crop": 0.8524
+     },
+     "rotation_aman_boro": {
+      "objective": 3.0777,
+      "drawn": 3.0799,
+      "worst": 2.9268,
+      "n_crops": 3.6757,
+      "per_crop": 0.8373
+     },
+     "rotation_aman_boro_skip": {
+      "objective": 2.1939,
+      "drawn": 2.2011,
+      "worst": 2.0878,
+      "n_crops": 2.7568,
+      "per_crop": 0.7958
+     },
+     "greedy_rain_seeing": {
+      "objective": 3.0126,
+      "drawn": 2.9801,
+      "worst": 2.4033,
+      "n_crops": 3.4768,
+      "per_crop": 0.8665
+     },
+     "exact_vs_best_fixed": {
+      "farms_better": 9,
+      "farms_equal": 28,
+      "farms_worse": 0,
+      "mean_gain": 0.0285,
+      "better_with_more_crops": 1,
+      "better_with_more_crops_and_lower_per_crop": 0,
+      "better_with_same_or_fewer_crops": 8
+     },
+     "exact_vs_greedy_fair": {
+      "farms_better": 17,
+      "farms_equal": 20,
+      "farms_worse": 0,
+      "mean_gain": 0.3869,
+      "better_with_more_crops": 17,
+      "better_with_more_crops_and_lower_per_crop": 17,
+      "better_with_same_or_fewer_crops": 0
+     }
+    },
+    "low / irrigated": {
+     "farms": 40,
+     "exact_search": {
+      "objective": 3.053,
+      "drawn": 3.049,
+      "worst": 3.016,
+      "n_crops": 3.55,
+      "per_crop": 0.86
+     },
+     "greedy_fair": {
+      "objective": 3.0506,
+      "drawn": 3.0467,
+      "worst": 3.0145,
+      "n_crops": 3.55,
+      "per_crop": 0.8593
+     },
+     "rotation_now": {
+      "objective": 0.7946,
+      "drawn": 0.7924,
+      "worst": 0.7774,
+      "n_crops": 0.95,
+      "per_crop": 0.8364
+     },
+     "rotation_now_skip": {
+      "objective": 1.4467,
+      "drawn": 1.4442,
+      "worst": 1.4123,
+      "n_crops": 1.9,
+      "per_crop": 0.7614
+     },
+     "rotation_a": {
+      "objective": 0.0,
+      "drawn": 0.0,
+      "worst": 0.0,
+      "n_crops": 0,
+      "per_crop": 0.0
+     },
+     "rotation_a_skip": {
+      "objective": 1.5583,
+      "drawn": 1.5562,
+      "worst": 1.5312,
+      "n_crops": 1.9,
+      "per_crop": 0.8202
+     },
+     "rotation_b": {
+      "objective": 0.0,
+      "drawn": 0.0,
+      "worst": 0.0,
+      "n_crops": 0,
+      "per_crop": 0.0
+     },
+     "rotation_b_skip": {
+      "objective": 3.0203,
+      "drawn": 3.0164,
+      "worst": 2.9642,
+      "n_crops": 3.55,
+      "per_crop": 0.8508
+     },
+     "rotation_c": {
+      "objective": 0.0,
+      "drawn": 0.0,
+      "worst": 0.0,
+      "n_crops": 0,
+      "per_crop": 0.0
+     },
+     "rotation_c_skip": {
+      "objective": 2.1526,
+      "drawn": 2.1519,
+      "worst": 2.1291,
+      "n_crops": 2.6,
+      "per_crop": 0.8279
+     },
+     "rotation_aman_boro": {
+      "objective": 0.0,
+      "drawn": 0.0,
+      "worst": 0.0,
+      "n_crops": 0,
+      "per_crop": 0.0
+     },
+     "rotation_aman_boro_skip": {
+      "objective": 1.4467,
+      "drawn": 1.4442,
+      "worst": 1.4123,
+      "n_crops": 1.9,
+      "per_crop": 0.7614
+     },
+     "greedy_rain_seeing": {
+      "objective": 3.0513,
+      "drawn": 3.0477,
+      "worst": 3.0163,
+      "n_crops": 3.55,
+      "per_crop": 0.8595
+     },
+     "exact_vs_best_fixed": {
+      "farms_better": 28,
+      "farms_equal": 12,
+      "farms_worse": 0,
+      "mean_gain": 0.0326,
+      "better_with_more_crops": 0,
+      "better_with_more_crops_and_lower_per_crop": 0,
+      "better_with_same_or_fewer_crops": 28
+     },
+     "exact_vs_greedy_fair": {
+      "farms_better": 5,
+      "farms_equal": 35,
+      "farms_worse": 0,
+      "mean_gain": 0.0024,
+      "better_with_more_crops": 0,
+      "better_with_more_crops_and_lower_per_crop": 0,
+      "better_with_same_or_fewer_crops": 5
+     }
+    },
+    "low / rainfed": {
+     "farms": 21,
+     "exact_search": {
+      "objective": 2.6846,
+      "drawn": 2.6853,
+      "worst": 2.6286,
+      "n_crops": 3.1429,
+      "per_crop": 0.8542
+     },
+     "greedy_fair": {
+      "objective": 2.6346,
+      "drawn": 2.6353,
+      "worst": 2.5786,
+      "n_crops": 3.1429,
+      "per_crop": 0.8383
+     },
+     "rotation_now": {
+      "objective": 0.0,
+      "drawn": 0.0,
+      "worst": 0.0,
+      "n_crops": 0,
+      "per_crop": 0.0
+     },
+     "rotation_now_skip": {
+      "objective": 0.0,
+      "drawn": 0.0,
+      "worst": 0.0,
+      "n_crops": 0,
+      "per_crop": 0.0
+     },
+     "rotation_a": {
+      "objective": 0.0,
+      "drawn": 0.0,
+      "worst": 0.0,
+      "n_crops": 0,
+      "per_crop": 0.0
+     },
+     "rotation_a_skip": {
+      "objective": 0.7434,
+      "drawn": 0.7449,
+      "worst": 0.7335,
+      "n_crops": 0.9524,
+      "per_crop": 0.7806
+     },
+     "rotation_b": {
+      "objective": 0.0,
+      "drawn": 0.0,
+      "worst": 0.0,
+      "n_crops": 0,
+      "per_crop": 0.0
+     },
+     "rotation_b_skip": {
+      "objective": 2.0827,
+      "drawn": 2.0904,
+      "worst": 2.0095,
+      "n_crops": 2.4762,
+      "per_crop": 0.8411
+     },
+     "rotation_c": {
+      "objective": 0.0,
+      "drawn": 0.0,
+      "worst": 0.0,
+      "n_crops": 0,
+      "per_crop": 0.0
+     },
+     "rotation_c_skip": {
+      "objective": 0.7434,
+      "drawn": 0.7449,
+      "worst": 0.7335,
+      "n_crops": 0.9524,
+      "per_crop": 0.7806
+     },
+     "rotation_aman_boro": {
+      "objective": 0.0,
+      "drawn": 0.0,
+      "worst": 0.0,
+      "n_crops": 0,
+      "per_crop": 0.0
+     },
+     "rotation_aman_boro_skip": {
+      "objective": 0.0,
+      "drawn": 0.0,
+      "worst": 0.0,
+      "n_crops": 0,
+      "per_crop": 0.0
+     },
+     "greedy_rain_seeing": {
+      "objective": 2.6346,
+      "drawn": 2.6353,
+      "worst": 2.5786,
+      "n_crops": 3.1429,
+      "per_crop": 0.8383
+     },
+     "exact_vs_best_fixed": {
+      "farms_better": 20,
+      "farms_equal": 1,
+      "farms_worse": 0,
+      "mean_gain": 0.6019,
+      "better_with_more_crops": 7,
+      "better_with_more_crops_and_lower_per_crop": 0,
+      "better_with_same_or_fewer_crops": 13
+     },
+     "exact_vs_greedy_fair": {
+      "farms_better": 7,
+      "farms_equal": 14,
+      "farms_worse": 0,
+      "mean_gain": 0.05,
+      "better_with_more_crops": 0,
+      "better_with_more_crops_and_lower_per_crop": 0,
+      "better_with_same_or_fewer_crops": 7
+     }
+    },
+    "medium-high / irrigated": {
+     "farms": 49,
+     "exact_search": {
+      "objective": 3.4957,
+      "drawn": 3.4919,
+      "worst": 3.4427,
+      "n_crops": 4,
+      "per_crop": 0.8739
+     },
+     "greedy_fair": {
+      "objective": 3.184,
+      "drawn": 3.1826,
+      "worst": 3.1388,
+      "n_crops": 3.6531,
+      "per_crop": 0.8716
+     },
+     "rotation_now": {
+      "objective": 2.5609,
+      "drawn": 2.5612,
+      "worst": 2.5081,
+      "n_crops": 3,
+      "per_crop": 0.8536
+     },
+     "rotation_now_skip": {
+      "objective": 2.5609,
+      "drawn": 2.5612,
+      "worst": 2.5081,
+      "n_crops": 3,
+      "per_crop": 0.8536
+     },
+     "rotation_a": {
+      "objective": 2.1619,
+      "drawn": 2.1607,
+      "worst": 2.1263,
+      "n_crops": 2.5102,
+      "per_crop": 0.8613
+     },
+     "rotation_a_skip": {
+      "objective": 2.795,
+      "drawn": 2.7901,
+      "worst": 2.7465,
+      "n_crops": 3.2449,
+      "per_crop": 0.8614
+     },
+     "rotation_b": {
+      "objective": 2.3119,
+      "drawn": 2.3098,
+      "worst": 2.2742,
+      "n_crops": 2.6735,
+      "per_crop": 0.8647
+     },
+     "rotation_b_skip": {
+      "objective": 3.4915,
+      "drawn": 3.4883,
+      "worst": 3.4406,
+      "n_crops": 4,
+      "per_crop": 0.8729
+     },
+     "rotation_c": {
+      "objective": 2.1453,
+      "drawn": 2.142,
+      "worst": 2.1149,
+      "n_crops": 2.5102,
+      "per_crop": 0.8546
+     },
+     "rotation_c_skip": {
+      "objective": 2.9507,
+      "drawn": 2.95,
+      "worst": 2.9005,
+      "n_crops": 3.5102,
+      "per_crop": 0.8406
+     },
+     "rotation_aman_boro": {
+      "objective": 3.4373,
+      "drawn": 3.434,
+      "worst": 3.3677,
+      "n_crops": 4,
+      "per_crop": 0.8593
+     },
+     "rotation_aman_boro_skip": {
+      "objective": 3.4373,
+      "drawn": 3.434,
+      "worst": 3.3677,
+      "n_crops": 4,
+      "per_crop": 0.8593
+     },
+     "greedy_rain_seeing": {
+      "objective": 3.2995,
+      "drawn": 3.243,
+      "worst": 2.733,
+      "n_crops": 3.7756,
+      "per_crop": 0.8739
+     },
+     "exact_vs_best_fixed": {
+      "farms_better": 8,
+      "farms_equal": 41,
+      "farms_worse": 0,
+      "mean_gain": 0.0042,
+      "better_with_more_crops": 0,
+      "better_with_more_crops_and_lower_per_crop": 0,
+      "better_with_same_or_fewer_crops": 8
+     },
+     "exact_vs_greedy_fair": {
+      "farms_better": 25,
+      "farms_equal": 24,
+      "farms_worse": 0,
+      "mean_gain": 0.3117,
+      "better_with_more_crops": 17,
+      "better_with_more_crops_and_lower_per_crop": 17,
+      "better_with_same_or_fewer_crops": 8
+     }
+    },
+    "medium-high / rainfed": {
+     "farms": 36,
+     "exact_search": {
+      "objective": 3.4784,
+      "drawn": 3.4757,
+      "worst": 3.4009,
+      "n_crops": 4,
+      "per_crop": 0.8696
+     },
+     "greedy_fair": {
+      "objective": 3.0528,
+      "drawn": 3.0482,
+      "worst": 2.992,
+      "n_crops": 3.5,
+      "per_crop": 0.8722
+     },
+     "rotation_now": {
+      "objective": 0.0,
+      "drawn": 0.0,
+      "worst": 0.0,
+      "n_crops": 0,
+      "per_crop": 0.0
+     },
+     "rotation_now_skip": {
+      "objective": 2.4012,
+      "drawn": 2.3964,
+      "worst": 2.2857,
+      "n_crops": 3,
+      "per_crop": 0.8004
+     },
+     "rotation_a": {
+      "objective": 2.354,
+      "drawn": 2.352,
+      "worst": 2.2681,
+      "n_crops": 2.7778,
+      "per_crop": 0.8475
+     },
+     "rotation_a_skip": {
+      "objective": 3.3362,
+      "drawn": 3.3317,
+      "worst": 3.2455,
+      "n_crops": 3.8889,
+      "per_crop": 0.8579
+     },
+     "rotation_b": {
+      "objective": 2.5545,
+      "drawn": 2.5507,
+      "worst": 2.462,
+      "n_crops": 3,
+      "per_crop": 0.8515
+     },
+     "rotation_b_skip": {
+      "objective": 3.4763,
+      "drawn": 3.4727,
+      "worst": 3.3887,
+      "n_crops": 4,
+      "per_crop": 0.8691
+     },
+     "rotation_c": {
+      "objective": 0.8674,
+      "drawn": 0.866,
+      "worst": 0.834,
+      "n_crops": 1,
+      "per_crop": 0.8674
+     },
+     "rotation_c_skip": {
+      "objective": 3.2437,
+      "drawn": 3.2407,
+      "worst": 3.1584,
+      "n_crops": 3.7778,
+      "per_crop": 0.8586
+     },
+     "rotation_aman_boro": {
+      "objective": 3.3676,
+      "drawn": 3.3607,
+      "worst": 3.2034,
+      "n_crops": 4,
+      "per_crop": 0.8419
+     },
+     "rotation_aman_boro_skip": {
+      "objective": 2.4012,
+      "drawn": 2.3964,
+      "worst": 2.2857,
+      "n_crops": 3,
+      "per_crop": 0.8004
+     },
+     "greedy_rain_seeing": {
+      "objective": 3.2936,
+      "drawn": 3.2642,
+      "worst": 2.6106,
+      "n_crops": 3.778,
+      "per_crop": 0.8718
+     },
+     "exact_vs_best_fixed": {
+      "farms_better": 8,
+      "farms_equal": 28,
+      "farms_worse": 0,
+      "mean_gain": 0.002,
+      "better_with_more_crops": 0,
+      "better_with_more_crops_and_lower_per_crop": 0,
+      "better_with_same_or_fewer_crops": 8
+     },
+     "exact_vs_greedy_fair": {
+      "farms_better": 18,
+      "farms_equal": 18,
+      "farms_worse": 0,
+      "mean_gain": 0.4256,
+      "better_with_more_crops": 18,
+      "better_with_more_crops_and_lower_per_crop": 18,
+      "better_with_same_or_fewer_crops": 0
+     }
+    },
+    "medium-low / irrigated": {
+     "farms": 41,
+     "exact_search": {
+      "objective": 3.471,
+      "drawn": 3.4698,
+      "worst": 3.4211,
+      "n_crops": 4,
+      "per_crop": 0.8677
+     },
+     "greedy_fair": {
+      "objective": 3.34,
+      "drawn": 3.3381,
+      "worst": 3.2935,
+      "n_crops": 3.8537,
+      "per_crop": 0.8667
+     },
+     "rotation_now": {
+      "objective": 2.5431,
+      "drawn": 2.5398,
+      "worst": 2.4902,
+      "n_crops": 3,
+      "per_crop": 0.8477
+     },
+     "rotation_now_skip": {
+      "objective": 2.5431,
+      "drawn": 2.5398,
+      "worst": 2.4902,
+      "n_crops": 3,
+      "per_crop": 0.8477
+     },
+     "rotation_a": {
+      "objective": 2.1002,
+      "drawn": 2.0995,
+      "worst": 2.0652,
+      "n_crops": 2.4634,
+      "per_crop": 0.8525
+     },
+     "rotation_a_skip": {
+      "objective": 2.7958,
+      "drawn": 2.7945,
+      "worst": 2.7466,
+      "n_crops": 3.2683,
+      "per_crop": 0.8554
+     },
+     "rotation_b": {
+      "objective": 2.4476,
+      "drawn": 2.4465,
+      "worst": 2.4077,
+      "n_crops": 2.8537,
+      "per_crop": 0.8577
+     },
+     "rotation_b_skip": {
+      "objective": 3.4691,
+      "drawn": 3.4677,
+      "worst": 3.4201,
+      "n_crops": 4,
+      "per_crop": 0.8673
+     },
+     "rotation_c": {
+      "objective": 2.0818,
+      "drawn": 2.0824,
+      "worst": 2.0519,
+      "n_crops": 2.4634,
+      "per_crop": 0.8451
+     },
+     "rotation_c_skip": {
+      "objective": 2.8788,
+      "drawn": 2.877,
+      "worst": 2.8292,
+      "n_crops": 3.4634,
+      "per_crop": 0.8312
+     },
+     "rotation_aman_boro": {
+      "objective": 3.4135,
+      "drawn": 3.411,
+      "worst": 3.3439,
+      "n_crops": 4,
+      "per_crop": 0.8534
+     },
+     "rotation_aman_boro_skip": {
+      "objective": 3.4135,
+      "drawn": 3.411,
+      "worst": 3.3439,
+      "n_crops": 4,
+      "per_crop": 0.8534
+     },
+     "greedy_rain_seeing": {
+      "objective": 3.2404,
+      "drawn": 3.2387,
+      "worst": 2.6343,
+      "n_crops": 3.7315,
+      "per_crop": 0.8684
+     },
+     "exact_vs_best_fixed": {
+      "farms_better": 3,
+      "farms_equal": 38,
+      "farms_worse": 0,
+      "mean_gain": 0.0019,
+      "better_with_more_crops": 0,
+      "better_with_more_crops_and_lower_per_crop": 0,
+      "better_with_same_or_fewer_crops": 3
+     },
+     "exact_vs_greedy_fair": {
+      "farms_better": 9,
+      "farms_equal": 32,
+      "farms_worse": 0,
+      "mean_gain": 0.131,
+      "better_with_more_crops": 6,
+      "better_with_more_crops_and_lower_per_crop": 6,
+      "better_with_same_or_fewer_crops": 3
+     }
+    },
+    "medium-low / rainfed": {
+     "farms": 32,
+     "exact_search": {
+      "objective": 3.3688,
+      "drawn": 3.3809,
+      "worst": 3.285,
+      "n_crops": 3.875,
+      "per_crop": 0.8694
+     },
+     "greedy_fair": {
+      "objective": 3.0485,
+      "drawn": 3.0581,
+      "worst": 2.9772,
+      "n_crops": 3.5,
+      "per_crop": 0.871
+     },
+     "rotation_now": {
+      "objective": 0.0,
+      "drawn": 0.0,
+      "worst": 0.0,
+      "n_crops": 0,
+      "per_crop": 0.0
+     },
+     "rotation_now_skip": {
+      "objective": 2.3349,
+      "drawn": 2.3468,
+      "worst": 2.223,
+      "n_crops": 2.9062,
+      "per_crop": 0.8034
+     },
+     "rotation_a": {
+      "objective": 1.8899,
+      "drawn": 1.8981,
+      "worst": 1.8206,
+      "n_crops": 2.2188,
+      "per_crop": 0.8518
+     },
+     "rotation_a_skip": {
+      "objective": 2.9937,
+      "drawn": 3.0069,
+      "worst": 2.8992,
+      "n_crops": 3.5312,
+      "per_crop": 0.8478
+     },
+     "rotation_b": {
+      "objective": 2.2715,
+      "drawn": 2.2801,
+      "worst": 2.1893,
+      "n_crops": 2.6562,
+      "per_crop": 0.8552
+     },
+     "rotation_b_skip": {
+      "objective": 3.2438,
+      "drawn": 3.2569,
+      "worst": 3.1554,
+      "n_crops": 3.75,
+      "per_crop": 0.865
+     },
+     "rotation_c": {
+      "objective": 0.8432,
+      "drawn": 0.8499,
+      "worst": 0.8109,
+      "n_crops": 0.9688,
+      "per_crop": 0.8704
+     },
+     "rotation_c_skip": {
+      "objective": 2.7093,
+      "drawn": 2.7196,
+      "worst": 2.6316,
+      "n_crops": 3.1875,
+      "per_crop": 0.85
+     },
+     "rotation_aman_boro": {
+      "objective": 3.2739,
+      "drawn": 3.2956,
+      "worst": 3.1149,
+      "n_crops": 3.875,
+      "per_crop": 0.8449
+     },
+     "rotation_aman_boro_skip": {
+      "objective": 2.3349,
+      "drawn": 2.3468,
+      "worst": 2.223,
+      "n_crops": 2.9062,
+      "per_crop": 0.8034
+     },
+     "greedy_rain_seeing": {
+      "objective": 3.2026,
+      "drawn": 3.3036,
+      "worst": 2.6096,
+      "n_crops": 3.6761,
+      "per_crop": 0.8712
+     },
+     "exact_vs_best_fixed": {
+      "farms_better": 9,
+      "farms_equal": 23,
+      "farms_worse": 0,
+      "mean_gain": 0.125,
+      "better_with_more_crops": 4,
+      "better_with_more_crops_and_lower_per_crop": 0,
+      "better_with_same_or_fewer_crops": 5
+     },
+     "exact_vs_greedy_fair": {
+      "farms_better": 12,
+      "farms_equal": 20,
+      "farms_worse": 0,
+      "mean_gain": 0.3203,
+      "better_with_more_crops": 12,
+      "better_with_more_crops_and_lower_per_crop": 12,
+      "better_with_same_or_fewer_crops": 0
+     }
+    }
+   },
+   "gaps": {
+    "unit": "half-months between a harvest and the next planting (fallow counts as gap)",
+    "transitions": 852,
+    "zero_gap_transitions": 400,
+    "mean_gap": 3.95,
+    "histogram": {
+     "0": 400,
+     "1": 113,
+     "2": 18,
+     "3": 6,
+     "6": 36,
+     "9": 13,
+     "10": 200,
+     "12": 54,
+     "18": 12
+    },
+    "plans_with_two_or_more_crops": 292,
+    "plans_with_a_zero_gap": 200,
+    "plans_with_no_zero_gap": 92
+   },
+   "solve_ms": {
+    "mean": 10.53,
+    "p95": 13.1,
+    "max": 28.14
+   }
   },
-  "old_power_1995_2024": {
-   "0": 18,
-   "10": 6,
-   "20": 4,
-   "40": 2
+  "3": {
+   "best_fixed_rotation": "rotation_b_skip",
+   "best_fixed_selection_objective": {
+    "rotation_now_skip": 1.9726,
+    "rotation_a_skip": 2.4035,
+    "rotation_b_skip": 4.207,
+    "rotation_c_skip": 3.1695,
+    "rotation_aman_boro_skip": 2.3317
+   },
+   "overall": {
+    "exact_search": {
+     "objective": 4.5139,
+     "drawn": 4.5131,
+     "worst": 4.4337,
+     "n_crops": 5.22,
+     "per_crop": 0.8647
+    },
+    "greedy_fair": {
+     "objective": 3.599,
+     "drawn": 3.5988,
+     "worst": 3.54,
+     "n_crops": 4.1633,
+     "per_crop": 0.8645
+    },
+    "rotation_now": {
+     "objective": 1.2373,
+     "drawn": 1.236,
+     "worst": 1.2116,
+     "n_crops": 1.4567,
+     "per_crop": 0.8494
+    },
+    "rotation_now_skip": {
+     "objective": 2.132,
+     "drawn": 2.1323,
+     "worst": 2.0651,
+     "n_crops": 2.5933,
+     "per_crop": 0.8221
+    },
+    "rotation_a": {
+     "objective": 1.7057,
+     "drawn": 1.7055,
+     "worst": 1.6626,
+     "n_crops": 2,
+     "per_crop": 0.8528
+    },
+    "rotation_a_skip": {
+     "objective": 2.5815,
+     "drawn": 2.5812,
+     "worst": 2.5245,
+     "n_crops": 3.0333,
+     "per_crop": 0.8511
+    },
+    "rotation_b": {
+     "objective": 3.6894,
+     "drawn": 3.6877,
+     "worst": 3.5919,
+     "n_crops": 4.2967,
+     "per_crop": 0.8587
+    },
+    "rotation_b_skip": {
+     "objective": 4.4176,
+     "drawn": 4.4167,
+     "worst": 4.3028,
+     "n_crops": 5.1567,
+     "per_crop": 0.8567
+    },
+    "rotation_c": {
+     "objective": 2.1112,
+     "drawn": 2.1101,
+     "worst": 2.0746,
+     "n_crops": 2.48,
+     "per_crop": 0.8513
+    },
+    "rotation_c_skip": {
+     "objective": 3.2705,
+     "drawn": 3.2701,
+     "worst": 3.2115,
+     "n_crops": 3.8733,
+     "per_crop": 0.8444
+    },
+    "rotation_aman_boro": {
+     "objective": 2.6514,
+     "drawn": 2.6515,
+     "worst": 2.5653,
+     "n_crops": 3.12,
+     "per_crop": 0.8498
+    },
+    "rotation_aman_boro_skip": {
+     "objective": 2.5192,
+     "drawn": 2.5188,
+     "worst": 2.4449,
+     "n_crops": 3.0367,
+     "per_crop": 0.8296
+    },
+    "greedy_rain_seeing": {
+     "objective": 3.7278,
+     "drawn": 3.7013,
+     "worst": 3.2465,
+     "n_crops": 4.3026,
+     "per_crop": 0.8664
+    }
+   },
+   "exact_vs_baselines": {
+    "greedy_fair": {
+     "farms_better": 241,
+     "farms_equal": 59,
+     "farms_worse": 0,
+     "mean_gain": 0.9148,
+     "better_with_more_crops": 211,
+     "better_with_more_crops_and_lower_per_crop": 211,
+     "better_with_same_or_fewer_crops": 30
+    },
+    "rotation_b_skip": {
+     "farms_better": 252,
+     "farms_equal": 48,
+     "farms_worse": 0,
+     "mean_gain": 0.0963,
+     "better_with_more_crops": 12,
+     "better_with_more_crops_and_lower_per_crop": 0,
+     "better_with_same_or_fewer_crops": 240
+    },
+    "rotation_now_skip": {
+     "farms_better": 292,
+     "farms_equal": 8,
+     "farms_worse": 0,
+     "mean_gain": 2.3819,
+     "better_with_more_crops": 287,
+     "better_with_more_crops_and_lower_per_crop": 0,
+     "better_with_same_or_fewer_crops": 5
+    },
+    "rotation_aman_boro_skip": {
+     "farms_better": 292,
+     "farms_equal": 8,
+     "farms_worse": 0,
+     "mean_gain": 1.9947,
+     "better_with_more_crops": 269,
+     "better_with_more_crops_and_lower_per_crop": 0,
+     "better_with_same_or_fewer_crops": 23
+    }
+   },
+   "vs_rain_seeing_reference": {
+    "farms_better": 241,
+    "farms_equal": 39,
+    "farms_worse": 20,
+    "mean_gain": 0.7861,
+    "better_with_more_crops": 211,
+    "better_with_more_crops_and_lower_per_crop": 211,
+    "better_with_same_or_fewer_crops": 30
+   },
+   "zero_crop_farms": {
+    "exact_search": 8,
+    "greedy_fair": 8,
+    "rotation_now": 129,
+    "rotation_now_skip": 28,
+    "rotation_a": 66,
+    "rotation_a_skip": 18,
+    "rotation_b": 66,
+    "rotation_b_skip": 15,
+    "rotation_c": 66,
+    "rotation_c_skip": 30,
+    "rotation_aman_boro": 66,
+    "rotation_aman_boro_skip": 28,
+    "greedy_rain_seeing": 8
+   },
+   "by_land_and_irrigation": {
+    "high / irrigated": {
+     "farms": 44,
+     "exact_search": {
+      "objective": 4.8117,
+      "drawn": 4.8073,
+      "worst": 4.7438,
+      "n_crops": 5.5455,
+      "per_crop": 0.8677
+     },
+     "greedy_fair": {
+      "objective": 3.8015,
+      "drawn": 3.7987,
+      "worst": 3.7493,
+      "n_crops": 4.3864,
+      "per_crop": 0.8667
+     },
+     "rotation_now": {
+      "objective": 2.492,
+      "drawn": 2.4881,
+      "worst": 2.4404,
+      "n_crops": 2.9318,
+      "per_crop": 0.85
+     },
+     "rotation_now_skip": {
+      "objective": 2.492,
+      "drawn": 2.4881,
+      "worst": 2.4404,
+      "n_crops": 2.9318,
+      "per_crop": 0.85
+     },
+     "rotation_a": {
+      "objective": 2.2028,
+      "drawn": 2.1984,
+      "worst": 2.1665,
+      "n_crops": 2.5682,
+      "per_crop": 0.8577
+     },
+     "rotation_a_skip": {
+      "objective": 2.67,
+      "drawn": 2.6676,
+      "worst": 2.6242,
+      "n_crops": 3.1136,
+      "per_crop": 0.8575
+     },
+     "rotation_b": {
+      "objective": 4.3833,
+      "drawn": 4.3712,
+      "worst": 4.3021,
+      "n_crops": 5.0682,
+      "per_crop": 0.8649
+     },
+     "rotation_b_skip": {
+      "objective": 4.7909,
+      "drawn": 4.782,
+      "worst": 4.7013,
+      "n_crops": 5.5455,
+      "per_crop": 0.8639
+     },
+     "rotation_c": {
+      "objective": 4.21,
+      "drawn": 4.2026,
+      "worst": 4.1516,
+      "n_crops": 4.9545,
+      "per_crop": 0.8497
+     },
+     "rotation_c_skip": {
+      "objective": 4.3426,
+      "drawn": 4.336,
+      "worst": 4.2811,
+      "n_crops": 5.1364,
+      "per_crop": 0.8455
+     },
+     "rotation_aman_boro": {
+      "objective": 3.3449,
+      "drawn": 3.3394,
+      "worst": 3.2769,
+      "n_crops": 3.9091,
+      "per_crop": 0.8557
+     },
+     "rotation_aman_boro_skip": {
+      "objective": 3.3449,
+      "drawn": 3.3394,
+      "worst": 3.2769,
+      "n_crops": 3.9091,
+      "per_crop": 0.8557
+     },
+     "greedy_rain_seeing": {
+      "objective": 3.8929,
+      "drawn": 3.8092,
+      "worst": 3.3495,
+      "n_crops": 4.4783,
+      "per_crop": 0.8693
+     },
+     "exact_vs_best_fixed": {
+      "farms_better": 37,
+      "farms_equal": 7,
+      "farms_worse": 0,
+      "mean_gain": 0.0208,
+      "better_with_more_crops": 0,
+      "better_with_more_crops_and_lower_per_crop": 0,
+      "better_with_same_or_fewer_crops": 37
+     },
+     "exact_vs_greedy_fair": {
+      "farms_better": 43,
+      "farms_equal": 1,
+      "farms_worse": 0,
+      "mean_gain": 1.0103,
+      "better_with_more_crops": 36,
+      "better_with_more_crops_and_lower_per_crop": 36,
+      "better_with_same_or_fewer_crops": 7
+     }
+    },
+    "high / rainfed": {
+     "farms": 37,
+     "exact_search": {
+      "objective": 4.6951,
+      "drawn": 4.6963,
+      "worst": 4.5893,
+      "n_crops": 5.4595,
+      "per_crop": 0.86
+     },
+     "greedy_fair": {
+      "objective": 3.359,
+      "drawn": 3.3641,
+      "worst": 3.2928,
+      "n_crops": 3.8919,
+      "per_crop": 0.8631
+     },
+     "rotation_now": {
+      "objective": 0.0,
+      "drawn": 0.0,
+      "worst": 0.0,
+      "n_crops": 0,
+      "per_crop": 0.0
+     },
+     "rotation_now_skip": {
+      "objective": 2.1939,
+      "drawn": 2.2011,
+      "worst": 2.0878,
+      "n_crops": 2.7568,
+      "per_crop": 0.7958
+     },
+     "rotation_a": {
+      "objective": 2.0951,
+      "drawn": 2.0962,
+      "worst": 2.0181,
+      "n_crops": 2.4865,
+      "per_crop": 0.8426
+     },
+     "rotation_a_skip": {
+      "objective": 3.015,
+      "drawn": 3.0172,
+      "worst": 2.9307,
+      "n_crops": 3.5405,
+      "per_crop": 0.8516
+     },
+     "rotation_b": {
+      "objective": 4.5544,
+      "drawn": 4.5551,
+      "worst": 4.3885,
+      "n_crops": 5.3784,
+      "per_crop": 0.8468
+     },
+     "rotation_b_skip": {
+      "objective": 4.5961,
+      "drawn": 4.5978,
+      "worst": 4.4279,
+      "n_crops": 5.4324,
+      "per_crop": 0.846
+     },
+     "rotation_c": {
+      "objective": 0.7929,
+      "drawn": 0.7895,
+      "worst": 0.7622,
+      "n_crops": 0.9189,
+      "per_crop": 0.8629
+     },
+     "rotation_c_skip": {
+      "objective": 2.9027,
+      "drawn": 2.9039,
+      "worst": 2.825,
+      "n_crops": 3.4054,
+      "per_crop": 0.8524
+     },
+     "rotation_aman_boro": {
+      "objective": 3.0777,
+      "drawn": 3.0799,
+      "worst": 2.9268,
+      "n_crops": 3.6757,
+      "per_crop": 0.8373
+     },
+     "rotation_aman_boro_skip": {
+      "objective": 2.1939,
+      "drawn": 2.2011,
+      "worst": 2.0878,
+      "n_crops": 2.7568,
+      "per_crop": 0.7958
+     },
+     "greedy_rain_seeing": {
+      "objective": 3.7167,
+      "drawn": 3.6504,
+      "worst": 3.1148,
+      "n_crops": 4.2961,
+      "per_crop": 0.8651
+     },
+     "exact_vs_best_fixed": {
+      "farms_better": 34,
+      "farms_equal": 3,
+      "farms_worse": 0,
+      "mean_gain": 0.099,
+      "better_with_more_crops": 1,
+      "better_with_more_crops_and_lower_per_crop": 0,
+      "better_with_same_or_fewer_crops": 33
+     },
+     "exact_vs_greedy_fair": {
+      "farms_better": 33,
+      "farms_equal": 4,
+      "farms_worse": 0,
+      "mean_gain": 1.336,
+      "better_with_more_crops": 33,
+      "better_with_more_crops_and_lower_per_crop": 33,
+      "better_with_same_or_fewer_crops": 0
+     }
+    },
+    "low / irrigated": {
+     "farms": 40,
+     "exact_search": {
+      "objective": 3.053,
+      "drawn": 3.049,
+      "worst": 3.016,
+      "n_crops": 3.55,
+      "per_crop": 0.86
+     },
+     "greedy_fair": {
+      "objective": 3.0506,
+      "drawn": 3.0467,
+      "worst": 3.0145,
+      "n_crops": 3.55,
+      "per_crop": 0.8593
+     },
+     "rotation_now": {
+      "objective": 0.7946,
+      "drawn": 0.7924,
+      "worst": 0.7774,
+      "n_crops": 0.95,
+      "per_crop": 0.8364
+     },
+     "rotation_now_skip": {
+      "objective": 1.4467,
+      "drawn": 1.4442,
+      "worst": 1.4123,
+      "n_crops": 1.9,
+      "per_crop": 0.7614
+     },
+     "rotation_a": {
+      "objective": 0.0,
+      "drawn": 0.0,
+      "worst": 0.0,
+      "n_crops": 0,
+      "per_crop": 0.0
+     },
+     "rotation_a_skip": {
+      "objective": 1.5583,
+      "drawn": 1.5562,
+      "worst": 1.5312,
+      "n_crops": 1.9,
+      "per_crop": 0.8202
+     },
+     "rotation_b": {
+      "objective": 0.0,
+      "drawn": 0.0,
+      "worst": 0.0,
+      "n_crops": 0,
+      "per_crop": 0.0
+     },
+     "rotation_b_skip": {
+      "objective": 3.0203,
+      "drawn": 3.0164,
+      "worst": 2.9642,
+      "n_crops": 3.55,
+      "per_crop": 0.8508
+     },
+     "rotation_c": {
+      "objective": 0.0,
+      "drawn": 0.0,
+      "worst": 0.0,
+      "n_crops": 0,
+      "per_crop": 0.0
+     },
+     "rotation_c_skip": {
+      "objective": 2.1526,
+      "drawn": 2.1519,
+      "worst": 2.1291,
+      "n_crops": 2.6,
+      "per_crop": 0.8279
+     },
+     "rotation_aman_boro": {
+      "objective": 0.0,
+      "drawn": 0.0,
+      "worst": 0.0,
+      "n_crops": 0,
+      "per_crop": 0.0
+     },
+     "rotation_aman_boro_skip": {
+      "objective": 1.4467,
+      "drawn": 1.4442,
+      "worst": 1.4123,
+      "n_crops": 1.9,
+      "per_crop": 0.7614
+     },
+     "greedy_rain_seeing": {
+      "objective": 3.0513,
+      "drawn": 3.0477,
+      "worst": 3.0163,
+      "n_crops": 3.55,
+      "per_crop": 0.8595
+     },
+     "exact_vs_best_fixed": {
+      "farms_better": 28,
+      "farms_equal": 12,
+      "farms_worse": 0,
+      "mean_gain": 0.0326,
+      "better_with_more_crops": 0,
+      "better_with_more_crops_and_lower_per_crop": 0,
+      "better_with_same_or_fewer_crops": 28
+     },
+     "exact_vs_greedy_fair": {
+      "farms_better": 5,
+      "farms_equal": 35,
+      "farms_worse": 0,
+      "mean_gain": 0.0024,
+      "better_with_more_crops": 0,
+      "better_with_more_crops_and_lower_per_crop": 0,
+      "better_with_same_or_fewer_crops": 5
+     }
+    },
+    "low / rainfed": {
+     "farms": 21,
+     "exact_search": {
+      "objective": 2.6846,
+      "drawn": 2.6853,
+      "worst": 2.6286,
+      "n_crops": 3.1429,
+      "per_crop": 0.8542
+     },
+     "greedy_fair": {
+      "objective": 2.6346,
+      "drawn": 2.6353,
+      "worst": 2.5786,
+      "n_crops": 3.1429,
+      "per_crop": 0.8383
+     },
+     "rotation_now": {
+      "objective": 0.0,
+      "drawn": 0.0,
+      "worst": 0.0,
+      "n_crops": 0,
+      "per_crop": 0.0
+     },
+     "rotation_now_skip": {
+      "objective": 0.0,
+      "drawn": 0.0,
+      "worst": 0.0,
+      "n_crops": 0,
+      "per_crop": 0.0
+     },
+     "rotation_a": {
+      "objective": 0.0,
+      "drawn": 0.0,
+      "worst": 0.0,
+      "n_crops": 0,
+      "per_crop": 0.0
+     },
+     "rotation_a_skip": {
+      "objective": 0.7434,
+      "drawn": 0.7449,
+      "worst": 0.7335,
+      "n_crops": 0.9524,
+      "per_crop": 0.7806
+     },
+     "rotation_b": {
+      "objective": 0.0,
+      "drawn": 0.0,
+      "worst": 0.0,
+      "n_crops": 0,
+      "per_crop": 0.0
+     },
+     "rotation_b_skip": {
+      "objective": 2.0827,
+      "drawn": 2.0904,
+      "worst": 2.0095,
+      "n_crops": 2.4762,
+      "per_crop": 0.8411
+     },
+     "rotation_c": {
+      "objective": 0.0,
+      "drawn": 0.0,
+      "worst": 0.0,
+      "n_crops": 0,
+      "per_crop": 0.0
+     },
+     "rotation_c_skip": {
+      "objective": 0.7434,
+      "drawn": 0.7449,
+      "worst": 0.7335,
+      "n_crops": 0.9524,
+      "per_crop": 0.7806
+     },
+     "rotation_aman_boro": {
+      "objective": 0.0,
+      "drawn": 0.0,
+      "worst": 0.0,
+      "n_crops": 0,
+      "per_crop": 0.0
+     },
+     "rotation_aman_boro_skip": {
+      "objective": 0.0,
+      "drawn": 0.0,
+      "worst": 0.0,
+      "n_crops": 0,
+      "per_crop": 0.0
+     },
+     "greedy_rain_seeing": {
+      "objective": 2.6346,
+      "drawn": 2.6353,
+      "worst": 2.5786,
+      "n_crops": 3.1429,
+      "per_crop": 0.8383
+     },
+     "exact_vs_best_fixed": {
+      "farms_better": 20,
+      "farms_equal": 1,
+      "farms_worse": 0,
+      "mean_gain": 0.6019,
+      "better_with_more_crops": 7,
+      "better_with_more_crops_and_lower_per_crop": 0,
+      "better_with_same_or_fewer_crops": 13
+     },
+     "exact_vs_greedy_fair": {
+      "farms_better": 7,
+      "farms_equal": 14,
+      "farms_worse": 0,
+      "mean_gain": 0.05,
+      "better_with_more_crops": 0,
+      "better_with_more_crops_and_lower_per_crop": 0,
+      "better_with_same_or_fewer_crops": 7
+     }
+    },
+    "medium-high / irrigated": {
+     "farms": 49,
+     "exact_search": {
+      "objective": 4.9424,
+      "drawn": 4.9391,
+      "worst": 4.8707,
+      "n_crops": 5.6735,
+      "per_crop": 0.8711
+     },
+     "greedy_fair": {
+      "objective": 3.9073,
+      "drawn": 3.9074,
+      "worst": 3.8528,
+      "n_crops": 4.4898,
+      "per_crop": 0.8703
+     },
+     "rotation_now": {
+      "objective": 2.5609,
+      "drawn": 2.5612,
+      "worst": 2.5081,
+      "n_crops": 3,
+      "per_crop": 0.8536
+     },
+     "rotation_now_skip": {
+      "objective": 2.5609,
+      "drawn": 2.5612,
+      "worst": 2.5081,
+      "n_crops": 3,
+      "per_crop": 0.8536
+     },
+     "rotation_a": {
+      "objective": 2.1619,
+      "drawn": 2.1607,
+      "worst": 2.1263,
+      "n_crops": 2.5102,
+      "per_crop": 0.8613
+     },
+     "rotation_a_skip": {
+      "objective": 2.795,
+      "drawn": 2.7901,
+      "worst": 2.7465,
+      "n_crops": 3.2449,
+      "per_crop": 0.8614
+     },
+     "rotation_b": {
+      "objective": 4.5016,
+      "drawn": 4.5003,
+      "worst": 4.4185,
+      "n_crops": 5.1837,
+      "per_crop": 0.8684
+     },
+     "rotation_b_skip": {
+      "objective": 4.9215,
+      "drawn": 4.9182,
+      "worst": 4.8298,
+      "n_crops": 5.6735,
+      "per_crop": 0.8675
+     },
+     "rotation_c": {
+      "objective": 4.074,
+      "drawn": 4.0744,
+      "worst": 4.0174,
+      "n_crops": 4.7755,
+      "per_crop": 0.8531
+     },
+     "rotation_c_skip": {
+      "objective": 4.2538,
+      "drawn": 4.2536,
+      "worst": 4.1931,
+      "n_crops": 5.0204,
+      "per_crop": 0.8473
+     },
+     "rotation_aman_boro": {
+      "objective": 3.4373,
+      "drawn": 3.434,
+      "worst": 3.3677,
+      "n_crops": 4,
+      "per_crop": 0.8593
+     },
+     "rotation_aman_boro_skip": {
+      "objective": 3.4373,
+      "drawn": 3.434,
+      "worst": 3.3677,
+      "n_crops": 4,
+      "per_crop": 0.8593
+     },
+     "greedy_rain_seeing": {
+      "objective": 3.9988,
+      "drawn": 3.915,
+      "worst": 3.4399,
+      "n_crops": 4.5821,
+      "per_crop": 0.8727
+     },
+     "exact_vs_best_fixed": {
+      "farms_better": 39,
+      "farms_equal": 10,
+      "farms_worse": 0,
+      "mean_gain": 0.0209,
+      "better_with_more_crops": 0,
+      "better_with_more_crops_and_lower_per_crop": 0,
+      "better_with_same_or_fewer_crops": 39
+     },
+     "exact_vs_greedy_fair": {
+      "farms_better": 49,
+      "farms_equal": 0,
+      "farms_worse": 0,
+      "mean_gain": 1.0351,
+      "better_with_more_crops": 41,
+      "better_with_more_crops_and_lower_per_crop": 41,
+      "better_with_same_or_fewer_crops": 8
+     }
+    },
+    "medium-high / rainfed": {
+     "farms": 36,
+     "exact_search": {
+      "objective": 5.1892,
+      "drawn": 5.1831,
+      "worst": 5.0752,
+      "n_crops": 6,
+      "per_crop": 0.8649
+     },
+     "greedy_fair": {
+      "objective": 3.7136,
+      "drawn": 3.708,
+      "worst": 3.642,
+      "n_crops": 4.2778,
+      "per_crop": 0.8681
+     },
+     "rotation_now": {
+      "objective": 0.0,
+      "drawn": 0.0,
+      "worst": 0.0,
+      "n_crops": 0,
+      "per_crop": 0.0
+     },
+     "rotation_now_skip": {
+      "objective": 2.4012,
+      "drawn": 2.3964,
+      "worst": 2.2857,
+      "n_crops": 3,
+      "per_crop": 0.8004
+     },
+     "rotation_a": {
+      "objective": 2.354,
+      "drawn": 2.352,
+      "worst": 2.2681,
+      "n_crops": 2.7778,
+      "per_crop": 0.8475
+     },
+     "rotation_a_skip": {
+      "objective": 3.3362,
+      "drawn": 3.3317,
+      "worst": 3.2455,
+      "n_crops": 3.8889,
+      "per_crop": 0.8579
+     },
+     "rotation_b": {
+      "objective": 5.109,
+      "drawn": 5.1013,
+      "worst": 4.924,
+      "n_crops": 6,
+      "per_crop": 0.8515
+     },
+     "rotation_b_skip": {
+      "objective": 5.109,
+      "drawn": 5.1013,
+      "worst": 4.924,
+      "n_crops": 6,
+      "per_crop": 0.8515
+     },
+     "rotation_c": {
+      "objective": 0.8674,
+      "drawn": 0.866,
+      "worst": 0.834,
+      "n_crops": 1,
+      "per_crop": 0.8674
+     },
+     "rotation_c_skip": {
+      "objective": 3.2437,
+      "drawn": 3.2407,
+      "worst": 3.1584,
+      "n_crops": 3.7778,
+      "per_crop": 0.8586
+     },
+     "rotation_aman_boro": {
+      "objective": 3.3676,
+      "drawn": 3.3607,
+      "worst": 3.2034,
+      "n_crops": 4,
+      "per_crop": 0.8419
+     },
+     "rotation_aman_boro_skip": {
+      "objective": 2.4012,
+      "drawn": 2.3964,
+      "worst": 2.2857,
+      "n_crops": 3,
+      "per_crop": 0.8004
+     },
+     "greedy_rain_seeing": {
+      "objective": 4.0861,
+      "drawn": 4.0538,
+      "worst": 3.4118,
+      "n_crops": 4.6957,
+      "per_crop": 0.8702
+     },
+     "exact_vs_best_fixed": {
+      "farms_better": 36,
+      "farms_equal": 0,
+      "farms_worse": 0,
+      "mean_gain": 0.0801,
+      "better_with_more_crops": 0,
+      "better_with_more_crops_and_lower_per_crop": 0,
+      "better_with_same_or_fewer_crops": 36
+     },
+     "exact_vs_greedy_fair": {
+      "farms_better": 36,
+      "farms_equal": 0,
+      "farms_worse": 0,
+      "mean_gain": 1.4756,
+      "better_with_more_crops": 36,
+      "better_with_more_crops_and_lower_per_crop": 36,
+      "better_with_same_or_fewer_crops": 0
+     }
+    },
+    "medium-low / irrigated": {
+     "farms": 41,
+     "exact_search": {
+      "objective": 5.0563,
+      "drawn": 5.0542,
+      "worst": 4.9817,
+      "n_crops": 5.8537,
+      "per_crop": 0.8638
+     },
+     "greedy_fair": {
+      "objective": 4.1327,
+      "drawn": 4.1301,
+      "worst": 4.0738,
+      "n_crops": 4.7805,
+      "per_crop": 0.8645
+     },
+     "rotation_now": {
+      "objective": 2.5431,
+      "drawn": 2.5398,
+      "worst": 2.4902,
+      "n_crops": 3,
+      "per_crop": 0.8477
+     },
+     "rotation_now_skip": {
+      "objective": 2.5431,
+      "drawn": 2.5398,
+      "worst": 2.4902,
+      "n_crops": 3,
+      "per_crop": 0.8477
+     },
+     "rotation_a": {
+      "objective": 2.1002,
+      "drawn": 2.0995,
+      "worst": 2.0652,
+      "n_crops": 2.4634,
+      "per_crop": 0.8525
+     },
+     "rotation_a_skip": {
+      "objective": 2.7958,
+      "drawn": 2.7945,
+      "worst": 2.7466,
+      "n_crops": 3.2683,
+      "per_crop": 0.8554
+     },
+     "rotation_b": {
+      "objective": 4.855,
+      "drawn": 4.8507,
+      "worst": 4.7648,
+      "n_crops": 5.6341,
+      "per_crop": 0.8617
+     },
+     "rotation_b_skip": {
+      "objective": 5.0424,
+      "drawn": 5.0386,
+      "worst": 4.9483,
+      "n_crops": 5.8537,
+      "per_crop": 0.8614
+     },
+     "rotation_c": {
+      "objective": 3.9256,
+      "drawn": 3.9237,
+      "worst": 3.8703,
+      "n_crops": 4.6585,
+      "per_crop": 0.8427
+     },
+     "rotation_c_skip": {
+      "objective": 4.1233,
+      "drawn": 4.121,
+      "worst": 4.0635,
+      "n_crops": 4.9268,
+      "per_crop": 0.8369
+     },
+     "rotation_aman_boro": {
+      "objective": 3.4135,
+      "drawn": 3.411,
+      "worst": 3.3439,
+      "n_crops": 4,
+      "per_crop": 0.8534
+     },
+     "rotation_aman_boro_skip": {
+      "objective": 3.4135,
+      "drawn": 3.411,
+      "worst": 3.3439,
+      "n_crops": 4,
+      "per_crop": 0.8534
+     },
+     "greedy_rain_seeing": {
+      "objective": 4.0235,
+      "drawn": 4.0339,
+      "worst": 3.4127,
+      "n_crops": 4.6448,
+      "per_crop": 0.8662
+     },
+     "exact_vs_best_fixed": {
+      "farms_better": 27,
+      "farms_equal": 14,
+      "farms_worse": 0,
+      "mean_gain": 0.014,
+      "better_with_more_crops": 0,
+      "better_with_more_crops_and_lower_per_crop": 0,
+      "better_with_same_or_fewer_crops": 27
+     },
+     "exact_vs_greedy_fair": {
+      "farms_better": 41,
+      "farms_equal": 0,
+      "farms_worse": 0,
+      "mean_gain": 0.9237,
+      "better_with_more_crops": 38,
+      "better_with_more_crops_and_lower_per_crop": 38,
+      "better_with_same_or_fewer_crops": 3
+     }
+    },
+    "medium-low / rainfed": {
+     "farms": 32,
+     "exact_search": {
+      "objective": 4.8105,
+      "drawn": 4.8267,
+      "worst": 4.6913,
+      "n_crops": 5.5625,
+      "per_crop": 0.8648
+     },
+     "greedy_fair": {
+      "objective": 3.6322,
+      "drawn": 3.6419,
+      "worst": 3.5484,
+      "n_crops": 4.1875,
+      "per_crop": 0.8674
+     },
+     "rotation_now": {
+      "objective": 0.0,
+      "drawn": 0.0,
+      "worst": 0.0,
+      "n_crops": 0,
+      "per_crop": 0.0
+     },
+     "rotation_now_skip": {
+      "objective": 2.3349,
+      "drawn": 2.3468,
+      "worst": 2.223,
+      "n_crops": 2.9062,
+      "per_crop": 0.8034
+     },
+     "rotation_a": {
+      "objective": 1.8899,
+      "drawn": 1.8981,
+      "worst": 1.8206,
+      "n_crops": 2.2188,
+      "per_crop": 0.8518
+     },
+     "rotation_a_skip": {
+      "objective": 2.9937,
+      "drawn": 3.0069,
+      "worst": 2.8992,
+      "n_crops": 3.5312,
+      "per_crop": 0.8478
+     },
+     "rotation_b": {
+      "objective": 4.4343,
+      "drawn": 4.4504,
+      "worst": 4.274,
+      "n_crops": 5.1875,
+      "per_crop": 0.8548
+     },
+     "rotation_b_skip": {
+      "objective": 4.6266,
+      "drawn": 4.6472,
+      "worst": 4.456,
+      "n_crops": 5.4375,
+      "per_crop": 0.8509
+     },
+     "rotation_c": {
+      "objective": 0.8432,
+      "drawn": 0.8499,
+      "worst": 0.8109,
+      "n_crops": 0.9688,
+      "per_crop": 0.8704
+     },
+     "rotation_c_skip": {
+      "objective": 2.7093,
+      "drawn": 2.7196,
+      "worst": 2.6316,
+      "n_crops": 3.1875,
+      "per_crop": 0.85
+     },
+     "rotation_aman_boro": {
+      "objective": 3.2739,
+      "drawn": 3.2956,
+      "worst": 3.1149,
+      "n_crops": 3.875,
+      "per_crop": 0.8449
+     },
+     "rotation_aman_boro_skip": {
+      "objective": 2.3349,
+      "drawn": 2.3468,
+      "worst": 2.223,
+      "n_crops": 2.9062,
+      "per_crop": 0.8034
+     },
+     "greedy_rain_seeing": {
+      "objective": 3.8795,
+      "drawn": 3.9781,
+      "worst": 3.2878,
+      "n_crops": 4.462,
+      "per_crop": 0.8695
+     },
+     "exact_vs_best_fixed": {
+      "farms_better": 31,
+      "farms_equal": 1,
+      "farms_worse": 0,
+      "mean_gain": 0.1839,
+      "better_with_more_crops": 4,
+      "better_with_more_crops_and_lower_per_crop": 0,
+      "better_with_same_or_fewer_crops": 27
+     },
+     "exact_vs_greedy_fair": {
+      "farms_better": 27,
+      "farms_equal": 5,
+      "farms_worse": 0,
+      "mean_gain": 1.1783,
+      "better_with_more_crops": 27,
+      "better_with_more_crops_and_lower_per_crop": 27,
+      "better_with_same_or_fewer_crops": 0
+     }
+    }
+   },
+   "gaps": {
+    "unit": "half-months between a harvest and the next planting (fallow counts as gap)",
+    "transitions": 1274,
+    "zero_gap_transitions": 502,
+    "mean_gap": 1.83,
+    "histogram": {
+     "0": 502,
+     "1": 418,
+     "2": 48,
+     "3": 36,
+     "4": 166,
+     "6": 36,
+     "9": 13,
+     "10": 10,
+     "12": 33,
+     "18": 12
+    },
+    "plans_with_two_or_more_crops": 292,
+    "plans_with_a_zero_gap": 221,
+    "plans_with_no_zero_gap": 71
+   },
+   "solve_ms": {
+    "mean": 11.37,
+    "p95": 14.36,
+    "max": 20.26
+   }
   }
- },
- "best_fixed_rotation": "rotation_b",
- "overall": {
-  "exact_search": {
-   "objective": 4.5139,
-   "drawn": 4.5131,
-   "worst": 4.4337,
-   "n_crops": 5.22,
-   "per_crop": 0.8647
-  },
-  "greedy_fair": {
-   "objective": 3.599,
-   "drawn": 3.5988,
-   "worst": 3.54,
-   "n_crops": 4.1633,
-   "per_crop": 0.8645
-  },
-  "rotation_now": {
-   "objective": 1.2373,
-   "drawn": 1.236,
-   "worst": 1.2116,
-   "n_crops": 1.4567,
-   "per_crop": 0.8494
-  },
-  "rotation_a": {
-   "objective": 1.7057,
-   "drawn": 1.7055,
-   "worst": 1.6626,
-   "n_crops": 2,
-   "per_crop": 0.8528
-  },
-  "rotation_b": {
-   "objective": 3.6894,
-   "drawn": 3.6877,
-   "worst": 3.5919,
-   "n_crops": 4.2967,
-   "per_crop": 0.8587
-  },
-  "rotation_c": {
-   "objective": 2.1112,
-   "drawn": 2.1101,
-   "worst": 2.0746,
-   "n_crops": 2.48,
-   "per_crop": 0.8513
-  },
-  "greedy_rain_seeing": {
-   "objective": 3.7278,
-   "drawn": 3.7013,
-   "worst": 3.2465,
-   "n_crops": 4.165,
-   "per_crop": 0.895
-  }
- },
- "exact_vs_baselines": {
-  "greedy_fair": {
-   "farms_better": 241,
-   "farms_equal": 59,
-   "farms_worse": 0,
-   "better_with_more_crops": 211,
-   "better_with_more_crops_and_lower_per_crop": 211,
-   "better_with_same_or_fewer_crops": 30
-  },
-  "rotation_b": {
-   "farms_better": 262,
-   "farms_equal": 38,
-   "farms_worse": 0,
-   "better_with_more_crops": 81,
-   "better_with_more_crops_and_lower_per_crop": 23,
-   "better_with_same_or_fewer_crops": 181
-  },
-  "rotation_now": {
-   "farms_better": 292,
-   "farms_equal": 8,
-   "farms_worse": 0,
-   "better_with_more_crops": 292,
-   "better_with_more_crops_and_lower_per_crop": 0,
-   "better_with_same_or_fewer_crops": 0
-  }
- },
- "by_land_and_irrigation": {
-  "high / irrigated": {
-   "farms": 44,
-   "exact_search": {
-    "objective": 4.8117,
-    "drawn": 4.8073,
-    "worst": 4.7438,
-    "n_crops": 5.5455,
-    "per_crop": 0.8677
-   },
-   "greedy_fair": {
-    "objective": 3.8015,
-    "drawn": 3.7987,
-    "worst": 3.7493,
-    "n_crops": 4.3864,
-    "per_crop": 0.8667
-   },
-   "rotation_now": {
-    "objective": 2.492,
-    "drawn": 2.4881,
-    "worst": 2.4404,
-    "n_crops": 2.9318,
-    "per_crop": 0.85
-   },
-   "rotation_a": {
-    "objective": 2.2028,
-    "drawn": 2.1984,
-    "worst": 2.1665,
-    "n_crops": 2.5682,
-    "per_crop": 0.8577
-   },
-   "rotation_b": {
-    "objective": 4.3833,
-    "drawn": 4.3712,
-    "worst": 4.3021,
-    "n_crops": 5.0682,
-    "per_crop": 0.8649
-   },
-   "rotation_c": {
-    "objective": 4.21,
-    "drawn": 4.2026,
-    "worst": 4.1516,
-    "n_crops": 4.9545,
-    "per_crop": 0.8497
-   },
-   "greedy_rain_seeing": {
-    "objective": 3.8929,
-    "drawn": 3.8092,
-    "worst": 3.3495,
-    "n_crops": 4.3182,
-    "per_crop": 0.9015
-   }
-  },
-  "high / rainfed": {
-   "farms": 37,
-   "exact_search": {
-    "objective": 4.6951,
-    "drawn": 4.6963,
-    "worst": 4.5893,
-    "n_crops": 5.4595,
-    "per_crop": 0.86
-   },
-   "greedy_fair": {
-    "objective": 3.359,
-    "drawn": 3.3641,
-    "worst": 3.2928,
-    "n_crops": 3.8919,
-    "per_crop": 0.8631
-   },
-   "rotation_now": {
-    "objective": 0.0,
-    "drawn": 0.0,
-    "worst": 0.0,
-    "n_crops": 0,
-    "per_crop": 0.0
-   },
-   "rotation_a": {
-    "objective": 2.0951,
-    "drawn": 2.0962,
-    "worst": 2.0181,
-    "n_crops": 2.4865,
-    "per_crop": 0.8426
-   },
-   "rotation_b": {
-    "objective": 4.5544,
-    "drawn": 4.5551,
-    "worst": 4.3885,
-    "n_crops": 5.3784,
-    "per_crop": 0.8468
-   },
-   "rotation_c": {
-    "objective": 0.7929,
-    "drawn": 0.7895,
-    "worst": 0.7622,
-    "n_crops": 0.9189,
-    "per_crop": 0.8629
-   },
-   "greedy_rain_seeing": {
-    "objective": 3.7167,
-    "drawn": 3.6504,
-    "worst": 3.1148,
-    "n_crops": 4.1216,
-    "per_crop": 0.9018
-   }
-  },
-  "low / irrigated": {
-   "farms": 40,
-   "exact_search": {
-    "objective": 3.053,
-    "drawn": 3.049,
-    "worst": 3.016,
-    "n_crops": 3.55,
-    "per_crop": 0.86
-   },
-   "greedy_fair": {
-    "objective": 3.0506,
-    "drawn": 3.0467,
-    "worst": 3.0145,
-    "n_crops": 3.55,
-    "per_crop": 0.8593
-   },
-   "rotation_now": {
-    "objective": 0.7946,
-    "drawn": 0.7924,
-    "worst": 0.7774,
-    "n_crops": 0.95,
-    "per_crop": 0.8364
-   },
-   "rotation_a": {
-    "objective": 0.0,
-    "drawn": 0.0,
-    "worst": 0.0,
-    "n_crops": 0,
-    "per_crop": 0.0
-   },
-   "rotation_b": {
-    "objective": 0.0,
-    "drawn": 0.0,
-    "worst": 0.0,
-    "n_crops": 0,
-    "per_crop": 0.0
-   },
-   "rotation_c": {
-    "objective": 0.0,
-    "drawn": 0.0,
-    "worst": 0.0,
-    "n_crops": 0,
-    "per_crop": 0.0
-   },
-   "greedy_rain_seeing": {
-    "objective": 3.0513,
-    "drawn": 3.0477,
-    "worst": 3.0163,
-    "n_crops": 3.55,
-    "per_crop": 0.8595
-   }
-  },
-  "low / rainfed": {
-   "farms": 21,
-   "exact_search": {
-    "objective": 2.6846,
-    "drawn": 2.6853,
-    "worst": 2.6286,
-    "n_crops": 3.1429,
-    "per_crop": 0.8542
-   },
-   "greedy_fair": {
-    "objective": 2.6346,
-    "drawn": 2.6353,
-    "worst": 2.5786,
-    "n_crops": 3.1429,
-    "per_crop": 0.8383
-   },
-   "rotation_now": {
-    "objective": 0.0,
-    "drawn": 0.0,
-    "worst": 0.0,
-    "n_crops": 0,
-    "per_crop": 0.0
-   },
-   "rotation_a": {
-    "objective": 0.0,
-    "drawn": 0.0,
-    "worst": 0.0,
-    "n_crops": 0,
-    "per_crop": 0.0
-   },
-   "rotation_b": {
-    "objective": 0.0,
-    "drawn": 0.0,
-    "worst": 0.0,
-    "n_crops": 0,
-    "per_crop": 0.0
-   },
-   "rotation_c": {
-    "objective": 0.0,
-    "drawn": 0.0,
-    "worst": 0.0,
-    "n_crops": 0,
-    "per_crop": 0.0
-   },
-   "greedy_rain_seeing": {
-    "objective": 2.6346,
-    "drawn": 2.6353,
-    "worst": 2.5786,
-    "n_crops": 3.1429,
-    "per_crop": 0.8383
-   }
-  },
-  "medium-high / irrigated": {
-   "farms": 49,
-   "exact_search": {
-    "objective": 4.9424,
-    "drawn": 4.9391,
-    "worst": 4.8707,
-    "n_crops": 5.6735,
-    "per_crop": 0.8711
-   },
-   "greedy_fair": {
-    "objective": 3.9073,
-    "drawn": 3.9074,
-    "worst": 3.8528,
-    "n_crops": 4.4898,
-    "per_crop": 0.8703
-   },
-   "rotation_now": {
-    "objective": 2.5609,
-    "drawn": 2.5612,
-    "worst": 2.5081,
-    "n_crops": 3,
-    "per_crop": 0.8536
-   },
-   "rotation_a": {
-    "objective": 2.1619,
-    "drawn": 2.1607,
-    "worst": 2.1263,
-    "n_crops": 2.5102,
-    "per_crop": 0.8613
-   },
-   "rotation_b": {
-    "objective": 4.5016,
-    "drawn": 4.5003,
-    "worst": 4.4185,
-    "n_crops": 5.1837,
-    "per_crop": 0.8684
-   },
-   "rotation_c": {
-    "objective": 4.074,
-    "drawn": 4.0744,
-    "worst": 4.0174,
-    "n_crops": 4.7755,
-    "per_crop": 0.8531
-   },
-   "greedy_rain_seeing": {
-    "objective": 3.9988,
-    "drawn": 3.915,
-    "worst": 3.4399,
-    "n_crops": 4.4184,
-    "per_crop": 0.905
-   }
-  },
-  "medium-high / rainfed": {
-   "farms": 36,
-   "exact_search": {
-    "objective": 5.1892,
-    "drawn": 5.1831,
-    "worst": 5.0752,
-    "n_crops": 6,
-    "per_crop": 0.8649
-   },
-   "greedy_fair": {
-    "objective": 3.7136,
-    "drawn": 3.708,
-    "worst": 3.642,
-    "n_crops": 4.2778,
-    "per_crop": 0.8681
-   },
-   "rotation_now": {
-    "objective": 0.0,
-    "drawn": 0.0,
-    "worst": 0.0,
-    "n_crops": 0,
-    "per_crop": 0.0
-   },
-   "rotation_a": {
-    "objective": 2.354,
-    "drawn": 2.352,
-    "worst": 2.2681,
-    "n_crops": 2.7778,
-    "per_crop": 0.8475
-   },
-   "rotation_b": {
-    "objective": 5.109,
-    "drawn": 5.1013,
-    "worst": 4.924,
-    "n_crops": 6,
-    "per_crop": 0.8515
-   },
-   "rotation_c": {
-    "objective": 0.8674,
-    "drawn": 0.866,
-    "worst": 0.834,
-    "n_crops": 1,
-    "per_crop": 0.8674
-   },
-   "greedy_rain_seeing": {
-    "objective": 4.0861,
-    "drawn": 4.0538,
-    "worst": 3.4118,
-    "n_crops": 4.5,
-    "per_crop": 0.908
-   }
-  },
-  "medium-low / irrigated": {
-   "farms": 41,
-   "exact_search": {
-    "objective": 5.0563,
-    "drawn": 5.0542,
-    "worst": 4.9817,
-    "n_crops": 5.8537,
-    "per_crop": 0.8638
-   },
-   "greedy_fair": {
-    "objective": 4.1327,
-    "drawn": 4.1301,
-    "worst": 4.0738,
-    "n_crops": 4.7805,
-    "per_crop": 0.8645
-   },
-   "rotation_now": {
-    "objective": 2.5431,
-    "drawn": 2.5398,
-    "worst": 2.4902,
-    "n_crops": 3,
-    "per_crop": 0.8477
-   },
-   "rotation_a": {
-    "objective": 2.1002,
-    "drawn": 2.0995,
-    "worst": 2.0652,
-    "n_crops": 2.4634,
-    "per_crop": 0.8525
-   },
-   "rotation_b": {
-    "objective": 4.855,
-    "drawn": 4.8507,
-    "worst": 4.7648,
-    "n_crops": 5.6341,
-    "per_crop": 0.8617
-   },
-   "rotation_c": {
-    "objective": 3.9256,
-    "drawn": 3.9237,
-    "worst": 3.8703,
-    "n_crops": 4.6585,
-    "per_crop": 0.8427
-   },
-   "greedy_rain_seeing": {
-    "objective": 4.0235,
-    "drawn": 4.0339,
-    "worst": 3.4127,
-    "n_crops": 4.4634,
-    "per_crop": 0.9014
-   }
-  },
-  "medium-low / rainfed": {
-   "farms": 32,
-   "exact_search": {
-    "objective": 4.8105,
-    "drawn": 4.8267,
-    "worst": 4.6913,
-    "n_crops": 5.5625,
-    "per_crop": 0.8648
-   },
-   "greedy_fair": {
-    "objective": 3.6322,
-    "drawn": 3.6419,
-    "worst": 3.5484,
-    "n_crops": 4.1875,
-    "per_crop": 0.8674
-   },
-   "rotation_now": {
-    "objective": 0.0,
-    "drawn": 0.0,
-    "worst": 0.0,
-    "n_crops": 0,
-    "per_crop": 0.0
-   },
-   "rotation_a": {
-    "objective": 1.8899,
-    "drawn": 1.8981,
-    "worst": 1.8206,
-    "n_crops": 2.2188,
-    "per_crop": 0.8518
-   },
-   "rotation_b": {
-    "objective": 4.4343,
-    "drawn": 4.4504,
-    "worst": 4.274,
-    "n_crops": 5.1875,
-    "per_crop": 0.8548
-   },
-   "rotation_c": {
-    "objective": 0.8432,
-    "drawn": 0.8499,
-    "worst": 0.8109,
-    "n_crops": 0.9688,
-    "per_crop": 0.8704
-   },
-   "greedy_rain_seeing": {
-    "objective": 3.8795,
-    "drawn": 3.9781,
-    "worst": 3.2878,
-    "n_crops": 4.2969,
-    "per_crop": 0.9029
-   }
-  }
- },
- "solve_ms": {
-  "mean": 10.31,
-  "max": 16.7,
-  "p95": 12.8
  },
  "torch_loaded": false
 }
