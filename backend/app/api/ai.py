@@ -1,17 +1,17 @@
 """Agent, RL and ML endpoints."""
 import json
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, File, HTTPException, UploadFile
 from fastapi.concurrency import run_in_threadpool
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.agent import graph
-from app.api.core import get_plot, plot_soil
+from app.api.core import MAX_PHOTO, PHOTO_TYPES, get_plot, plot_soil
 from app.db import models as m
 from app.db.session import get_db
 from app.rl import propose as rl
-from app.ml import yield_model
+from app.ml import leaf_model, yield_model
 from app.schemas import AskRequest, ProposeRequest, YieldRequest
 
 router = APIRouter()
@@ -95,3 +95,42 @@ def ml_yield(body: YieldRequest):
 def ml_yield_metrics():
     _yield_ready()
     return yield_model.metrics()
+
+
+# Every sentence /health/leaf can return. No free text and no amounts, so it can never suggest a pesticide dose.
+LEAF_TEXT = {
+    "scope": "Rice leaves only. Other plants or photos are not recognised and may still get a disease name.",
+    "advice_disease": "This is a photo estimate, not a diagnosis. Confirm with your local agriculture officer "
+                      "before treating the crop.",
+    "advice_healthy": "The leaf looks healthy in this photo. If other plants show spots or yellowing, ask your "
+                      "local agriculture officer.",
+    "advice_not_sure": "The model is not sure. Take a clear daylight photo of one rice leaf, or show the plant to "
+                       "your local agriculture officer.",
+    "warning_experimental": "Experimental model: it has not met AgroOrbit's accuracy marks. Do not rely on it alone.",
+}
+HEALTHY = "Healthy Rice Leaf"
+
+
+@router.post("/health/leaf", tags=["ml"])
+async def health_leaf(photo: UploadFile = File(...)):
+    if photo.content_type not in PHOTO_TYPES:
+        raise HTTPException(415, "Photo must be JPEG, PNG or WebP")
+    blob = await photo.read(MAX_PHOTO + 1)  # kept in memory only, never stored
+    if len(blob) > MAX_PHOTO:
+        raise HTTPException(413, "Photo is larger than 10 MB")
+    try:
+        _, meta = leaf_model.load()
+    except (FileNotFoundError, ImportError, ValueError):  # model missing, onnxruntime missing, or corrupt metadata
+        raise HTTPException(503, "Leaf model is not available on this server")
+    try:
+        out = await run_in_threadpool(leaf_model.predict, blob)
+    except ValueError:
+        raise HTTPException(422, "Photo could not be read as an image")
+    status = "ship" if meta.get("status") == "ship" else "experimental"
+    advice = ("advice_not_sure" if out["not_sure"] else "advice_healthy" if out["label"] == HEALTHY
+              else "advice_disease")
+    body = {**out, "scope": LEAF_TEXT["scope"], "advice": LEAF_TEXT[advice],
+            "model": {"version": meta["version"], "status": status}}
+    if status == "experimental":
+        body["warning"] = LEAF_TEXT["warning_experimental"]
+    return body
