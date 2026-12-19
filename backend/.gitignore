@@ -6,3 +6,4 @@ policies/
 ml_results.json
 __pycache__/
 .pytest_cache/
+data/raw/
