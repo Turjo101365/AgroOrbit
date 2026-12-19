@@ -4,7 +4,7 @@ from sqlalchemy.orm import Session
 
 from app import data
 from app.db import models as m
-from app.db.session import Base, SessionLocal, engine
+from app.db.session import SessionLocal, engine
 
 
 def seed(db: Session) -> None:
@@ -31,10 +31,13 @@ def seed(db: Session) -> None:
     db.commit()
 
 
-def init_db() -> None:
-    Base.metadata.create_all(engine)
+def init_db() -> dict:
+    """Migrate (Alembic, never create_all) and seed. Returns the schema state."""
+    from app.db.migrate import ensure
+    state = ensure(engine)
     with SessionLocal() as db:
         seed(db)
+    return state
 
 
 if __name__ == "__main__":
