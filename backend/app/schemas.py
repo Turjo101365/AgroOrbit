@@ -126,6 +126,7 @@ class ProposeRequest(BaseModel):
     land_type: LandType | None = None
     history: list[CropId] = Field(default_factory=list, max_length=2)
     drop: Drop | None = None  # None: one plan for all rain scenarios; a value: optimise for that drop
+    max_crops_per_year: int = Field(2, ge=1, le=3)  # optional; the farmer may raise it to 3
     policy: Literal["dqn", "double_dqn", "ppo", "offline", "best"] = "best"  # accepted for old clients; ignored
 
 

@@ -52,7 +52,8 @@ def agent_run(run_id: int, db: Session = Depends(get_db)):
 def propose(body: ProposeRequest, db: Session = Depends(get_db)):
     p = get_plot(db, body.plot_id)
     land = body.land_type or (p.land_type if p else "medium-high")
-    return rl.propose(land, p.irrigation if p else False, plot_soil(p), list(body.history), body.drop)
+    return rl.propose(land, p.irrigation if p else False, plot_soil(p), list(body.history), body.drop,
+                      body.max_crops_per_year)
 
 
 @router.get("/rl/policies", tags=["rl"])
