@@ -42,6 +42,7 @@ export interface SoilSaved { id: number; confirmed: boolean; photo_path: string 
 export interface LeafReply {
   label: string; not_sure: boolean; top3: { class: string; probability: number }[];
   scope: string; advice: string; model: { version: string; status: 'ship' | 'experimental' }; warning?: string;
+  confusion?: { en: string; bn: string };
 }
 
 export const api = {
