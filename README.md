@@ -320,7 +320,7 @@ Both parts redeploy on their own on every push to `main`.
 | Check | `GET /health` returns `{"status":"ok","database":"ok"}` |
 | Environment | `DATABASE_URL` (the database's internal URL), and optionally `NVIDIA_API_KEY` and `LANGSMITH_API_KEY` |
 
-`requirements-render.txt` leaves out PyTorch and the ML libraries so the build fits the free plan; next-crop ideas then come from the rule engine alone. On first start the API creates its tables and fills them with the sample data.
+`requirements-render.txt` leaves out PyTorch and the ML libraries so the build fits the free plan; next-crop ideas then come from the rule engine alone. At start the API creates or upgrades its tables with Alembic and fills them with the sample data. A database made by an older version is left alone until it is stamped; follow [docs/deploy-checklist.md](docs/deploy-checklist.md).
 
 ### Connect the database
 
@@ -353,14 +353,14 @@ Backend settings come from environment variables or `backend/.env`; see `backend
 | Agent | Up to 2 retries when verify fails, then rule engine results marked as unchecked; a failed model call falls back to the template |
 | Rule mask | RL agents can only pick crops the rule engine allows; proposals list the refused crops and why |
 | Validation | Five non-negative weights, rain drop of 0, 10, 20, 30 or 40, pH 3.5 to 9.5, organic carbon 0 to 10 %, photos JPEG, PNG or WebP up to 10 MB; bad input returns 422, 413 or 415 with a reason |
-| Database | Created and seeded on first start, safe to run again; Alembic migrations for schema changes |
-| Tests | 33 pytest tests: good and bad requests for the main endpoints, rule engine parity with the site, agent retry, RL mask |
+| Database | Alembic migrations at start (never `create_all`); `/health` reports `database_kind` and `schema` |
+| Tests | pytest: main endpoints, rule engine parity with the site, agent retry, RL mask, yield model, migrations and photo storage |
 
 ## Limitations
 
 - Rotation scores, stress losses and plots are illustrative samples; only the climate numbers are real.
 - The API runs on Render's free plan, so it sleeps when idle; the first visit can take up to a minute.
-- Until `DATABASE_URL` is set, the API uses SQLite on the server's disk, and saved soil reports are lost on each deploy. Free Render PostgreSQL expires after 30 days.
+- Until `DATABASE_URL` is set, the API uses SQLite on the server's disk, and saved soil reports are lost on each deploy. Soil photos are lost on each deploy unless `STORAGE_BACKEND=supabase` is set. Free Render PostgreSQL expires after 30 days.
 - The deployed API has no trained RL policy, so next-crop ideas come from the rule engine alone.
 - Without the team's NVIDIA key, agent answers are written by fixed templates from rule engine results.
 - The crop-health screen is a mock-up: photos are not analysed. Soil report photos are stored, but the values are typed by the farmer.

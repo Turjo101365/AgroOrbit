@@ -8,6 +8,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from app.api import ai, core
 from app.config import get_settings
 from app.db.seed import init_db
+from app.storage import get_storage
 from app.db.session import SessionLocal
 
 
@@ -22,6 +23,7 @@ def enable_langsmith() -> None:
 @asynccontextmanager
 async def lifespan(_: FastAPI):
     enable_langsmith()
+    get_storage()  # fail at start, not on the first upload, when storage settings are incomplete
     init_db()
     from app.agent.retriever import store_chunks
     with SessionLocal() as db:

@@ -13,6 +13,11 @@ class Settings(BaseSettings):
     database_url: str = f"sqlite:///{(ROOT / 'agroorbit.db').as_posix()}"
     cors_origins: str = "http://localhost:5173"
     upload_dir: Path = ROOT / "uploads"
+    # Soil photos: "local" (upload_dir, development) or "supabase" (private bucket, production)
+    storage_backend: str = "local"
+    supabase_url: str = ""
+    supabase_service_key: str = ""
+    supabase_bucket: str = "soil-photos"
     policy_dir: Path = ROOT / "policies"
     guide_dir: Path = ROOT / "data" / "guides"
 

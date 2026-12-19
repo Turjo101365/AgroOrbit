@@ -11,7 +11,9 @@ config = context.config
 
 # Interpret the config file for Python logging.
 # This line sets up loggers basically.
-if config.config_file_name is not None:
+# Skip when the app runs migrations itself (app.db.migrate passes a connection): fileConfig would
+# disable the server's own loggers.
+if config.config_file_name is not None and "connection" not in config.attributes:
     fileConfig(config.config_file_name)
 
 # add your model's MetaData object here
@@ -22,7 +24,8 @@ from app.db import models  # noqa: F401  (registers tables)
 from app.db.session import Base, normalize_url
 from app.config import get_settings
 
-config.set_main_option("sqlalchemy.url", normalize_url(get_settings().database_url))
+if "connection" not in config.attributes:
+    config.set_main_option("sqlalchemy.url", normalize_url(get_settings().database_url))
 target_metadata = Base.metadata
 
 # other values from the config, defined by the needs of env.py,
@@ -62,6 +65,13 @@ def run_migrations_online() -> None:
     and associate a connection with the context.
 
     """
+    given = config.attributes.get("connection")
+    if given is not None:
+        context.configure(connection=given, target_metadata=target_metadata)
+        with context.begin_transaction():
+            context.run_migrations()
+        return
+
     connectable = engine_from_config(
         config.get_section(config.config_ini_section, {}),
         prefix="sqlalchemy.",
