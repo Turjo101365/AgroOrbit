@@ -1,3 +1,10 @@
 # Training only (python -m app.ml.prepare_yield / fetch_weather / train_yield). Never install on Render.
 -r requirements.txt
 pandas==3.1.2
+# Phase 8 leaf model (python -m app.ml.leaf_data / train_leaf). CPU wheels: --index-url https://download.pytorch.org/whl/cpu
+torchvision==0.29.2
+pillow==13.0.0
+ImageHash==5.0.3
+onnx==1.24.0
+onnxscript==0.7.2
+onnxruntime==1.32.0

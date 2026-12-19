@@ -1,0 +1,103 @@
+{
+  "version": "leaf_data_v1",
+  "created": "2026-12-19",
+  "sources": {
+    "training": "Original Images, doi:10.17632/hx6f852hw4.2, CC BY 4.0",
+    "external_test": "RiceLeafBD, doi:10.17632/kx9rx8p2mz.1, CC BY 4.0"
+  },
+  "rules": {
+    "near_copy_max_phash_bits": 4,
+    "split_fracs": [
+      0.7,
+      0.15,
+      0.15
+    ],
+    "split_seed": 20261219,
+    "split_unit": "near-copy group, stratified by class"
+  },
+  "raw_class_counts": {
+    "Bacterial Leaf Blight": 180,
+    "Brown Spot": 267,
+    "Healthy Rice Leaf": 157,
+    "Leaf Blast": 305,
+    "Leaf scald": 189,
+    "Narrow Brown Leaf Spot": 117,
+    "Rice Hispa": 215,
+    "Sheath Blight": 271
+  },
+  "cleaning": {
+    "input_photos": 1701,
+    "shared_with_external_removed": 0,
+    "exact_duplicates_removed": 48,
+    "conflicting_removed": 2,
+    "kept": 1651,
+    "near_copy_groups_with_2_or_more": 147
+  },
+  "clean_class_counts": {
+    "Bacterial Leaf Blight": 179,
+    "Brown Spot": 260,
+    "Healthy Rice Leaf": 154,
+    "Leaf Blast": 270,
+    "Leaf scald": 189,
+    "Narrow Brown Leaf Spot": 117,
+    "Rice Hispa": 215,
+    "Sheath Blight": 267
+  },
+  "split_counts": {
+    "train": {
+      "Bacterial Leaf Blight": 127,
+      "Brown Spot": 183,
+      "Healthy Rice Leaf": 110,
+      "Leaf Blast": 196,
+      "Leaf scald": 134,
+      "Narrow Brown Leaf Spot": 81,
+      "Rice Hispa": 150,
+      "Sheath Blight": 186
+    },
+    "val": {
+      "Bacterial Leaf Blight": 26,
+      "Brown Spot": 42,
+      "Healthy Rice Leaf": 22,
+      "Leaf Blast": 35,
+      "Leaf scald": 28,
+      "Narrow Brown Leaf Spot": 19,
+      "Rice Hispa": 29,
+      "Sheath Blight": 42
+    },
+    "test": {
+      "Bacterial Leaf Blight": 26,
+      "Brown Spot": 35,
+      "Healthy Rice Leaf": 22,
+      "Leaf Blast": 39,
+      "Leaf scald": 27,
+      "Narrow Brown Leaf Spot": 17,
+      "Rice Hispa": 36,
+      "Sheath Blight": 39
+    }
+  },
+  "split_sizes": {
+    "train": 1167,
+    "val": 243,
+    "test": 241
+  },
+  "external_raw_counts": {
+    "Bacterial Leaf Blight": 422,
+    "Brown Spot": 356,
+    "Healthy Rice Leaf": 252,
+    "Tungro Virus (not a training class)": 530
+  },
+  "external_cleaning": {
+    "input_photos": 1560,
+    "shared_with_external_removed": 0,
+    "exact_duplicates_removed": 87,
+    "conflicting_removed": 44,
+    "kept": 1429,
+    "near_copy_groups_with_2_or_more": 100
+  },
+  "external_clean_counts": {
+    "Bacterial Leaf Blight": 335,
+    "Brown Spot": 347,
+    "Healthy Rice Leaf": 252,
+    "Tungro Virus (not a training class)": 495
+  }
+}

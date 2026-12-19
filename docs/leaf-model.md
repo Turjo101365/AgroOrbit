@@ -60,9 +60,10 @@ other disease counts as wrong. The report gives, for each test set:
   (as the training cache), torchvision-equivalent resize 256 and centre crop 224, ImageNet
   normalisation. `tests/test_leaf_parity.py` checks this matches torchvision exactly and that
   PyTorch and the API give the same probabilities for the same photo.
-- Photos: JPEG, PNG or WebP up to 10 MB, kept in memory only and never stored. Photos with more
-  than 40 million pixels, a side over 12,000 or under 64 pixels, or longer than 6:1 are refused
-  even when the file is small.
+- Photos: JPEG, PNG or WebP up to 10 MB, kept in memory only and never stored. The type is read
+  from the file itself, not from what the browser claims. Photos with more pixels than 40 million
+  (JPEG, which decodes already shrunk) or 16 million (PNG, WebP), a side over 12,000 or under 64
+  pixels, or longer than 6:1 are refused even when the file is small.
 - Every sentence the endpoint returns comes from a fixed list in `app/api/ai.py` (`LEAF_TEXT`).
   `tests/test_leaf_text.py` checks the response holds nothing else and that no sentence contains a
   number, so it cannot give a pesticide dose. It always tells the farmer to confirm with the local
