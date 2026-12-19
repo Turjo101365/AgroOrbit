@@ -4,7 +4,7 @@ Episode : one plot, two crop years (48 half-month slots from 1 July).
 State   : time in the plan, land type, last two crops, this year's rain drop, irrigation, soil pH group.
 Action  : one of six crops, or leave the land fallow for three months.
 Reward  : the rule engine's season score after the rain drop (0-1), minus a penalty for repeating a crop.
-Weather : each year's rain drop is drawn from the 1995-2024 NASA POWER record.
+Weather : each year's rain drop is drawn from the 2003-2025 CHIRPS v3 record for Sunamganj.
 All results are simulated, never field results.
 """
 import gymnasium as gym
@@ -18,7 +18,7 @@ FALLOW = len(CROP_IDS)
 N_ACTIONS = FALLOW + 1
 FALLOW_SLOTS = 6
 REPEAT_PENALTY = 0.15
-RECORD_DROPS = data.rain_drops_from_record()
+RECORD_DROPS = data.rain_drops(data.SCENARIO_RAIN["rain"])  # CHIRPS v3 Sunamganj 2003-2025 (Phase 3)
 OBS_SIZE = 1 + 4 + 7 + 7 + 5 + 1 + 3
 
 

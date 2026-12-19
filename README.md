@@ -132,7 +132,7 @@ flowchart LR
 | `backend/app/rules/engine.py` | The only place scores are made: placement, score, stress test, margin, land, water and soil checks |
 | `backend/app/agent/retriever.py` | LangChain loader, splitter, NVIDIA or word-match (BM25) retriever |
 | `backend/app/agent/graph.py` | LangGraph agent with verify and retry |
-| `backend/app/rl/` | Gymnasium farm simulator, DQN, Double DQN, offline RL, MaskablePPO, proposals |
+| `backend/app/rl/` | Gymnasium farm simulator, exact rotation search (proposals), and DQN, Double DQN, offline RL, MaskablePPO as an offline experiment |
 | `backend/app/ml/baselines.py` | Logistic regression, LightGBM and XGBoost, leave one year out |
 | `backend/app/db/` | Twelve tables, connection, seed data |
 | `backend/data/guides/` | Guide notes with source links, used by the retriever |
@@ -217,7 +217,7 @@ The verify step checks that every number in the answer appears in the tool resul
 | Reward | Rule score of the season after the rain drop, minus a penalty for repeating a crop |
 | Weather | Each year's rain drop is drawn from the 1995 to 2024 NASA POWER record |
 
-Agents: DQN, Double DQN and offline RL (conservative Q-learning) in our own PyTorch trainer, and PPO from sb3-contrib (MaskablePPO). Each is compared with two rules-only baselines over the same 300 simulated runs. Training runs on a laptop; the deployed API has no trained policy yet, so its next-crop ideas come from the rule engine alone. All RL results are simulated, not field results.
+Agents: DQN, Double DQN and offline RL (conservative Q-learning) in our own PyTorch trainer, and PPO from sb3-contrib (MaskablePPO). Each is compared with two rules-only baselines over the same 300 simulated runs. Training runs on a laptop and the API does not use the trained policies. Next-crop ideas come from an exact search over the simulator (`app/rl/search.py`), which picks the plan with the best score averaged over CHIRPS rain years for Sunamganj (2003-2025), before rain is known; results are in `docs/rotation-search.md`. All RL and search results are simulated, not field results.
 
 ## Results
 
