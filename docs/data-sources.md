@@ -116,16 +116,24 @@ With normal weather Ridge is no better than the trend, so Aman is served as a tr
 
 **Tie rule.** A more complex model is served only if it cuts RMSE by at least 2 % against every simpler model, in both validations. **This 2 % threshold was set after seeing the first results.** Under it mung becomes the district average: the trend improved RMSE by only 0.9 % (LOYO) and 1.3 % (forward).
 
-**Target year and horizon.** The endpoint predicts the next harvest after training. Trained in December 2026, that is the 2027 harvest for every crop. Because the latest data is several years old, models are also tested h = 1 to 5 years ahead. A test trains on years up to Y − h, whose last year must be exactly Y − h, and needs at least 3 training years. A horizon counts as tested with at least 2 test years.
+**Target year and horizon.** Date rule: the endpoint predicts the crop's next harvest still ahead of the request date. A harvest counts as passed from the first day of its last harvest month: Aus August, Aman December, Boro May, Wheat March, Mustard February, Mung May (`yield_model.target_year`). Training and serving use the same function. The served file holds each district's estimate for 1 to 10 years after its last data year, and the request date picks one. Past 10 years the API answers 503 and asks for retraining. The model form was chosen at the horizon served on the training date (December 2026: the 2027 harvest for every crop). Because the latest data is several years old, models are also tested h = 1 to 5 years ahead. A test trains on years up to Y − h, whose last year must be exactly Y − h, and needs at least 3 training years. A horizon counts as tested with at least 2 test years.
 
 Three trend forms are compared at the horizon actually served:
 - the full trend
 - a damped trend (φ = 0.8, fixed before testing)
 - the trend up to the last data year, held flat
 
-The form with the lowest error is used, but only if it beats the district average by 2 % at that horizon. When the served horizon is longer than any tested horizon, the API says so.
+The form with the lowest error is used, but only if it beats the district average by 2 % at that horizon. When the requested horizon is longer than any tested horizon, the API uses the widest tested range and warns that it may be too narrow.
 
-**Ranges.** The 80 % range is the 10th-90th percentile of errors at the tested horizon, under serving conditions. It is never narrower than the 1-year-ahead forward errors. Coverage is measured on each test year with the range rebuilt from the other years only.
+**Ranges.** The 80 % range is the 10th-90th percentile of errors at the tested horizon, under serving conditions. It is never narrower than the 1-year-ahead forward errors. Coverage is measured on each test year with the range rebuilt from the other years only. A range is stored for every tested horizon. A request uses the range at its horizon, or the next wider tested horizon when its own was not testable.
+
+**Confidence.** `/ml/yield` returns `"confidence": "low"` with the reasons when any of these holds at the request's horizon:
+- the harvest year of the source rows is unverified;
+- the 80 % range was checked on fewer than 3 test years;
+- the horizon is beyond the tested horizons;
+- the RMSE as served is at least 20 % of the crop's mean yield.
+
+Otherwise it returns `"normal"`. **The 20 % threshold was set after seeing the Phase 1 results.** No model was retuned for it. On the training date it marks wheat (RMSE 30 % of mean yield), mustard (unverified year, 2 test years, beyond tested) and mung (all four reasons) low. Aus, Aman and Boro are normal.
 
 ### Served models (Phase 1)
 

@@ -2,6 +2,8 @@
 
 Every manual step for deploying the AgroOrbit API. It is written for someone who has never deployed it before. Run commands from `backend/`, with the project's Python virtual environment (`.venv`) active.
 
+> **Merging to `main` deploys automatically.** Render and Vercel both build from `main` as soon as it changes. Finish the steps this checklist asks for **before** you merge: the backup (B1), and the Supabase settings (C, E) if you use them. Do not merge first and fix later.
+
 ## What runs where
 
 | Part | Where | Made by |
@@ -90,14 +92,60 @@ New photos are stored as `supabase:soil-photos/<name>`. Older rows hold a bare f
 
 ## D. Before 10 January 2027: the free database expires
 
-Pick a new PostgreSQL host (a paid Render database, a new free one, or Supabase Postgres), then:
+Pick a new PostgreSQL host (a paid Render database, a new free one, or Supabase PostgreSQL; for Supabase follow E instead), then:
 
 1. Take a fresh backup (B1).
 2. Restore it into the new database: `pg_restore -d "NEW_URL" --no-owner agroorbit-YYYY-MM-DD.dump`. The dump contains `alembic_version`, so a stamped database stays `current`.
 3. Set the API's `DATABASE_URL` to the new database's internal URL (or its pooled URL if it is outside Render).
 4. Confirm `/health` shows `"database_kind": "postgresql"` and `"schema": "current"`, and that your plots and soil reports are there.
 
-## E. After every deploy
+## E. Option: Supabase PostgreSQL
+
+Use this when the database moves to Supabase (D). Nothing here is done yet.
+
+1. **Connection URL: use the session pooler.** In Supabase, open **Connect**, choose **Session pooler**, and copy its URL. It looks like:
+   ```
+   postgresql://postgres.PROJECT_REF:PASSWORD@aws-N-REGION.pooler.supabase.com:5432/postgres?sslmode=require
+   ```
+   - Copy the host from the dialog; do not type it.
+   - Render reaches the internet over IPv4. The direct URL (`db.PROJECT_REF.supabase.co`) is IPv6-only on the free plan, so it will not connect from Render.
+   - Use port 5432 (session mode). Do not use the transaction pooler (port 6543): it breaks the prepared statements the API's driver uses.
+   - If the password has symbols such as `@`, `:`, `/` or `#`, percent-encode them (`@` becomes `%40`).
+   - **SSL:** keep `?sslmode=require` at the end.
+2. **Restore.** Take a fresh backup (B1), then:
+   ```
+   pg_restore -d "SUPABASE_URL" --no-owner --no-privileges agroorbit-YYYY-MM-DD.dump
+   ```
+   `--no-privileges` skips Render's grants, which do not exist in Supabase.
+3. **Check and stamp.**
+   ```
+   DATABASE_URL="SUPABASE_URL" python -m app.db.migrate status
+   ```
+   - `current`: done. The dump had `alembic_version`.
+   - `unversioned` (a dump taken before step B): run B4 `check`, B5 `stamp` and B6 `upgrade` with `DATABASE_URL="SUPABASE_URL"`. Stop if `check` prints differences.
+4. **Lock the tables (Row Level Security).** Supabase publishes every table in the `public` schema through its Data API. Without RLS anyone with the project's public key can read and change them. Do one of these, in the **SQL Editor**:
+   - **RLS on every table (preferred):**
+     ```
+     do $$ declare t record; begin
+       for t in select tablename from pg_tables where schemaname = 'public' loop
+         execute format('alter table public.%I enable row level security', t.tablename);
+       end loop;
+     end $$;
+     ```
+     Add no policies. The API connects as the table owner, which RLS does not restrict, so it keeps working.
+   - **Or turn the Data API off for this schema:** in **Project Settings → API**, remove `public` from **Exposed schemas**.
+
+   Then check. Every row must show `true`, including `alembic_version`:
+   ```
+   select tablename, rowsecurity from pg_tables where schemaname = 'public';
+   ```
+   **Run the RLS step again after any migration that adds a table.**
+5. **Switch.** Set the API's `DATABASE_URL` in Render to the session pooler URL. Do this before merging any change that depends on it.
+6. **Confirm.** `/health` shows `"database_kind": "postgresql"` and `"schema": "current"`, and your plots and soil reports are there.
+
+**Rollback.** Set `DATABASE_URL` back to the Render database while it still exists (before 10 January 2027), or restore the backup into another PostgreSQL.
+
+## F. After every deploy
 
 - `/health` answers `"status": "ok"`, `"schema": "current"` and the expected `"storage"`.
 - `/docs` loads.

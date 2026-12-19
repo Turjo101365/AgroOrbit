@@ -86,6 +86,8 @@ def ml_yield(body: YieldRequest):
         return yield_model.estimate(body.district, body.crop)
     except KeyError:
         raise HTTPException(404, f"No {body.crop} yield data for district '{body.district}'")
+    except yield_model.StaleModel as e:
+        raise HTTPException(503, str(e))
 
 
 @router.get("/ml/yield/metrics", tags=["ml"])

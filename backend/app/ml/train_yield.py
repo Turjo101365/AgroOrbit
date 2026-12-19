@@ -30,6 +30,7 @@ from sklearn.preprocessing import StandardScaler
 
 from app.config import ROOT
 from app.ml import prepare_yield as prep
+from app.ml.yield_model import MAX_SERVE_H, target_year
 
 MODELS = ROOT / "models"
 G = prep.RAW / "growing_season/inner/Growing_Season_Climate_Rice_Bangladesh_Replication/00_raw"
@@ -49,7 +50,6 @@ MIN_TRAIN_YEARS = 3   # a fit needs at least this many harvest years
 MIN_TEST_YEARS = 2    # a horizon counts as tested with at least this many test years
 GAIN = 0.02           # a more complex model must cut RMSE by >= 2% (set after the first results; see docs)
 MAX_H = 5
-HARVEST_MONTH = {"aus": 8, "aman": 12, "boro": 5, "wheat": 3, "mustard": 2, "mung": 5}  # last harvest month
 # Candidates as served: (fitted kind, trend variant). ridge_normal = Ridge with weather anomalies at 0.
 CANDS = {"district_average": ("district_average", "full"), "trend_full": ("district_trend", "full"),
          "trend_damped": ("district_trend", "damped"), "trend_flat": ("district_trend", "flat"),
@@ -182,11 +182,6 @@ def per_year(o: pd.DataFrame) -> dict:
 def steps_ahead(variant: str, h: int) -> float:
     """Trend years added beyond the last data year: full h, damped sum(PHI^k), flat 0."""
     return {"full": float(h), "damped": sum(PHI ** k for k in range(1, h + 1)), "flat": 0.0}[variant]
-
-
-def target_year(crop: str, today: date) -> int:
-    """The next harvest still ahead of today."""
-    return today.year if today.month < HARVEST_MONTH[crop] else today.year + 1
 
 
 def forecast(p: dict, df: pd.DataFrame, last: int, h: int, variant: str = "full") -> np.ndarray:
@@ -337,23 +332,26 @@ def strip(res: dict) -> dict:
     return {k: {h: v[h] for h in ("loyo", "forward")} for k, v in res.items()}
 
 
-def export_crop(crop: str, served: str, pool: pd.DataFrame, last: int, target: int, h_eval: int | None,
-                q: tuple[float, float], why: str, weather_source: str | None) -> dict:
-    """Served form: one precomputed normal-season estimate per district for the target harvest year."""
+def export_crop(crop: str, served: str, pool: pd.DataFrame, last: int, h_eval: int, ranges: dict, why: str,
+                weather_source: str | None) -> dict:
+    """Served form: normal-season estimates per district for 1..MAX_SERVE_H years after the last data year.
+
+    The serving side picks the year from the request date (yield_model.target_year). The variant was chosen at h_eval.
+    """
     kind, variant = CANDS[served]
     with warnings.catch_warnings():
         warnings.simplefilter("ignore")
         p = fit(kind, pool)
     st = p["stats"]
     df = pd.DataFrame({"district": list(st.index), "rain": np.nan, "temp": np.nan})
-    est = np.maximum(forecast(p, df, last, target - last, variant), 0.0)
+    est = np.stack([np.maximum(forecast(p, df, last, h, variant), 0.0) for h in range(1, MAX_SERVE_H + 1)], axis=1)
     years = sorted(int(y) for y in pool["harvest_year"].unique())
-    m = {"model": kind, "variant": served, "why": why, "unit": "t/ha",
-         "target_year": target, "last_data_year": last, "years_ahead": target - last, "horizon_tested": h_eval,
-         "training_years": years, "window": WINDOW_TEXT.get(crop), "weather_source": weather_source,
-         "districts": {d: {"estimate": round(float(e), 3), "district_mean": round(float(st.loc[d, "y_d"]), 3)}
+    m = {"model": kind, "variant": served, "why": why, "unit": "t/ha", "last_data_year": last,
+         "horizon_tested": h_eval, "training_years": years, "window": WINDOW_TEXT.get(crop),
+         "weather_source": weather_source, "mean_yield": round(float(pool["y"].mean()), 4),
+         "districts": {d: {"by_h": [round(float(x), 3) for x in e], "district_mean": round(float(st.loc[d, "y_d"]), 3)}
                        for d, e in zip(st.index, est)},
-         "interval": {"nominal": 0.8, "q10": round(q[0], 4), "q90": round(q[1], 4)},
+         "ranges": ranges,
          "sources": [SOURCE_TEXT[s] for s in sorted(pool["source"].unique())] + ([weather_source] if weather_source else [])}
     if kind == "district_trend":
         m["slope_per_year"], m["phi"] = round(p["slope"], 5), (PHI if variant == "damped" else None)
@@ -382,7 +380,7 @@ def rain_version_check(mine: pd.DataFrame, ds2: pd.DataFrame) -> dict:
             "corr": round(float(both["rain_mm_v3"].corr(both["rain_mm_ds2"])), 4)}
 
 
-def serving_eval(crop: str, pool: pd.DataFrame, weather: bool, today: date) -> tuple[dict, str, tuple, int | None]:
+def serving_eval(crop: str, pool: pd.DataFrame, weather: bool, today: date) -> tuple[dict, str, dict, int]:
     years = sorted(int(y) for y in pool["harvest_year"].unique())
     fwd = years[-FORWARD_YEARS:]
     out = {"pool_years": years, "rows": int(len(pool))}
@@ -427,10 +425,18 @@ def serving_eval(crop: str, pool: pd.DataFrame, weather: bool, today: date) -> t
     q = build_range(o_h, o_1)
     out["range"] = {"q10": round(q[0], 4), "q90": round(q[1], 4), "from": f"errors {h_eval} year(s) ahead, widened to 1-year-ahead errors"}
     out["range_coverage"] = range_coverage(o_h, o_1)
+    ranges = {}  # served variant at every horizon with >= MIN_TEST_YEARS test years, for request-date serving
+    for h in hor:
+        if hor[h][served]:
+            lo, hi = build_range(oofs[(served, h)], o_1)
+            cov = range_coverage(oofs[(served, h)], o_1)
+            ranges[str(h)] = {"q10": round(lo, 4), "q90": round(hi, 4), "coverage": cov["coverage"],
+                              "test_years": cov["test_years"], "rmse": hor[h][served]["rmse"]}
+    out["ranges_by_horizon"] = ranges
     s_rmse, a_rmse = hor[h_eval][served]["rmse"], hor[h_eval]["district_average"]["rmse"]
     out["serving_rmse"], out["serving_mae"] = s_rmse, hor[h_eval][served]["mae"]
     out["improvement_over_average"] = round(gain(s_rmse, a_rmse), 4)
-    return out, served, q, h_eval
+    return out, served, ranges, h_eval
 
 
 def main(today: date | None = None) -> dict:
@@ -471,14 +477,12 @@ def main(today: date | None = None) -> dict:
         else:
             spool, sweather = pool, weather
             entry["served_pool"] = "dataset 2 weather years (1a)" if weather else "full history, no weather"
-        ev, served, q, h_eval = serving_eval(crop, spool, sweather, today)
+        ev, served, ranges, h_eval = serving_eval(crop, spool, sweather, today)
         entry |= ev
         wsrc = "dataset 2: CHIRPS + ERA5-Land" if served == "ridge_normal" else None
-        serve["crops"][crop] = export_crop(crop, served, spool, ev["last_data_year"], ev["target_year"], h_eval, q,
+        serve["crops"][crop] = export_crop(crop, served, spool, ev["last_data_year"], h_eval, ranges,
                                            ev["served_why"], wsrc)
-        serve["crops"][crop] |= {"year_rule": prep.YEAR_RULE[crop], "coverage_80": ev["range_coverage"]["coverage"],
-                                 "coverage_test_years": ev["range_coverage"]["test_years"],
-                                 "horizon_warning": ev["horizon_warning"]}
+        serve["crops"][crop]["year_rule"] = prep.YEAR_RULE[crop]
         metrics["crops"][crop] = entry
         print(crop, served, ev["serving_rmse"], ev["improvement_over_average"], ev["range_coverage"]["coverage"], flush=True)
     MODELS.mkdir(exist_ok=True)
