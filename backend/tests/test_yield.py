@@ -203,10 +203,12 @@ def test_steps_ahead_variants():
 
 def test_target_year_is_next_harvest():
     from datetime import date
+    assert yield_model.target_year("boro", date(2026, 12, 19)) == 2027
+    assert yield_model.target_year("boro", date(2026, 3, 1)) == 2026
+    assert yield_model.target_year("boro", date(2026, 5, 1)) == 2027  # harvest month itself counts as passed
+    assert yield_model.target_year("aman", date(2026, 12, 1)) == 2027
     tr_mod = pytest.importorskip("app.ml.train_yield")
-    assert tr_mod.target_year("boro", date(2026, 12, 19)) == 2027
-    assert tr_mod.target_year("boro", date(2026, 3, 1)) == 2026
-    assert tr_mod.target_year("aman", date(2026, 12, 1)) == 2027
+    assert tr_mod.target_year is yield_model.target_year  # one rule for training and serving
 
 
 def test_pick_family_needs_two_percent_in_both_validations():
@@ -251,17 +253,18 @@ def test_range_never_narrower_than_one_year_errors():
 
 # --- API ---------------------------------------------------------------------------------------------
 
-def _crop(variant, est, verified=True, **kw):
-    return {"model": "district_trend", "variant": variant, "target_year": 2027, "last_data_year": 2025, "years_ahead": 2,
-            "year_rule": "verified" if verified else "unverified", "training_years": [2016, 2025],
-            "interval": {"q10": -0.3, "q90": 0.25}, "coverage_80": 0.8, "coverage_test_years": 6, "horizon_warning": None,
-            "sources": ["test"], "districts": {"Bogura": {"estimate": est, "district_mean": 4.0}}} | kw
+def _crop(variant, by_h, verified=True, ranges=None, **kw):
+    ranges = ranges or {str(h): {"q10": -0.3, "q90": 0.25, "coverage": 0.8, "test_years": 6, "rmse": 0.3} for h in (1, 2, 3)}
+    return {"model": "district_trend", "variant": variant, "last_data_year": 2025, "horizon_tested": 2,
+            "year_rule": "verified" if verified else "unverified", "training_years": [2016, 2025], "mean_yield": 4.0,
+            "ranges": ranges, "sources": ["test"], "districts": {"Bogura": {"by_h": by_h, "district_mean": 4.0}}} | kw
 
 
+BY_H = [4.2 + 0.05 * k for k in range(10)]  # estimate h = k + 1 years after 2025
 MODEL = {"version": "yield_v1", "crops": {
-    "boro": _crop("trend_full", 4.25),
-    "mung": _crop("district_average", 1.0, verified=False, years_ahead=5, coverage_test_years=2,
-                  horizon_warning="Served 5 years ahead but errors could only be tested up to 4 years ahead."),
+    "boro": _crop("trend_full", BY_H),
+    "mung": _crop("district_average", [1.0] * 10, verified=False, mean_yield=1.0,
+                  ranges={"1": {"q10": -0.2, "q90": 0.2, "coverage": 0.78, "test_years": 2, "rmse": 0.25}}),
 }}
 
 
@@ -277,27 +280,83 @@ def fake_model(tmp_path, monkeypatch):
     yield_model.load.cache_clear()
 
 
-def test_ml_yield_trend_estimate(client, fake_model):
+def test_estimate_follows_request_date(fake_model):
+    from datetime import date
+    b = yield_model.estimate("Bogra", "boro", today=date(2026, 3, 1))  # Boro 2026 still ahead: 1 year after 2025
+    assert (b["target_year"], b["years_ahead"]) == (2026, 1) and b["estimate"] == 4.2
+    b = yield_model.estimate("Bogura", "boro", today=date(2026, 12, 19))
+    assert (b["target_year"], b["last_data_year"], b["years_ahead"]) == (2027, 2025, 2)
+    assert b["estimate"] == 4.25 and b["low"] == 3.95 and b["high"] == 4.5
+    assert b["confidence"] == "normal" and b["confidence_reasons"] == []
+    assert not any("tested" in w for w in b["warnings"])
+
+
+def test_estimate_beyond_tested_horizon_warns(fake_model):
+    from datetime import date
+    b = yield_model.estimate("Bogura", "boro", today=date(2029, 6, 1))  # target 2030, 5 years ahead, tested up to 3
+    assert (b["target_year"], b["years_ahead"]) == (2030, 5) and b["estimate"] == round(BY_H[4], 2)
+    assert any("tested up to 3 years" in w and "too narrow" in w for w in b["warnings"])
+    assert b["confidence"] == "low" and any("beyond" in r for r in b["confidence_reasons"])
+
+
+def test_untested_gap_uses_next_wider_horizon(fake_model):
+    from datetime import date
+    c = MODEL["crops"]["boro"] | {"ranges": {"1": MODEL["crops"]["boro"]["ranges"]["1"],
+                                             "3": {"q10": -0.5, "q90": 0.5, "coverage": 0.8, "test_years": 4, "rmse": 0.3}}}
+    yield_model.PATH.write_text(json.dumps({"version": "yield_v1", "crops": {"boro": c}}))
+    yield_model.load.cache_clear()
+    b = yield_model.estimate("Bogura", "boro", today=date(2026, 12, 19))  # h=2 untested -> range from h=3
+    assert b["low"] == round(BY_H[1] - 0.5, 2) and b["confidence"] == "normal"
+
+
+def test_confidence_low_with_reasons(fake_model):
+    from datetime import date
+    b = yield_model.estimate("Bogura", "mung", today=date(2026, 12, 19))
+    assert b["confidence"] == "low"
+    text = " ".join(b["confidence_reasons"])
+    assert "harvest year" in text and "only 2 test years" in text and "25%" in text and "beyond" in text
+
+
+def test_stale_model_refuses(fake_model):
+    from datetime import date
+    with pytest.raises(yield_model.StaleModel):
+        yield_model.estimate("Bogura", "boro", today=date(2040, 1, 1))
+
+
+def test_old_format_file_is_stale(fake_model):
+    old = {k: v for k, v in MODEL["crops"]["boro"].items() if k != "ranges"}
+    yield_model.PATH.write_text(json.dumps({"version": "yield_v1", "crops": {"boro": old}}))
+    yield_model.load.cache_clear()
+    with pytest.raises(yield_model.StaleModel):
+        yield_model.estimate("Bogura", "boro")
+
+
+def test_ml_yield_api(client, fake_model):
     r = client.post("/ml/yield", json={"district": "Bogra", "crop": "boro"})
     assert r.status_code == 200
     b = r.json()
     assert b["district"] == "Bogura" and b["model"] == "trend_full" and b["kind"] == "ml_estimate"
-    assert b["estimate"] == 4.25 and b["low"] == 3.95 and b["high"] == 4.5
-    assert (b["target_year"], b["last_data_year"], b["years_ahead"]) == (2027, 2025, 2)
-    assert {"unit", "model_version", "training_years", "sources", "warnings"} <= b.keys()
+    assert {"unit", "model_version", "training_years", "sources", "warnings", "confidence", "confidence_reasons",
+            "target_year", "years_ahead"} <= b.keys()
     assert "rain_drop" not in b
-
-
-def test_ml_yield_unverified_crop_warns(client, fake_model):
-    b = client.post("/ml/yield", json={"district": "Bogura", "crop": "mung"}).json()
-    assert b["estimate"] == 1.0 and any("off by one year" in w for w in b["warnings"])
-    assert any("tested up to 4 years" in w for w in b["warnings"]) and any("only 2 years" in w for w in b["warnings"])
 
 
 def test_ml_yield_unknowns(client, fake_model):
     assert client.post("/ml/yield", json={"district": "Nowhere", "crop": "boro"}).status_code == 404
     assert client.post("/ml/yield", json={"district": "Bogura", "crop": "jute"}).status_code == 422
     assert client.post("/ml/yield", json={"district": "Bogura", "crop": "wheat"}).status_code == 404
+
+
+def test_shipped_model_confidence():
+    """The trained file, on the training date: low for wheat, mustard and mung only."""
+    from datetime import date
+    if not yield_model.PATH.exists():
+        pytest.skip("model not trained")
+    yield_model.load.cache_clear()
+    low = {c for c in yield_model.CROPS
+           if yield_model.estimate(yield_model.districts(c)[0], c, today=date(2026, 12, 19))["confidence"] == "low"}
+    assert low == {"wheat", "mustard", "mung"}
+    assert all(len(d["by_h"]) == yield_model.MAX_SERVE_H for d in yield_model.load()["crops"]["boro"]["districts"].values())
 
 
 def test_ml_yield_metrics(client, fake_model):
