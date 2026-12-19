@@ -1,0 +1,1761 @@
+{
+ "version": "yield_v1",
+ "trained_at": "2026-12-19T16:04:58+00:00",
+ "crops": {
+  "aman": {
+   "model": "district_trend",
+   "variant": "trend_full",
+   "why": "trend_full has the lowest error of the trend variants at this horizon and beats the average by >= 2%",
+   "unit": "t/ha",
+   "target_year": 2027,
+   "last_data_year": 2023,
+   "years_ahead": 4,
+   "horizon_tested": 4,
+   "training_years": [
+    2015,
+    2016,
+    2017,
+    2018,
+    2019,
+    2020,
+    2021,
+    2022,
+    2023
+   ],
+   "window": "July-December",
+   "weather_source": null,
+   "districts": {
+    "Bagerhat": {
+     "estimate": 2.497,
+     "district_mean": 2.092
+    },
+    "Bandarban": {
+     "estimate": 3.15,
+     "district_mean": 2.744
+    },
+    "Barguna": {
+     "estimate": 2.361,
+     "district_mean": 1.956
+    },
+    "Barishal": {
+     "estimate": 2.314,
+     "district_mean": 1.908
+    },
+    "Bhola": {
+     "estimate": 2.973,
+     "district_mean": 2.568
+    },
+    "Bogura": {
+     "estimate": 3.267,
+     "district_mean": 2.862
+    },
+    "Brahmanbaria": {
+     "estimate": 2.885,
+     "district_mean": 2.48
+    },
+    "Chandpur": {
+     "estimate": 2.274,
+     "district_mean": 1.869
+    },
+    "Chapainawabganj": {
+     "estimate": 3.249,
+     "district_mean": 2.843
+    },
+    "Chattogram": {
+     "estimate": 3.015,
+     "district_mean": 2.61
+    },
+    "Chuadanga": {
+     "estimate": 3.214,
+     "district_mean": 2.808
+    },
+    "Cox's Bazar": {
+     "estimate": 3.163,
+     "district_mean": 2.758
+    },
+    "Cumilla": {
+     "estimate": 2.767,
+     "district_mean": 2.362
+    },
+    "Dhaka": {
+     "estimate": 2.333,
+     "district_mean": 1.928
+    },
+    "Dinajpur": {
+     "estimate": 3.174,
+     "district_mean": 2.769
+    },
+    "Faridpur": {
+     "estimate": 3.013,
+     "district_mean": 2.607
+    },
+    "Feni": {
+     "estimate": 3.212,
+     "district_mean": 2.806
+    },
+    "Gaibandha": {
+     "estimate": 3.073,
+     "district_mean": 2.667
+    },
+    "Gazipur": {
+     "estimate": 3.076,
+     "district_mean": 2.671
+    },
+    "Gopalganj": {
+     "estimate": 2.115,
+     "district_mean": 1.709
+    },
+    "Habiganj": {
+     "estimate": 2.891,
+     "district_mean": 2.485
+    },
+    "Jamalpur": {
+     "estimate": 2.916,
+     "district_mean": 2.511
+    },
+    "Jashore": {
+     "estimate": 3.28,
+     "district_mean": 2.874
+    },
+    "Jhalakathi": {
+     "estimate": 2.266,
+     "district_mean": 1.861
+    },
+    "Jhenaidah": {
+     "estimate": 3.53,
+     "district_mean": 3.124
+    },
+    "Joypurhat": {
+     "estimate": 3.284,
+     "district_mean": 2.879
+    },
+    "Khagrachhari": {
+     "estimate": 3.396,
+     "district_mean": 2.99
+    },
+    "Khulna": {
+     "estimate": 2.938,
+     "district_mean": 2.533
+    },
+    "Kishoreganj": {
+     "estimate": 3.214,
+     "district_mean": 2.809
+    },
+    "Kurigram": {
+     "estimate": 3.131,
+     "district_mean": 2.725
+    },
+    "Kushtia": {
+     "estimate": 3.347,
+     "district_mean": 2.941
+    },
+    "Lakshmipur": {
+     "estimate": 3.0,
+     "district_mean": 2.594
+    },
+    "Lalmonirhat": {
+     "estimate": 3.306,
+     "district_mean": 2.9
+    },
+    "Madaripur": {
+     "estimate": 2.26,
+     "district_mean": 1.855
+    },
+    "Magura": {
+     "estimate": 3.135,
+     "district_mean": 2.73
+    },
+    "Manikganj": {
+     "estimate": 1.959,
+     "district_mean": 1.554
+    },
+    "Meherpur": {
+     "estimate": 3.381,
+     "district_mean": 2.976
+    },
+    "Moulvibazar": {
+     "estimate": 3.246,
+     "district_mean": 2.841
+    },
+    "Munshiganj": {
+     "estimate": 1.427,
+     "district_mean": 1.021
+    },
+    "Mymensingh": {
+     "estimate": 2.952,
+     "district_mean": 2.546
+    },
+    "Naogaon": {
+     "estimate": 3.199,
+     "district_mean": 2.794
+    },
+    "Narail": {
+     "estimate": 2.876,
+     "district_mean": 2.471
+    },
+    "Narayanganj": {
+     "estimate": 1.866,
+     "district_mean": 1.46
+    },
+    "Narsingdi": {
+     "estimate": 2.982,
+     "district_mean": 2.577
+    },
+    "Natore": {
+     "estimate": 3.036,
+     "district_mean": 2.63
+    },
+    "Netrakona": {
+     "estimate": 2.977,
+     "district_mean": 2.572
+    },
+    "Nilphamari": {
+     "estimate": 3.236,
+     "district_mean": 2.83
+    },
+    "Noakhali": {
+     "estimate": 2.782,
+     "district_mean": 2.376
+    },
+    "Pabna": {
+     "estimate": 2.633,
+     "district_mean": 2.227
+    },
+    "Panchagarh": {
+     "estimate": 3.369,
+     "district_mean": 2.963
+    },
+    "Patuakhali": {
+     "estimate": 2.393,
+     "district_mean": 1.988
+    },
+    "Pirojpur": {
+     "estimate": 2.098,
+     "district_mean": 1.693
+    },
+    "Rajbari": {
+     "estimate": 2.99,
+     "district_mean": 2.585
+    },
+    "Rajshahi": {
+     "estimate": 3.414,
+     "district_mean": 3.009
+    },
+    "Rangamati": {
+     "estimate": 3.264,
+     "district_mean": 2.859
+    },
+    "Rangpur": {
+     "estimate": 3.289,
+     "district_mean": 2.884
+    },
+    "Satkhira": {
+     "estimate": 3.356,
+     "district_mean": 2.95
+    },
+    "Shariatpur": {
+     "estimate": 1.991,
+     "district_mean": 1.585
+    },
+    "Sherpur": {
+     "estimate": 2.827,
+     "district_mean": 2.421
+    },
+    "Sirajganj": {
+     "estimate": 2.996,
+     "district_mean": 2.59
+    },
+    "Sunamganj": {
+     "estimate": 2.894,
+     "district_mean": 2.489
+    },
+    "Sylhet": {
+     "estimate": 2.896,
+     "district_mean": 2.491
+    },
+    "Tangail": {
+     "estimate": 2.618,
+     "district_mean": 2.212
+    },
+    "Thakurgaon": {
+     "estimate": 3.269,
+     "district_mean": 2.863
+    }
+   },
+   "interval": {
+    "nominal": 0.8,
+    "q10": -0.2081,
+    "q90": 0.3734
+   },
+   "sources": [
+    "Islam (2026), Growing-Season Climate replication data, Mendeley, doi:10.17632/h94z4ftts2.1, CC BY 4.0 (BRRI/BBS)"
+   ],
+   "slope_per_year": 0.05068,
+   "phi": null,
+   "year_rule": "verified",
+   "coverage_80": 0.828,
+   "coverage_test_years": 3,
+   "horizon_warning": null
+  },
+  "aus": {
+   "model": "district_trend",
+   "variant": "trend_damped",
+   "why": "trend_damped has the lowest error of the trend variants at this horizon and beats the average by >= 2%",
+   "unit": "t/ha",
+   "target_year": 2027,
+   "last_data_year": 2023,
+   "years_ahead": 4,
+   "horizon_tested": 4,
+   "training_years": [
+    2015,
+    2016,
+    2017,
+    2018,
+    2019,
+    2020,
+    2021,
+    2022,
+    2023
+   ],
+   "window": "March-August",
+   "weather_source": null,
+   "districts": {
+    "Bagerhat": {
+     "estimate": 2.971,
+     "district_mean": 2.528
+    },
+    "Bandarban": {
+     "estimate": 2.358,
+     "district_mean": 1.915
+    },
+    "Barguna": {
+     "estimate": 2.815,
+     "district_mean": 2.373
+    },
+    "Barishal": {
+     "estimate": 2.208,
+     "district_mean": 1.765
+    },
+    "Bhola": {
+     "estimate": 2.507,
+     "district_mean": 2.065
+    },
+    "Bogura": {
+     "estimate": 3.123,
+     "district_mean": 2.68
+    },
+    "Brahmanbaria": {
+     "estimate": 2.976,
+     "district_mean": 2.533
+    },
+    "Chandpur": {
+     "estimate": 2.986,
+     "district_mean": 2.543
+    },
+    "Chapainawabganj": {
+     "estimate": 3.158,
+     "district_mean": 2.715
+    },
+    "Chattogram": {
+     "estimate": 3.165,
+     "district_mean": 2.722
+    },
+    "Chuadanga": {
+     "estimate": 3.263,
+     "district_mean": 2.82
+    },
+    "Cox's Bazar": {
+     "estimate": 3.25,
+     "district_mean": 2.807
+    },
+    "Cumilla": {
+     "estimate": 3.049,
+     "district_mean": 2.606
+    },
+    "Dhaka": {
+     "estimate": 2.849,
+     "district_mean": 2.407
+    },
+    "Dinajpur": {
+     "estimate": 3.047,
+     "district_mean": 2.604
+    },
+    "Faridpur": {
+     "estimate": 1.982,
+     "district_mean": 1.54
+    },
+    "Feni": {
+     "estimate": 2.714,
+     "district_mean": 2.271
+    },
+    "Gaibandha": {
+     "estimate": 2.797,
+     "district_mean": 2.354
+    },
+    "Gazipur": {
+     "estimate": 3.354,
+     "district_mean": 2.911
+    },
+    "Gopalganj": {
+     "estimate": 2.405,
+     "district_mean": 1.962
+    },
+    "Habiganj": {
+     "estimate": 3.045,
+     "district_mean": 2.602
+    },
+    "Jamalpur": {
+     "estimate": 2.646,
+     "district_mean": 2.203
+    },
+    "Jashore": {
+     "estimate": 3.39,
+     "district_mean": 2.947
+    },
+    "Jhalakathi": {
+     "estimate": 2.903,
+     "district_mean": 2.46
+    },
+    "Jhenaidah": {
+     "estimate": 3.421,
+     "district_mean": 2.978
+    },
+    "Joypurhat": {
+     "estimate": 2.98,
+     "district_mean": 2.537
+    },
+    "Khagrachhari": {
+     "estimate": 2.656,
+     "district_mean": 2.214
+    },
+    "Khulna": {
+     "estimate": 1.97,
+     "district_mean": 1.527
+    },
+    "Kishoreganj": {
+     "estimate": 3.006,
+     "district_mean": 2.563
+    },
+    "Kurigram": {
+     "estimate": 2.802,
+     "district_mean": 2.359
+    },
+    "Kushtia": {
+     "estimate": 3.127,
+     "district_mean": 2.684
+    },
+    "Lakshmipur": {
+     "estimate": 2.715,
+     "district_mean": 2.273
+    },
+    "Lalmonirhat": {
+     "estimate": 3.214,
+     "district_mean": 2.771
+    },
+    "Madaripur": {
+     "estimate": 2.125,
+     "district_mean": 1.682
+    },
+    "Magura": {
+     "estimate": 2.659,
+     "district_mean": 2.217
+    },
+    "Manikganj": {
+     "estimate": 2.56,
+     "district_mean": 2.117
+    },
+    "Meherpur": {
+     "estimate": 3.408,
+     "district_mean": 2.965
+    },
+    "Moulvibazar": {
+     "estimate": 3.222,
+     "district_mean": 2.779
+    },
+    "Munshiganj": {
+     "estimate": 2.904,
+     "district_mean": 2.461
+    },
+    "Mymensingh": {
+     "estimate": 3.067,
+     "district_mean": 2.624
+    },
+    "Naogaon": {
+     "estimate": 3.326,
+     "district_mean": 2.883
+    },
+    "Narail": {
+     "estimate": 2.283,
+     "district_mean": 1.84
+    },
+    "Narayanganj": {
+     "estimate": 2.734,
+     "district_mean": 2.291
+    },
+    "Narsingdi": {
+     "estimate": 2.749,
+     "district_mean": 2.306
+    },
+    "Natore": {
+     "estimate": 3.046,
+     "district_mean": 2.603
+    },
+    "Netrakona": {
+     "estimate": 2.771,
+     "district_mean": 2.328
+    },
+    "Nilphamari": {
+     "estimate": 2.847,
+     "district_mean": 2.404
+    },
+    "Noakhali": {
+     "estimate": 2.684,
+     "district_mean": 2.241
+    },
+    "Pabna": {
+     "estimate": 2.544,
+     "district_mean": 2.101
+    },
+    "Panchagarh": {
+     "estimate": 3.034,
+     "district_mean": 2.591
+    },
+    "Patuakhali": {
+     "estimate": 2.664,
+     "district_mean": 2.221
+    },
+    "Pirojpur": {
+     "estimate": 2.695,
+     "district_mean": 2.252
+    },
+    "Rajbari": {
+     "estimate": 2.213,
+     "district_mean": 1.77
+    },
+    "Rajshahi": {
+     "estimate": 3.382,
+     "district_mean": 2.939
+    },
+    "Rangamati": {
+     "estimate": 1.97,
+     "district_mean": 1.527
+    },
+    "Rangpur": {
+     "estimate": 3.288,
+     "district_mean": 2.845
+    },
+    "Satkhira": {
+     "estimate": 3.154,
+     "district_mean": 2.711
+    },
+    "Shariatpur": {
+     "estimate": 2.372,
+     "district_mean": 1.929
+    },
+    "Sherpur": {
+     "estimate": 2.86,
+     "district_mean": 2.417
+    },
+    "Sirajganj": {
+     "estimate": 2.694,
+     "district_mean": 2.251
+    },
+    "Sunamganj": {
+     "estimate": 3.108,
+     "district_mean": 2.665
+    },
+    "Sylhet": {
+     "estimate": 3.161,
+     "district_mean": 2.718
+    },
+    "Tangail": {
+     "estimate": 2.287,
+     "district_mean": 1.844
+    },
+    "Thakurgaon": {
+     "estimate": 3.259,
+     "district_mean": 2.816
+    }
+   },
+   "interval": {
+    "nominal": 0.8,
+    "q10": -0.4446,
+    "q90": 0.3585
+   },
+   "sources": [
+    "Islam (2026), Growing-Season Climate replication data, Mendeley, doi:10.17632/h94z4ftts2.1, CC BY 4.0 (BRRI/BBS)"
+   ],
+   "slope_per_year": 0.06961,
+   "phi": 0.8,
+   "year_rule": "verified",
+   "coverage_80": 0.719,
+   "coverage_test_years": 3,
+   "horizon_warning": null
+  },
+  "boro": {
+   "model": "district_trend",
+   "variant": "trend_full",
+   "why": "trend_full has the lowest error of the trend variants at this horizon and beats the average by >= 2%",
+   "unit": "t/ha",
+   "target_year": 2027,
+   "last_data_year": 2025,
+   "years_ahead": 2,
+   "horizon_tested": 2,
+   "training_years": [
+    2016,
+    2017,
+    2018,
+    2019,
+    2020,
+    2021,
+    2022,
+    2023,
+    2024,
+    2025
+   ],
+   "window": "December-May",
+   "weather_source": null,
+   "districts": {
+    "Bagerhat": {
+     "estimate": 4.778,
+     "district_mean": 4.467
+    },
+    "Bandarban": {
+     "estimate": 4.106,
+     "district_mean": 3.796
+    },
+    "Barguna": {
+     "estimate": 3.552,
+     "district_mean": 3.241
+    },
+    "Barishal": {
+     "estimate": 4.299,
+     "district_mean": 3.988
+    },
+    "Bhola": {
+     "estimate": 4.205,
+     "district_mean": 3.894
+    },
+    "Bogura": {
+     "estimate": 4.227,
+     "district_mean": 3.916
+    },
+    "Brahmanbaria": {
+     "estimate": 4.455,
+     "district_mean": 4.144
+    },
+    "Chandpur": {
+     "estimate": 4.035,
+     "district_mean": 3.743
+    },
+    "Chapainawabganj": {
+     "estimate": 4.515,
+     "district_mean": 4.204
+    },
+    "Chattogram": {
+     "estimate": 4.108,
+     "district_mean": 3.798
+    },
+    "Chuadanga": {
+     "estimate": 4.262,
+     "district_mean": 3.951
+    },
+    "Cox's Bazar": {
+     "estimate": 4.33,
+     "district_mean": 4.02
+    },
+    "Cumilla": {
+     "estimate": 4.401,
+     "district_mean": 4.091
+    },
+    "Dhaka": {
+     "estimate": 4.863,
+     "district_mean": 4.553
+    },
+    "Dinajpur": {
+     "estimate": 4.429,
+     "district_mean": 4.118
+    },
+    "Faridpur": {
+     "estimate": 4.69,
+     "district_mean": 4.379
+    },
+    "Feni": {
+     "estimate": 3.891,
+     "district_mean": 3.581
+    },
+    "Gaibandha": {
+     "estimate": 4.325,
+     "district_mean": 4.014
+    },
+    "Gazipur": {
+     "estimate": 4.501,
+     "district_mean": 4.191
+    },
+    "Gopalganj": {
+     "estimate": 5.313,
+     "district_mean": 5.002
+    },
+    "Habiganj": {
+     "estimate": 4.092,
+     "district_mean": 3.781
+    },
+    "Jamalpur": {
+     "estimate": 4.364,
+     "district_mean": 4.053
+    },
+    "Jashore": {
+     "estimate": 4.794,
+     "district_mean": 4.483
+    },
+    "Jhalakathi": {
+     "estimate": 4.036,
+     "district_mean": 3.725
+    },
+    "Jhenaidah": {
+     "estimate": 4.673,
+     "district_mean": 4.363
+    },
+    "Joypurhat": {
+     "estimate": 4.371,
+     "district_mean": 4.06
+    },
+    "Khagrachhari": {
+     "estimate": 3.949,
+     "district_mean": 3.638
+    },
+    "Khulna": {
+     "estimate": 4.478,
+     "district_mean": 4.168
+    },
+    "Kishoreganj": {
+     "estimate": 4.572,
+     "district_mean": 4.262
+    },
+    "Kurigram": {
+     "estimate": 4.479,
+     "district_mean": 4.168
+    },
+    "Kushtia": {
+     "estimate": 4.451,
+     "district_mean": 4.141
+    },
+    "Lakshmipur": {
+     "estimate": 4.137,
+     "district_mean": 3.827
+    },
+    "Lalmonirhat": {
+     "estimate": 4.413,
+     "district_mean": 4.103
+    },
+    "Madaripur": {
+     "estimate": 4.671,
+     "district_mean": 4.36
+    },
+    "Magura": {
+     "estimate": 4.295,
+     "district_mean": 3.985
+    },
+    "Manikganj": {
+     "estimate": 5.016,
+     "district_mean": 4.705
+    },
+    "Meherpur": {
+     "estimate": 4.301,
+     "district_mean": 3.991
+    },
+    "Moulvibazar": {
+     "estimate": 4.116,
+     "district_mean": 3.806
+    },
+    "Munshiganj": {
+     "estimate": 4.524,
+     "district_mean": 4.213
+    },
+    "Mymensingh": {
+     "estimate": 4.386,
+     "district_mean": 4.075
+    },
+    "Naogaon": {
+     "estimate": 4.688,
+     "district_mean": 4.377
+    },
+    "Narail": {
+     "estimate": 4.679,
+     "district_mean": 4.369
+    },
+    "Narayanganj": {
+     "estimate": 4.397,
+     "district_mean": 4.086
+    },
+    "Narsingdi": {
+     "estimate": 4.221,
+     "district_mean": 3.91
+    },
+    "Natore": {
+     "estimate": 4.782,
+     "district_mean": 4.472
+    },
+    "Netrakona": {
+     "estimate": 4.498,
+     "district_mean": 4.187
+    },
+    "Nilphamari": {
+     "estimate": 4.639,
+     "district_mean": 4.329
+    },
+    "Noakhali": {
+     "estimate": 5.053,
+     "district_mean": 4.743
+    },
+    "Pabna": {
+     "estimate": 4.473,
+     "district_mean": 4.162
+    },
+    "Panchagarh": {
+     "estimate": 4.472,
+     "district_mean": 4.162
+    },
+    "Patuakhali": {
+     "estimate": 3.108,
+     "district_mean": 2.798
+    },
+    "Pirojpur": {
+     "estimate": 4.433,
+     "district_mean": 4.122
+    },
+    "Rajbari": {
+     "estimate": 4.612,
+     "district_mean": 4.301
+    },
+    "Rajshahi": {
+     "estimate": 4.418,
+     "district_mean": 4.107
+    },
+    "Rangamati": {
+     "estimate": 4.438,
+     "district_mean": 4.128
+    },
+    "Rangpur": {
+     "estimate": 4.775,
+     "district_mean": 4.464
+    },
+    "Satkhira": {
+     "estimate": 4.258,
+     "district_mean": 3.947
+    },
+    "Shariatpur": {
+     "estimate": 4.731,
+     "district_mean": 4.42
+    },
+    "Sherpur": {
+     "estimate": 4.544,
+     "district_mean": 4.233
+    },
+    "Sirajganj": {
+     "estimate": 4.672,
+     "district_mean": 4.362
+    },
+    "Sunamganj": {
+     "estimate": 4.262,
+     "district_mean": 3.951
+    },
+    "Sylhet": {
+     "estimate": 3.448,
+     "district_mean": 3.137
+    },
+    "Tangail": {
+     "estimate": 4.604,
+     "district_mean": 4.293
+    },
+    "Thakurgaon": {
+     "estimate": 4.312,
+     "district_mean": 4.002
+    }
+   },
+   "interval": {
+    "nominal": 0.8,
+    "q10": -0.3132,
+    "q90": 0.3308
+   },
+   "sources": [
+    "Mumu & Karim (2026), bd-boro-data-framework, doi:10.5281/zenodo.23795046, MIT (BBS Yearbooks)"
+   ],
+   "slope_per_year": 0.0478,
+   "phi": null,
+   "year_rule": "verified",
+   "coverage_80": 0.797,
+   "coverage_test_years": 6,
+   "horizon_warning": null
+  },
+  "wheat": {
+   "model": "district_trend",
+   "variant": "trend_flat",
+   "why": "trend_flat has the lowest error of the trend variants at this horizon and beats the average by >= 2%",
+   "unit": "t/ha",
+   "target_year": 2027,
+   "last_data_year": 2022,
+   "years_ahead": 5,
+   "horizon_tested": 5,
+   "training_years": [
+    2004,
+    2005,
+    2006,
+    2007,
+    2008,
+    2009,
+    2010,
+    2011,
+    2012,
+    2013,
+    2014,
+    2015,
+    2016,
+    2017,
+    2018,
+    2019,
+    2020,
+    2021,
+    2022
+   ],
+   "window": "November-March",
+   "weather_source": null,
+   "districts": {
+    "Bagerhat": {
+     "estimate": 2.805,
+     "district_mean": 2.148
+    },
+    "Barguna": {
+     "estimate": 2.192,
+     "district_mean": 1.425
+    },
+    "Barishal": {
+     "estimate": 2.642,
+     "district_mean": 1.985
+    },
+    "Bhola": {
+     "estimate": 3.263,
+     "district_mean": 2.606
+    },
+    "Bogura": {
+     "estimate": 2.973,
+     "district_mean": 2.316
+    },
+    "Brahmanbaria": {
+     "estimate": 2.512,
+     "district_mean": 1.855
+    },
+    "Chandpur": {
+     "estimate": 2.825,
+     "district_mean": 2.167
+    },
+    "Chapainawabganj": {
+     "estimate": 3.642,
+     "district_mean": 2.985
+    },
+    "Chattogram": {
+     "estimate": 1.97,
+     "district_mean": 1.131
+    },
+    "Chuadanga": {
+     "estimate": 3.268,
+     "district_mean": 2.619
+    },
+    "Cumilla": {
+     "estimate": 2.746,
+     "district_mean": 2.089
+    },
+    "Dhaka": {
+     "estimate": 2.887,
+     "district_mean": 2.23
+    },
+    "Dinajpur": {
+     "estimate": 3.239,
+     "district_mean": 2.582
+    },
+    "Faridpur": {
+     "estimate": 3.276,
+     "district_mean": 2.619
+    },
+    "Feni": {
+     "estimate": 2.787,
+     "district_mean": 2.13
+    },
+    "Gaibandha": {
+     "estimate": 2.848,
+     "district_mean": 2.191
+    },
+    "Gazipur": {
+     "estimate": 2.58,
+     "district_mean": 1.903
+    },
+    "Gopalganj": {
+     "estimate": 3.221,
+     "district_mean": 2.564
+    },
+    "Habiganj": {
+     "estimate": 2.648,
+     "district_mean": 1.991
+    },
+    "Jamalpur": {
+     "estimate": 2.962,
+     "district_mean": 2.305
+    },
+    "Jashore": {
+     "estimate": 3.3,
+     "district_mean": 2.643
+    },
+    "Jhalakathi": {
+     "estimate": 3.017,
+     "district_mean": 2.389
+    },
+    "Jhenaidah": {
+     "estimate": 3.303,
+     "district_mean": 2.646
+    },
+    "Joypurhat": {
+     "estimate": 2.97,
+     "district_mean": 2.313
+    },
+    "Khagrachhari": {
+     "estimate": 2.585,
+     "district_mean": 1.855
+    },
+    "Khulna": {
+     "estimate": 2.84,
+     "district_mean": 2.183
+    },
+    "Kishoreganj": {
+     "estimate": 2.57,
+     "district_mean": 1.913
+    },
+    "Kurigram": {
+     "estimate": 3.168,
+     "district_mean": 2.511
+    },
+    "Kushtia": {
+     "estimate": 3.56,
+     "district_mean": 2.903
+    },
+    "Lakshmipur": {
+     "estimate": 2.451,
+     "district_mean": 1.668
+    },
+    "Lalmonirhat": {
+     "estimate": 3.093,
+     "district_mean": 2.436
+    },
+    "Madaripur": {
+     "estimate": 3.265,
+     "district_mean": 2.608
+    },
+    "Magura": {
+     "estimate": 3.113,
+     "district_mean": 2.456
+    },
+    "Manikganj": {
+     "estimate": 2.8,
+     "district_mean": 2.143
+    },
+    "Meherpur": {
+     "estimate": 3.721,
+     "district_mean": 3.064
+    },
+    "Moulvibazar": {
+     "estimate": 2.52,
+     "district_mean": 1.863
+    },
+    "Munshiganj": {
+     "estimate": 2.698,
+     "district_mean": 1.985
+    },
+    "Mymensingh": {
+     "estimate": 2.69,
+     "district_mean": 2.033
+    },
+    "Naogaon": {
+     "estimate": 3.367,
+     "district_mean": 2.71
+    },
+    "Narail": {
+     "estimate": 3.128,
+     "district_mean": 2.471
+    },
+    "Narayanganj": {
+     "estimate": 2.552,
+     "district_mean": 1.871
+    },
+    "Narsingdi": {
+     "estimate": 2.647,
+     "district_mean": 1.99
+    },
+    "Natore": {
+     "estimate": 3.489,
+     "district_mean": 2.832
+    },
+    "Netrakona": {
+     "estimate": 2.549,
+     "district_mean": 1.892
+    },
+    "Nilphamari": {
+     "estimate": 3.138,
+     "district_mean": 2.481
+    },
+    "Noakhali": {
+     "estimate": 2.486,
+     "district_mean": 1.809
+    },
+    "Pabna": {
+     "estimate": 3.306,
+     "district_mean": 2.649
+    },
+    "Panchagarh": {
+     "estimate": 3.327,
+     "district_mean": 2.67
+    },
+    "Patuakhali": {
+     "estimate": 2.181,
+     "district_mean": 1.643
+    },
+    "Pirojpur": {
+     "estimate": 2.632,
+     "district_mean": 2.003
+    },
+    "Rajbari": {
+     "estimate": 3.109,
+     "district_mean": 2.452
+    },
+    "Rajshahi": {
+     "estimate": 3.429,
+     "district_mean": 2.772
+    },
+    "Rangamati": {
+     "estimate": 2.892,
+     "district_mean": 1.76
+    },
+    "Rangpur": {
+     "estimate": 3.243,
+     "district_mean": 2.586
+    },
+    "Satkhira": {
+     "estimate": 3.069,
+     "district_mean": 2.412
+    },
+    "Shariatpur": {
+     "estimate": 3.286,
+     "district_mean": 2.629
+    },
+    "Sherpur": {
+     "estimate": 2.999,
+     "district_mean": 2.342
+    },
+    "Sirajganj": {
+     "estimate": 2.927,
+     "district_mean": 2.27
+    },
+    "Sunamganj": {
+     "estimate": 2.772,
+     "district_mean": 2.115
+    },
+    "Sylhet": {
+     "estimate": 2.576,
+     "district_mean": 1.919
+    },
+    "Tangail": {
+     "estimate": 2.895,
+     "district_mean": 2.238
+    },
+    "Thakurgaon": {
+     "estimate": 3.528,
+     "district_mean": 2.871
+    }
+   },
+   "interval": {
+    "nominal": 0.8,
+    "q10": -0.3694,
+    "q90": 1.0926
+   },
+   "sources": [
+    "FEWS NET Data Warehouse, crop production facts (from Bangladesh Bureau of Statistics)"
+   ],
+   "slope_per_year": 0.07301,
+   "phi": null,
+   "year_rule": "verified",
+   "coverage_80": 0.852,
+   "coverage_test_years": 12,
+   "horizon_warning": null
+  },
+  "mustard": {
+   "model": "district_trend",
+   "variant": "trend_flat",
+   "why": "trend_flat has the lowest error of the trend variants at this horizon and beats the average by >= 2%",
+   "unit": "t/ha",
+   "target_year": 2027,
+   "last_data_year": 2022,
+   "years_ahead": 5,
+   "horizon_tested": 4,
+   "training_years": [
+    2014,
+    2015,
+    2016,
+    2017,
+    2018,
+    2020,
+    2022
+   ],
+   "window": null,
+   "weather_source": null,
+   "districts": {
+    "Bagerhat": {
+     "estimate": 0.96,
+     "district_mean": 0.877
+    },
+    "Bandarban": {
+     "estimate": 0.734,
+     "district_mean": 0.651
+    },
+    "Barguna": {
+     "estimate": 1.384,
+     "district_mean": 1.309
+    },
+    "Barishal": {
+     "estimate": 1.107,
+     "district_mean": 1.025
+    },
+    "Bhola": {
+     "estimate": 1.237,
+     "district_mean": 1.155
+    },
+    "Bogura": {
+     "estimate": 1.311,
+     "district_mean": 1.228
+    },
+    "Brahmanbaria": {
+     "estimate": 1.532,
+     "district_mean": 1.449
+    },
+    "Chandpur": {
+     "estimate": 1.249,
+     "district_mean": 1.167
+    },
+    "Chapainawabganj": {
+     "estimate": 0.934,
+     "district_mean": 0.851
+    },
+    "Chattogram": {
+     "estimate": 0.891,
+     "district_mean": 0.808
+    },
+    "Chuadanga": {
+     "estimate": 1.654,
+     "district_mean": 1.572
+    },
+    "Cox's Bazar": {
+     "estimate": 1.343,
+     "district_mean": 1.235
+    },
+    "Cumilla": {
+     "estimate": 1.262,
+     "district_mean": 1.179
+    },
+    "Dhaka": {
+     "estimate": 1.12,
+     "district_mean": 1.038
+    },
+    "Dinajpur": {
+     "estimate": 1.412,
+     "district_mean": 1.347
+    },
+    "Faridpur": {
+     "estimate": 0.85,
+     "district_mean": 0.768
+    },
+    "Feni": {
+     "estimate": 0.791,
+     "district_mean": 0.708
+    },
+    "Gaibandha": {
+     "estimate": 1.142,
+     "district_mean": 1.066
+    },
+    "Gazipur": {
+     "estimate": 0.792,
+     "district_mean": 0.709
+    },
+    "Gopalganj": {
+     "estimate": 0.958,
+     "district_mean": 0.876
+    },
+    "Habiganj": {
+     "estimate": 1.305,
+     "district_mean": 1.223
+    },
+    "Jamalpur": {
+     "estimate": 1.105,
+     "district_mean": 1.033
+    },
+    "Jashore": {
+     "estimate": 1.147,
+     "district_mean": 1.064
+    },
+    "Jhalakathi": {
+     "estimate": 0.853,
+     "district_mean": 0.771
+    },
+    "Jhenaidah": {
+     "estimate": 1.24,
+     "district_mean": 1.157
+    },
+    "Joypurhat": {
+     "estimate": 1.73,
+     "district_mean": 1.648
+    },
+    "Khagrachhari": {
+     "estimate": 0.994,
+     "district_mean": 0.911
+    },
+    "Khulna": {
+     "estimate": 0.91,
+     "district_mean": 0.828
+    },
+    "Kishoreganj": {
+     "estimate": 1.137,
+     "district_mean": 1.054
+    },
+    "Kurigram": {
+     "estimate": 1.212,
+     "district_mean": 1.129
+    },
+    "Kushtia": {
+     "estimate": 1.563,
+     "district_mean": 1.48
+    },
+    "Lakshmipur": {
+     "estimate": 0.859,
+     "district_mean": 0.776
+    },
+    "Lalmonirhat": {
+     "estimate": 1.398,
+     "district_mean": 1.315
+    },
+    "Madaripur": {
+     "estimate": 1.169,
+     "district_mean": 1.086
+    },
+    "Magura": {
+     "estimate": 1.116,
+     "district_mean": 1.034
+    },
+    "Manikganj": {
+     "estimate": 1.173,
+     "district_mean": 1.09
+    },
+    "Meherpur": {
+     "estimate": 1.485,
+     "district_mean": 1.403
+    },
+    "Moulvibazar": {
+     "estimate": 1.087,
+     "district_mean": 1.024
+    },
+    "Munshiganj": {
+     "estimate": 1.144,
+     "district_mean": 1.062
+    },
+    "Mymensingh": {
+     "estimate": 1.008,
+     "district_mean": 0.926
+    },
+    "Naogaon": {
+     "estimate": 1.402,
+     "district_mean": 1.319
+    },
+    "Narail": {
+     "estimate": 0.936,
+     "district_mean": 0.854
+    },
+    "Narayanganj": {
+     "estimate": 1.029,
+     "district_mean": 0.947
+    },
+    "Narsingdi": {
+     "estimate": 1.029,
+     "district_mean": 0.946
+    },
+    "Natore": {
+     "estimate": 1.007,
+     "district_mean": 0.924
+    },
+    "Netrakona": {
+     "estimate": 1.266,
+     "district_mean": 1.183
+    },
+    "Nilphamari": {
+     "estimate": 1.473,
+     "district_mean": 1.39
+    },
+    "Noakhali": {
+     "estimate": 0.6,
+     "district_mean": 0.517
+    },
+    "Pabna": {
+     "estimate": 1.102,
+     "district_mean": 1.011
+    },
+    "Panchagarh": {
+     "estimate": 1.138,
+     "district_mean": 1.044
+    },
+    "Patuakhali": {
+     "estimate": 0.629,
+     "district_mean": 0.535
+    },
+    "Pirojpur": {
+     "estimate": 0.769,
+     "district_mean": 0.675
+    },
+    "Rajbari": {
+     "estimate": 1.053,
+     "district_mean": 0.959
+    },
+    "Rajshahi": {
+     "estimate": 1.194,
+     "district_mean": 1.1
+    },
+    "Rangamati": {
+     "estimate": 1.341,
+     "district_mean": 1.247
+    },
+    "Rangpur": {
+     "estimate": 1.219,
+     "district_mean": 1.125
+    },
+    "Satkhira": {
+     "estimate": 1.22,
+     "district_mean": 1.13
+    },
+    "Shariatpur": {
+     "estimate": 1.282,
+     "district_mean": 1.188
+    },
+    "Sherpur": {
+     "estimate": 1.188,
+     "district_mean": 1.094
+    },
+    "Sirajganj": {
+     "estimate": 1.088,
+     "district_mean": 0.994
+    },
+    "Sunamganj": {
+     "estimate": 1.173,
+     "district_mean": 1.079
+    },
+    "Sylhet": {
+     "estimate": 1.607,
+     "district_mean": 1.521
+    },
+    "Tangail": {
+     "estimate": 1.051,
+     "district_mean": 0.957
+    },
+    "Thakurgaon": {
+     "estimate": 1.096,
+     "district_mean": 1.002
+    }
+   },
+   "interval": {
+    "nominal": 0.8,
+    "q10": -0.175,
+    "q90": 0.2427
+   },
+   "sources": [
+    "FEWS NET Data Warehouse, crop production facts (from Bangladesh Bureau of Statistics)"
+   ],
+   "slope_per_year": 0.01808,
+   "phi": null,
+   "year_rule": "unverified",
+   "coverage_80": 0.773,
+   "coverage_test_years": 2,
+   "horizon_warning": "Served 5 years ahead but errors could only be tested up to 4 years ahead."
+  },
+  "mung": {
+   "model": "district_average",
+   "variant": "district_average",
+   "why": "family is district_average",
+   "unit": "t/ha",
+   "target_year": 2027,
+   "last_data_year": 2022,
+   "years_ahead": 5,
+   "horizon_tested": 4,
+   "training_years": [
+    2014,
+    2015,
+    2016,
+    2017,
+    2018,
+    2020,
+    2022
+   ],
+   "window": null,
+   "weather_source": null,
+   "districts": {
+    "Bagerhat": {
+     "estimate": 0.62,
+     "district_mean": 0.62
+    },
+    "Bandarban": {
+     "estimate": 0.958,
+     "district_mean": 0.958
+    },
+    "Barguna": {
+     "estimate": 0.607,
+     "district_mean": 0.607
+    },
+    "Barishal": {
+     "estimate": 0.904,
+     "district_mean": 0.904
+    },
+    "Bhola": {
+     "estimate": 0.871,
+     "district_mean": 0.871
+    },
+    "Bogura": {
+     "estimate": 0.854,
+     "district_mean": 0.854
+    },
+    "Brahmanbaria": {
+     "estimate": 0.804,
+     "district_mean": 0.804
+    },
+    "Chandpur": {
+     "estimate": 1.136,
+     "district_mean": 1.136
+    },
+    "Chapainawabganj": {
+     "estimate": 0.709,
+     "district_mean": 0.709
+    },
+    "Chattogram": {
+     "estimate": 0.742,
+     "district_mean": 0.742
+    },
+    "Chuadanga": {
+     "estimate": 1.572,
+     "district_mean": 1.572
+    },
+    "Cox's Bazar": {
+     "estimate": 0.88,
+     "district_mean": 0.88
+    },
+    "Cumilla": {
+     "estimate": 1.783,
+     "district_mean": 1.783
+    },
+    "Dhaka": {
+     "estimate": 1.12,
+     "district_mean": 1.12
+    },
+    "Dinajpur": {
+     "estimate": 0.824,
+     "district_mean": 0.824
+    },
+    "Faridpur": {
+     "estimate": 0.871,
+     "district_mean": 0.871
+    },
+    "Feni": {
+     "estimate": 0.946,
+     "district_mean": 0.946
+    },
+    "Gaibandha": {
+     "estimate": 1.2,
+     "district_mean": 1.2
+    },
+    "Gazipur": {
+     "estimate": 0.658,
+     "district_mean": 0.658
+    },
+    "Gopalganj": {
+     "estimate": 0.979,
+     "district_mean": 0.979
+    },
+    "Jamalpur": {
+     "estimate": 0.82,
+     "district_mean": 0.82
+    },
+    "Jashore": {
+     "estimate": 0.927,
+     "district_mean": 0.927
+    },
+    "Jhalakathi": {
+     "estimate": 0.79,
+     "district_mean": 0.79
+    },
+    "Jhenaidah": {
+     "estimate": 0.998,
+     "district_mean": 0.998
+    },
+    "Joypurhat": {
+     "estimate": 0.731,
+     "district_mean": 0.731
+    },
+    "Khulna": {
+     "estimate": 0.717,
+     "district_mean": 0.717
+    },
+    "Kishoreganj": {
+     "estimate": 0.866,
+     "district_mean": 0.866
+    },
+    "Kurigram": {
+     "estimate": 0.907,
+     "district_mean": 0.907
+    },
+    "Kushtia": {
+     "estimate": 1.276,
+     "district_mean": 1.276
+    },
+    "Lakshmipur": {
+     "estimate": 0.587,
+     "district_mean": 0.587
+    },
+    "Lalmonirhat": {
+     "estimate": 1.29,
+     "district_mean": 1.29
+    },
+    "Madaripur": {
+     "estimate": 0.795,
+     "district_mean": 0.795
+    },
+    "Magura": {
+     "estimate": 0.761,
+     "district_mean": 0.761
+    },
+    "Manikganj": {
+     "estimate": 0.766,
+     "district_mean": 0.766
+    },
+    "Meherpur": {
+     "estimate": 1.104,
+     "district_mean": 1.104
+    },
+    "Moulvibazar": {
+     "estimate": 0.834,
+     "district_mean": 0.834
+    },
+    "Munshiganj": {
+     "estimate": 0.931,
+     "district_mean": 0.931
+    },
+    "Mymensingh": {
+     "estimate": 0.976,
+     "district_mean": 0.976
+    },
+    "Naogaon": {
+     "estimate": 1.06,
+     "district_mean": 1.06
+    },
+    "Narail": {
+     "estimate": 0.808,
+     "district_mean": 0.808
+    },
+    "Narayanganj": {
+     "estimate": 1.004,
+     "district_mean": 1.004
+    },
+    "Narsingdi": {
+     "estimate": 0.855,
+     "district_mean": 0.855
+    },
+    "Natore": {
+     "estimate": 0.807,
+     "district_mean": 0.807
+    },
+    "Netrakona": {
+     "estimate": 0.694,
+     "district_mean": 0.694
+    },
+    "Nilphamari": {
+     "estimate": 1.647,
+     "district_mean": 1.647
+    },
+    "Noakhali": {
+     "estimate": 0.671,
+     "district_mean": 0.671
+    },
+    "Pabna": {
+     "estimate": 0.972,
+     "district_mean": 0.972
+    },
+    "Panchagarh": {
+     "estimate": 1.142,
+     "district_mean": 1.142
+    },
+    "Patuakhali": {
+     "estimate": 0.528,
+     "district_mean": 0.528
+    },
+    "Pirojpur": {
+     "estimate": 0.733,
+     "district_mean": 0.733
+    },
+    "Rajbari": {
+     "estimate": 0.966,
+     "district_mean": 0.966
+    },
+    "Rajshahi": {
+     "estimate": 1.259,
+     "district_mean": 1.259
+    },
+    "Rangpur": {
+     "estimate": 1.202,
+     "district_mean": 1.202
+    },
+    "Satkhira": {
+     "estimate": 0.666,
+     "district_mean": 0.666
+    },
+    "Shariatpur": {
+     "estimate": 1.126,
+     "district_mean": 1.126
+    },
+    "Sherpur": {
+     "estimate": 0.766,
+     "district_mean": 0.766
+    },
+    "Sirajganj": {
+     "estimate": 0.917,
+     "district_mean": 0.917
+    },
+    "Sunamganj": {
+     "estimate": 1.41,
+     "district_mean": 1.41
+    },
+    "Sylhet": {
+     "estimate": 0.708,
+     "district_mean": 0.708
+    },
+    "Tangail": {
+     "estimate": 1.483,
+     "district_mean": 1.483
+    },
+    "Thakurgaon": {
+     "estimate": 0.747,
+     "district_mean": 0.747
+    }
+   },
+   "interval": {
+    "nominal": 0.8,
+    "q10": -0.2233,
+    "q90": 0.2441
+   },
+   "sources": [
+    "FEWS NET Data Warehouse, crop production facts (from Bangladesh Bureau of Statistics)"
+   ],
+   "year_rule": "unverified",
+   "coverage_80": 0.784,
+   "coverage_test_years": 2,
+   "horizon_warning": "Served 5 years ahead but errors could only be tested up to 4 years ahead."
+  }
+ }
+}

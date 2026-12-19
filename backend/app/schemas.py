@@ -127,3 +127,8 @@ class ProposeRequest(BaseModel):
     history: list[CropId] = Field(default_factory=list, max_length=2)
     drop: Drop = 0
     policy: Literal["dqn", "double_dqn", "ppo", "offline", "best"] = "best"
+
+
+class YieldRequest(BaseModel):
+    district: str = Field(min_length=2, max_length=40)
+    crop: CropId

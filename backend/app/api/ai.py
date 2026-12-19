@@ -11,7 +11,8 @@ from app.api.core import get_plot, plot_soil
 from app.db import models as m
 from app.db.session import get_db
 from app.rl import propose as rl
-from app.schemas import AskRequest, ProposeRequest
+from app.ml import yield_model
+from app.schemas import AskRequest, ProposeRequest, YieldRequest
 
 router = APIRouter()
 
@@ -69,4 +70,25 @@ def ml_baselines():
     res = json.loads(path.read_text()) if path.exists() else None
     if res is None:
         raise HTTPException(404, "Not trained yet. Run: python -m app.ml.baselines")
-    return res
+    return {**res, "simulated": True,
+            "label": "Simulated: labels came from AgroOrbit's own rules, so these scores are not evidence of real accuracy."}
+
+
+def _yield_ready():
+    if not yield_model.PATH.exists():
+        raise HTTPException(404, "Yield model not trained. Run: python -m app.ml.train_yield")
+
+
+@router.post("/ml/yield", tags=["ml"])
+def ml_yield(body: YieldRequest):
+    _yield_ready()
+    try:
+        return yield_model.estimate(body.district, body.crop)
+    except KeyError:
+        raise HTTPException(404, f"No {body.crop} yield data for district '{body.district}'")
+
+
+@router.get("/ml/yield/metrics", tags=["ml"])
+def ml_yield_metrics():
+    _yield_ready()
+    return yield_model.metrics()
