@@ -125,8 +125,8 @@ class ProposeRequest(BaseModel):
     plot_id: int | None = None
     land_type: LandType | None = None
     history: list[CropId] = Field(default_factory=list, max_length=2)
-    drop: Drop = 0
-    policy: Literal["dqn", "double_dqn", "ppo", "offline", "best"] = "best"
+    drop: Drop | None = None  # None: one plan for all rain scenarios; a value: optimise for that drop
+    policy: Literal["dqn", "double_dqn", "ppo", "offline", "best"] = "best"  # accepted for old clients; ignored
 
 
 class YieldRequest(BaseModel):

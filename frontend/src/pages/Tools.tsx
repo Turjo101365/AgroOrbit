@@ -127,7 +127,7 @@ function PlotCheck() {
               {p.crop !== 'fallow' && place([...plan, p.crop]) && <button type="button" className="btn ghost small" onClick={() => setPlan([...plan, p.crop as CropId])}><Plus size={14} aria-hidden /> {t('Add', 'যোগ')}</button>}
             </li>))}</ol>
           {next.data.refused_by_rules.length > 0 && <p className="src">{t('Refused by the rules here:', 'এখানে নিয়মে বাতিল:')} {next.data.refused_by_rules.map(r => L(CROPS[r.crop].name)).join(', ')}</p>}
-          <p className="src">{next.data.policy === 'rules_only' ? t('Ranked by the rule engine. RL policies are trained offline and are not on this server yet.', 'নিয়ম ইঞ্জিনে সাজানো। আরএল পলিসি অফলাইনে প্রশিক্ষিত, এখনও এই সার্ভারে নেই।') : t('Proposed by a simulated RL policy; the rules still decide.', 'সিমুলেশনে প্রশিক্ষিত আরএল পলিসির প্রস্তাব; সিদ্ধান্ত নিয়মের।')}</p>
+          <p className="src">{next.data.policy === 'exact_search' ? t('Ranked by an exact search over a two-year simulated plan, averaged over past rain years. The rules still decide; results are simulated.', 'অতীতের বৃষ্টির বছরগুলোর গড়ে, দুই বছরের সিমুলেটেড পরিকল্পনার পূর্ণ অনুসন্ধানে সাজানো। সিদ্ধান্ত এখনও নিয়মের; ফলাফল সিমুলেশনের।') : next.data.policy === 'rules_only' ? t('Ranked by the rule engine. RL policies are trained offline and are not on this server yet.', 'নিয়ম ইঞ্জিনে সাজানো। আরএল পলিসি অফলাইনে প্রশিক্ষিত, এখনও এই সার্ভারে নেই।') : t('Proposed by a simulated RL policy; the rules still decide.', 'সিমুলেশনে প্রশিক্ষিত আরএল পলিসির প্রস্তাব; সিদ্ধান্ত নিয়মের।')}</p>
         </>}
       </section>
     </div>

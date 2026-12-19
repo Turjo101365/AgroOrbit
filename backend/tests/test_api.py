@@ -90,9 +90,9 @@ def test_agent_bad_input(client):
     assert client.get("/agent/runs/9999").status_code == 404
 
 
-def test_rl_without_policies_uses_rules(client):
+def test_rl_propose_uses_exact_search(client):
     r = client.post("/rl/propose", json={"land_type": "low", "history": ["boro"]}).json()
-    assert r["simulated"] is True and r["policy"] == "rules_only"
+    assert r["simulated"] is True and r["policy"] == "exact_search"
     assert all(p["allowed"] for p in r["proposals"])
     full = client.post("/rl/propose", json={"plot_id": 1, "history": ["mung", "boro"]}).json()
     assert full["proposals"][0]["crop"] != "fallow"  # a full plan still gets next-season ideas
