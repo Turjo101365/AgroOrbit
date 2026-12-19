@@ -15,7 +15,7 @@ const STEPS: { title: Pair; text: Pair; link: Pair; to: string }[] = [
   { title: ['Take away the rain', 'বৃষ্টি কমিয়ে দেখুন'], text: ['Cut rainfall by 10 to 40% and see which plans stay above your safe line.', 'বৃষ্টি ১০ থেকে ৪০% কমিয়ে দেখুন কোন পরিকল্পনা নিরাপদ সীমার উপরে থাকে।'], link: ['Run the stress test', 'ঝুঁকি পরীক্ষা করুন'], to: '/stress' },
 ];
 const LIMITS: { title: Pair; text: Pair }[] = [
-  { title: ['Sample scores', 'নমুনা স্কোর'], text: ['No model has been trained. The scores and rain losses are examples.', 'কোনো মডেল প্রশিক্ষিত নয়। স্কোর ও বৃষ্টির ক্ষতি উদাহরণ মাত্র।'] },
+  { title: ['Sample scores', 'নমুনা স্কোর'], text: ['Rotation scores and rain losses are examples, not field results.', 'রোটেশনের স্কোর ও বৃষ্টির ক্ষতি উদাহরণ, মাঠের ফলাফল নয়।'] },
   { title: ['Area climate', 'এলাকার জলবায়ু'], text: ['NASA POWER describes a wide area, not one field. The jump after 2015 needs checking against gauges.', 'নাসা পাওয়ার বড় এলাকার হিসাব দেয়, একটি জমির নয়। ২০১৫ সালের পরের বৃদ্ধি স্থানীয় মাপে যাচাই দরকার।'] },
   { title: ['Simplified calendar', 'সরলীকৃত পঞ্জিকা'], text: ['Season windows do not cover every variety. Confirm dates with BRRI, BARI or an extension officer.', 'সব জাতের সময় এতে নেই। ব্রি, বারি বা কৃষি কর্মকর্তার কাছে তারিখ নিশ্চিত করুন।'] },
   { title: ['Floods not modelled', 'বন্যা হিসাবে নেই'], text: ['Deep haor land floods in the monsoon. Check that Aman suits your land.', 'গভীর হাওর বর্ষায় ডুবে যায়। আপনার জমিতে আমন চলে কি না দেখুন।'] },

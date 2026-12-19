@@ -107,8 +107,12 @@ LEAF_TEXT = {
     "advice_not_sure": "The model is not sure. Take a clear daylight photo of one rice leaf, or show the plant to "
                        "your local agriculture officer.",
     "warning_experimental": "Experimental model: it has not met AgroOrbit's accuracy marks. Do not rely on it alone.",
+    # Added after the v1 test run (docs/leaf-model.md section 7): it confused these two on field photos.
+    "confusion_blight": "Sheath blight or bacterial leaf blight: this model cannot tell them apart.",
+    "confusion_blight_bn": "খোলপোড়া নাকি ব্যাকটেরিয়াজনিত পাতা পোড়া: এই মডেল দুটিকে আলাদা করতে পারে না।",
 }
 HEALTHY = "Healthy Rice Leaf"
+BLIGHTS = {"Sheath Blight", "Bacterial Leaf Blight"}
 
 
 @router.post("/health/leaf", tags=["ml"])
@@ -133,4 +137,6 @@ async def health_leaf(photo: UploadFile = File(...)):
             "model": {"version": meta["version"], "status": status}}
     if status == "experimental":
         body["warning"] = LEAF_TEXT["warning_experimental"]
+    if out["top3"] and out["top3"][0]["class"] in BLIGHTS:  # also when "not sure"
+        body["confusion"] = {"en": LEAF_TEXT["confusion_blight"], "bn": LEAF_TEXT["confusion_blight_bn"]}
     return body
