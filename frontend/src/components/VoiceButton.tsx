@@ -15,7 +15,7 @@ const SpeechRec = (window as unknown as { SpeechRecognition?: RecClass; webkitSp
   ?? (window as unknown as { webkitSpeechRecognition?: RecClass }).webkitSpeechRecognition;
 
 /** Mic button that writes what you say into the question box. You still press Ask, so you can check it first. */
-export function VoiceButton({ onText }: { onText: (text: string) => void }) {
+export function VoiceButton({ value, onText }: { value: string; onText: (text: string) => void }) {
   const { t, lang } = useApp();
   const [on, setOn] = useState(false);
   const [error, setError] = useState('');
@@ -28,10 +28,13 @@ export function VoiceButton({ onText }: { onText: (text: string) => void }) {
     r.lang = lang === 'bn' ? 'bn-BD' : 'en-US';
     r.interimResults = true;
     r.continuous = false;
-    r.onresult = e => onText(Array.from(e.results, res => res[0].transcript).join(' ').trim());
-    r.onerror = e => setError(e.error === 'not-allowed'
+    const base = value.trim(); // speech is added after what was already typed, not over it
+    r.onresult = e => onText([base, Array.from(e.results, res => res[0].transcript).join(' ').trim()].filter(Boolean).join(' '));
+    r.onerror = e => setError(e.error === 'not-allowed' || e.error === 'service-not-allowed'
       ? t('Microphone permission was refused.', 'মাইক্রোফোনের অনুমতি দেওয়া হয়নি।')
-      : t('Could not hear that. Try again or type.', 'শোনা যায়নি। আবার চেষ্টা করুন বা লিখুন।'));
+      : e.error === 'network'
+        ? t('Speech needs the internet in this browser. Please type instead.', 'এই ব্রাউজারে কথা চিনতে ইন্টারনেট লাগে। দয়া করে লিখুন।')
+        : t('Could not hear that. Try again or type.', 'শোনা যায়নি। আবার চেষ্টা করুন বা লিখুন।'));
     r.onend = () => setOn(false);
     rec.current = r;
     setError('');
@@ -41,12 +44,12 @@ export function VoiceButton({ onText }: { onText: (text: string) => void }) {
   return (
     <>
       <button type="button" className={`btn ghost mic${on ? ' on' : ''}`} onClick={toggle} aria-pressed={on}
-        aria-label={on ? t('Stop listening', 'শোনা বন্ধ করুন') : t('Speak your question', 'প্রশ্নটি বলুন')}>
+        aria-label={t('Speak your question', 'প্রশ্নটি বলুন')}>
         {on ? <MicOff size={16} aria-hidden /> : <Mic size={16} aria-hidden />}
       </button>
-      {(on || error) && <p className="mic-note" role="status">{error || t(
+      <p className="mic-note" role="status">{error || (on ? t(
         'Listening… Your browser turns speech into text (Chrome uses Google’s speech service).',
-        'শুনছি… আপনার ব্রাউজার কথাকে লেখায় রূপ দেয় (ক্রোম গুগলের সেবা ব্যবহার করে)।')}</p>}
+        'শুনছি… আপনার ব্রাউজার কথাকে লেখায় রূপ দেয় (ক্রোম গুগলের সেবা ব্যবহার করে)।') : '')}</p>
     </>
   );
 }
