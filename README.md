@@ -42,6 +42,7 @@
 - [Rule engine](#rule-engine)
 - [Agent](#agent)
 - [Reinforcement learning](#reinforcement-learning)
+- [Leaf disease check](#leaf-disease-check)
 - [Results](#results)
 - [Quick start](#quick-start)
 - [Deploy](#deploy)
@@ -67,7 +68,10 @@ Two rules hold everywhere: **rules score, AI explains**, and **RL proposes, rule
 - **Plot rule check:** the Planner checks every crop against the plot's monsoon flood, water (rain, soil moisture and irrigation) and soil pH, and says why a crop is refused.
 - **Next-crop ideas:** the server ranks what can go in next season, with crops the rules refuse left out.
 - **Checked answers:** the LangGraph agent answers in the asker's language, cites a guide or the rule engine, and rejects any number that did not come from a tool.
+- **Voice questions:** a microphone button on the Ask page types a spoken question in Bangla (`bn-BD`) or English with the browser's own speech recognition; the farmer checks the text and presses Ask, and the NVIDIA Nemotron model writes the answer. NVIDIA's hosted speech models open to our key do not accept Bangla, so speech stays in the browser (Chrome sends audio to Google's speech service; the page says so).
+- **Leaf disease check (experimental):** a photo of one rice leaf goes to a small ONNX model on the server, which names the likely disease out of 8, or says "not sure". It never gives a dose, always sends the farmer to the agriculture officer, and carries a warning because it missed two of our accuracy marks.
 - **Soil reports:** a photo and the values from a soil test card are saved to the database for the plot, after the farmer confirms them.
+- **NVIDIA models:** with the team's key, `nvidia/nemotron-3.5-super-vl-120b-a12b` writes the agent's answers in Bangla or English, about 1.3 s per answer, with its hidden reasoning turned off.
 - **Works offline:** if the server cannot be reached, the site falls back to built-in data and scripted answers.
 
 ### Endpoints
@@ -86,6 +90,7 @@ Two rules hold everywhere: **rules score, AI explains**, and **RL proposes, rule
 | `POST /plans`, `GET /plans/{id}` | Save and load a planner layout |
 | `POST /agent/ask`, `GET /agent/runs/{id}` | Agent answer with sources, checks and steps |
 | `POST /rl/propose`, `GET /rl/policies` | Next-crop proposals with rule checks; trained policies against baselines |
+| `POST /health/leaf` | Rice leaf photo (JPEG, PNG or WebP, up to 10 MB, never stored): top 3 diseases or "not sure", fixed advice, experimental warning |
 | `GET /ml/baselines` | Leave-one-year-out results of the ML baselines, when trained |
 
 There is no authentication; this is a public demo and all plots are samples.
@@ -113,7 +118,8 @@ flowchart LR
     A --> G["LangGraph agent"]
     G --> R
     G --> K["LangChain guide search"]
-    G -. "only with a key" .-> N["NVIDIA Nemotron"]
+    G -. "only with a key" .-> N["NVIDIA Nemotron 3.5 Super VL"]
+    A --> LF["Leaf model (ONNX)"]
     A --> P["Next-crop proposals"]
     P --> R
     A --> DB[("Database: plots, soil reports, plans, agent runs, RL policies")]
@@ -132,7 +138,9 @@ flowchart LR
 | `backend/app/rules/engine.py` | The only place scores are made: placement, score, stress test, margin, land, water and soil checks |
 | `backend/app/agent/retriever.py` | LangChain loader, splitter, NVIDIA or word-match (BM25) retriever |
 | `backend/app/agent/graph.py` | LangGraph agent with verify and retry |
-| `backend/app/rl/` | Gymnasium farm simulator, DQN, Double DQN, offline RL, MaskablePPO, proposals |
+| `backend/app/rl/` | Gymnasium farm simulator, exact rotation search (proposals), and DQN, Double DQN, offline RL, MaskablePPO as an offline experiment |
+| `backend/app/ml/leaf_model.py`, `leaf_data.py`, `train_leaf.py` | Leaf photo preparation and serving (NumPy and Pillow only); data cleaning; training and the one-time test |
+| `backend/models/leaf_v1.onnx` | The experimental leaf model and its reports (`leaf_*_v1.json`) |
 | `backend/app/ml/baselines.py` | Logistic regression, LightGBM and XGBoost, leave one year out |
 | `backend/app/db/` | Twelve tables, connection, seed data |
 | `backend/data/guides/` | Guide notes with source links, used by the retriever |
@@ -217,7 +225,26 @@ The verify step checks that every number in the answer appears in the tool resul
 | Reward | Rule score of the season after the rain drop, minus a penalty for repeating a crop |
 | Weather | Each year's rain drop is drawn from the 1995 to 2024 NASA POWER record |
 
-Agents: DQN, Double DQN and offline RL (conservative Q-learning) in our own PyTorch trainer, and PPO from sb3-contrib (MaskablePPO). Each is compared with two rules-only baselines over the same 300 simulated runs. Training runs on a laptop; the deployed API has no trained policy yet, so its next-crop ideas come from the rule engine alone. All RL results are simulated, not field results.
+Agents: DQN, Double DQN and offline RL (conservative Q-learning) in our own PyTorch trainer, and PPO from sb3-contrib (MaskablePPO). Each is compared with two rules-only baselines over the same 300 simulated runs. Training runs on a laptop and the API does not use the trained policies. Next-crop ideas come from an exact search over the simulator (`app/rl/search.py`), which picks the plan with the best score averaged over CHIRPS rain years for Sunamganj (2003-2025), before rain is known; results are in `docs/rotation-search.md`. All RL and search results are simulated, not field results.
+
+## Leaf disease check
+
+Full method, numbers and decision: [docs/leaf-model.md](docs/leaf-model.md). The shipping rule was committed before the test photos were read.
+
+| Step | What we did |
+|---|---|
+| Data | "Original Images" (1,701 photos, 8 classes, CC BY 4.0); 50 duplicates or conflicting labels removed; split by near-duplicate group, 1,167 train / 243 validation / 241 test |
+| Model | MobileNetV3-Large, fine-tuned on a laptop CPU, 3 seeds, 69 minutes; exported to ONNX (matches PyTorch within 0.000004) |
+| "Not sure" | Threshold 0.73, chosen on validation rice photos and a separate half of Caltech-101 non-rice photos |
+| Serving | The API prepares a photo exactly as training did (tested), refuses extreme sizes, keeps it in memory only, and returns only sentences from a fixed list |
+
+| Test, run once | Model | Best baseline |
+|---|---|---|
+| Internal test, macro F1 (8 classes) | 0.851 | 0.620 |
+| RiceLeafBD field photos, macro F1 (3 shared classes) | 0.548 | 0.103 |
+| Non-rice photos answered "not sure" | 77 % | |
+
+Decision: **experimental**. It missed two marks (RiceLeafBD at least 0.70, non-rice at least 80 %). On the field photos it almost never recognises bacterial leaf blight (recall 0.04, usually called sheath blight). The API adds a `warning` field and the Crop health page shows it. With the model loaded, the API's peak memory was 224 MB.
 
 ## Results
 
@@ -225,7 +252,7 @@ Checked on 11 December 2026.
 
 | Check | Command | Result |
 |---|---|---|
-| Backend tests | `cd backend && .venv\Scripts\python -m pytest -q` | 33 passed |
+| Backend tests | `cd backend && .venv\Scripts\python -m pytest -q` | 191 passed, 3 skipped (20 December 2026, branch `real-ml`) |
 | Frontend type check and build | `cd frontend && npm run build` | Pass |
 | Backend matches frontend | `tests/test_rules.py` | Same sample scores as the live site: Rotation A 82.6, B 77.3, C 68.2, current 58.2 |
 | Live API | `GET /health` | `{"status":"ok","database":"ok"}` |
@@ -282,7 +309,7 @@ python -m venv .venv
 .venv/Scripts/pip install -r requirements.txt
 cp .env.example .env
 .venv/Scripts/uvicorn app.main:app --reload     # http://127.0.0.1:8000/docs
-.venv/Scripts/python -m pytest -q               # 33 passed
+.venv/Scripts/python -m pytest -q               # 191 passed, 3 skipped
 .venv/Scripts/python -m app.rl.train            # optional: DQN, Double DQN, PPO, offline RL
 .venv/Scripts/python -m app.ml.baselines        # optional: ML baselines
 ```
@@ -320,7 +347,7 @@ Both parts redeploy on their own on every push to `main`.
 | Check | `GET /health` returns `{"status":"ok","database":"ok"}` |
 | Environment | `DATABASE_URL` (the database's internal URL), and optionally `NVIDIA_API_KEY` and `LANGSMITH_API_KEY` |
 
-`requirements-render.txt` leaves out PyTorch and the ML libraries so the build fits the free plan; next-crop ideas then come from the rule engine alone. On first start the API creates its tables and fills them with the sample data.
+`requirements-render.txt` leaves out PyTorch and the ML libraries so the build fits the free plan; next-crop ideas then come from the rule engine alone. At start the API creates or upgrades its tables with Alembic and fills them with the sample data. A database made by an older version is left alone until it is stamped; follow [docs/deploy-checklist.md](docs/deploy-checklist.md).
 
 ### Connect the database
 
@@ -339,8 +366,9 @@ Backend settings come from environment variables or `backend/.env`; see `backend
 | `DATABASE_URL` | SQLite file `backend/agroorbit.db` | PostgreSQL in production; `postgres://` URLs work |
 | `CORS_ORIGINS` | `http://localhost:5173` | Extra allowed origins; any `*.vercel.app` and `*.onrender.com` site is always allowed |
 | `NVIDIA_API_KEY` | none | Nemotron writes answers and NVIDIA embeddings search the guides; without it, templates and word match |
-| `NVIDIA_CHAT_MODEL` | `nvidia/llama-3.3-nemotron-super-49b-v1` | Chat model |
-| `NVIDIA_EMBED_MODEL` | `nvidia/llama-3.2-nv-embedqa-1b-v2` | Embedding model |
+| `NVIDIA_CHAT_MODEL` | `nvidia/nemotron-3.5-super-vl-120b-a12b` | Chat model (the old Llama 3.3 Nemotron Super 49B was retired by NVIDIA) |
+| `NVIDIA_EMBED_MODEL` | empty | Embedding model for guide search; empty means word match. No NVIDIA embedding model worked for our key in December 2026 |
+| `RENDER_API_KEY`, `RENDER_SERVICE_ID` | none | Local only: lets maintainers script Render (env vars, deploys) from their own machine; never set on Render itself |
 | `LANGSMITH_API_KEY`, `LANGSMITH_PROJECT` | none, `agroorbit` | Trace every agent node in LangSmith |
 | `UPLOAD_DIR`, `POLICY_DIR` | `backend/uploads`, `backend/policies` | Soil photos and trained RL policies |
 | `VITE_API_URL` (frontend) | `https://agroorbit-api-drgu.onrender.com` | API the site talks to |
@@ -353,24 +381,25 @@ Backend settings come from environment variables or `backend/.env`; see `backend
 | Agent | Up to 2 retries when verify fails, then rule engine results marked as unchecked; a failed model call falls back to the template |
 | Rule mask | RL agents can only pick crops the rule engine allows; proposals list the refused crops and why |
 | Validation | Five non-negative weights, rain drop of 0, 10, 20, 30 or 40, pH 3.5 to 9.5, organic carbon 0 to 10 %, photos JPEG, PNG or WebP up to 10 MB; bad input returns 422, 413 or 415 with a reason |
-| Database | Created and seeded on first start, safe to run again; Alembic migrations for schema changes |
-| Tests | 33 pytest tests: good and bad requests for the main endpoints, rule engine parity with the site, agent retry, RL mask |
+| Database | Alembic migrations at start (never `create_all`); `/health` reports `database_kind` and `schema` |
+| Tests | pytest: main endpoints, rule engine parity with the site, agent retry, RL mask, yield model, migrations and photo storage |
 
 ## Limitations
 
 - Rotation scores, stress losses and plots are illustrative samples; only the climate numbers are real.
 - The API runs on Render's free plan, so it sleeps when idle; the first visit can take up to a minute.
-- Until `DATABASE_URL` is set, the API uses SQLite on the server's disk, and saved soil reports are lost on each deploy. Free Render PostgreSQL expires after 30 days.
+- Until `DATABASE_URL` is set, the API uses SQLite on the server's disk, and saved soil reports are lost on each deploy. Soil photos are lost on each deploy unless `STORAGE_BACKEND=supabase` is set. Free Render PostgreSQL expires after 30 days.
 - The deployed API has no trained RL policy, so next-crop ideas come from the rule engine alone.
 - Without the team's NVIDIA key, agent answers are written by fixed templates from rule engine results.
-- The crop-health screen is a mock-up: photos are not analysed. Soil report photos are stored, but the values are typed by the farmer.
+- The leaf check is experimental: rice leaves only, 8 diseases, weak on field photos (see [docs/leaf-model.md](docs/leaf-model.md)); about 1 in 4 photos of other things still get a disease name. Soil report photos are stored, but the values are typed by the farmer.
+- Voice input uses the browser's speech recognition (Chrome, Edge); NVIDIA's hosted speech models open to our key do not accept Bangla.
 - Crop calendars, water needs and pH limits are simplified planning values, still to be checked against BRRI and BARI guides.
 
 ## Security and privacy
 
 - There is no authentication. Plots and soil reports are visible to anyone who calls the API, so do not upload personal documents.
 - Keys (NVIDIA, LangSmith, database) live only in environment variables, never in the repository or in chat.
-- With a key, only the question and the rule engine's tool results go to NVIDIA. Soil photos are never sent to a model.
+- With a key, only the question and the rule engine's tool results go to NVIDIA. Soil and leaf photos are never sent to NVIDIA; leaf photos are read by our own model on the server and not stored.
 - CORS allows only localhost, `*.vercel.app` and `*.onrender.com` sites.
 
 ## AI disclosure

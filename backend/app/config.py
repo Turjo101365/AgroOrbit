@@ -13,12 +13,17 @@ class Settings(BaseSettings):
     database_url: str = f"sqlite:///{(ROOT / 'agroorbit.db').as_posix()}"
     cors_origins: str = "http://localhost:5173"
     upload_dir: Path = ROOT / "uploads"
+    # Soil photos: "local" (upload_dir, development) or "supabase" (private bucket, production)
+    storage_backend: str = "local"
+    supabase_url: str = ""
+    supabase_service_key: str = ""
+    supabase_bucket: str = "soil-photos"
     policy_dir: Path = ROOT / "policies"
     guide_dir: Path = ROOT / "data" / "guides"
 
     nvidia_api_key: str = ""
-    nvidia_chat_model: str = "nvidia/llama-3.3-nemotron-super-49b-v1"
-    nvidia_embed_model: str = "nvidia/llama-3.2-nv-embedqa-1b-v2"
+    nvidia_chat_model: str = "nvidia/nemotron-3.5-super-vl-120b-a12b"
+    nvidia_embed_model: str = ""  # empty: guide search by word match (no NVIDIA embedding model worked, Dec 2026)
 
     langsmith_api_key: str = ""
     langsmith_project: str = "agroorbit"

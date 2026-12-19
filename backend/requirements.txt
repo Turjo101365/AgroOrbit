@@ -17,6 +17,9 @@ stable-baselines3==2.9.2
 sb3-contrib==2.9.2
 numpy==2.5.5
 scikit-learn==1.10.0
+# Leaf photo model (Phase 8): serving needs only these two; training adds requirements-train.txt
+pillow==13.0.0
+onnxruntime==1.32.0
 lightgbm==4.7.0
 xgboost==3.4.1
 # Tests

@@ -39,6 +39,10 @@ export interface RotationCheck { fits: boolean; misfit: CropId | null; allowed?:
 export interface Proposal { crop: CropId | 'fallow'; rule_score?: number; allowed: boolean; checks: Check[] }
 export interface ProposeReply { policy: string; simulated: boolean; proposals: Proposal[]; refused_by_rules: { crop: CropId; checks: Check[] }[] }
 export interface SoilSaved { id: number; confirmed: boolean; photo_path: string | null }
+export interface LeafReply {
+  label: string; not_sure: boolean; top3: { class: string; probability: number }[];
+  scope: string; advice: string; model: { version: string; status: 'ship' | 'experimental' }; warning?: string;
+}
 
 export const api = {
   ask: (question: string, weights: number[], language: 'en' | 'bn', plot_id?: number) =>
@@ -50,6 +54,11 @@ export const api = {
   propose: (plot_id: number | undefined, history: CropId[]) =>
     call<ProposeReply>('/rl/propose', { method: 'POST', json: { plot_id, history: history.slice(-2) } }),
   plots: () => call<ServerPlot[]>('/plots'),
+  leaf(photo: Blob, name: string) {
+    const form = new FormData();
+    form.append('photo', photo, name || 'leaf.jpg');
+    return call<LeafReply>('/health/leaf', { method: 'POST', body: form }, 75000);
+  },
   async saveSoil(plot_id: number, photo: Blob | null, name: string, ph: string, carbon: string, texture: string): Promise<SoilSaved> {
     const form = new FormData();
     if (photo) form.append('photo', photo, name || 'soil-report.jpg');

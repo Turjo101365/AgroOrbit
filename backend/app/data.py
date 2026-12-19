@@ -4,6 +4,8 @@ Rotation scores, rain losses and plots are SAMPLE values. Climate numbers are NA
 Crop water need, flood tolerance and pH limits are simplified planning values, to be checked
 against BRRI and BARI guides.
 """
+import statistics
+
 
 DROPS = (0, 10, 20, 30, 40)
 FACTORS = (("climate", "Climate", "জলবায়ু"), ("water", "Water", "পানি"), ("soil", "Soil", "মাটি"),
@@ -61,12 +63,23 @@ CLIMATE = dict(
 )
 
 
+# Rain scenarios for the simulator and proposer (Phase 3). Calendar-year totals of CHIRPS v3.0 monthly rain,
+# mean over the 133 cells of Sunamganj district, 2003-2025. Built from backend/data/raw (not committed).
+# The website's CLIMATE figures above are not changed by this.
+SCENARIO_RAIN = dict(
+    source="CHIRPS v3.0 monthly, Sunamganj district mean, https://www.chc.ucsb.edu/data/chirps3",
+    first_year=2003,
+    rain=[5602, 6934, 6115, 5148, 6753, 5510, 5872, 6353, 5201, 6245, 5298, 5804, 5893, 5282, 7807, 5954,
+          6758, 7007, 5066, 6037, 5718, 5770, 5412],
+)
+
+
+def rain_drops(rain: list[float]) -> list[int]:
+    """Each year as a tested rain drop (0-40 %): its shortfall against the series median, to the nearest DROPS."""
+    median = statistics.median(rain)
+    return [min(DROPS, key=lambda d: abs(d - max(0.0, (median - r) / median * 100))) for r in rain]
+
+
 def rain_drops_from_record() -> list[int]:
-    """Each NASA POWER year as a tested rain drop (0-40 %) against the 30-year median."""
-    rain = sorted(CLIMATE["rain"])
-    median = (rain[14] + rain[15]) / 2
-    out = []
-    for r in CLIMATE["rain"]:
-        short = max(0.0, (median - r) / median * 100)
-        out.append(min(DROPS, key=lambda d: abs(d - short)))
-    return out
+    """The old NASA POWER scenarios (1995-2024), kept for comparison."""
+    return rain_drops(CLIMATE["rain"])

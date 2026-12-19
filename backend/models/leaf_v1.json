@@ -1,0 +1,35 @@
+{
+  "version": "leaf_v1",
+  "created": "2026-12-20",
+  "classes": [
+    "Bacterial Leaf Blight",
+    "Brown Spot",
+    "Healthy Rice Leaf",
+    "Leaf Blast",
+    "Leaf scald",
+    "Narrow Brown Leaf Spot",
+    "Rice Hispa",
+    "Sheath Blight"
+  ],
+  "threshold": 0.7299,
+  "threshold_rule": "lowest top probability that answers 'not sure' for 80% of the threshold-only non-rice photos, if it keeps at least 80% of correct validation answers and is not below the keep-95% rice threshold; otherwise the keep-95% rice threshold (see docs/leaf-model.md)",
+  "input": {
+    "resize_shorter_side": 256,
+    "center_crop": 224,
+    "mean": [
+      0.48500001430511475,
+      0.4560000002384186,
+      0.4059999883174896
+    ],
+    "std": [
+      0.2290000021457672,
+      0.2240000069141388,
+      0.22499999403953552
+    ]
+  },
+  "architecture": "MobileNetV3-Large, ImageNet weights (torchvision IMAGENET1K_V2), fully fine-tuned",
+  "training_data": "Original Images, doi:10.17632/hx6f852hw4.2, CC BY 4.0 (see models/leaf_data_v1.json)",
+  "scope": "Rice leaves only. Photos of other plants or objects still get a disease name unless the answer is 'not sure'.",
+  "status": "experimental",
+  "status_reason": "Missed two 'Ship' marks (RiceLeafBD macro F1 0.548 < 0.70; non-rice caught 77 % < 80 %); see docs/leaf-model.md section 6"
+}

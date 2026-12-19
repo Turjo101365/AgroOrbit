@@ -246,3 +246,7 @@ input[type=range]{accent-color:var(--leaf)}
 .ask form .btn{flex:none}.ask .actions .btn{font-size:14px;min-height:38px}
 @media(max-width:560px){.checks-row .by{margin-left:0}.proposals li{flex-wrap:wrap}.notice-retry{min-height:30px}}
 @media(max-width:640px){.notice.online small,.notice.waking small{display:none}}
+.ask form{flex-wrap:wrap}.ask form .mic{min-width:44px;padding-inline:12px}.ask form .mic.on{color:var(--bad);border-color:var(--bad)}.mic-note{flex-basis:100%;margin:0;font-size:14px;color:var(--mute)}
+.leaf-warn{margin:0 0 12px;padding:10px 12px;border-left:4px solid var(--bad);background:color-mix(in srgb,var(--bad) 10%,transparent);border-radius:6px}
+.top3{list-style:none;padding:0;margin:0 0 12px;display:grid;gap:8px}.top3 li{display:grid;grid-template-columns:minmax(0,1fr) 120px 3.5em;gap:10px;align-items:center}.top3 meter{width:100%}.top3 b{text-align:right}
+.mic-note:empty{display:none}
