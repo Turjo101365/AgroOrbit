@@ -1,6 +1,5 @@
 """Health, crops, climate, rotations, plots, soil reports and plans."""
 import uuid
-from pathlib import Path
 
 from pydantic import ValidationError
 from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile
@@ -9,9 +8,10 @@ from sqlalchemy.orm import Session, selectinload
 
 from app import data
 from app.config import get_settings
-from app.db import models as m
+from app.db import migrate, models as m
 from app.db.session import get_db
 from app.rules import engine
+from app.storage import StorageError, get_storage
 from app.schemas import (CropOut, MarginRequest, PlaceRequest, PlanIn, PlanOut, PlotIn, PlotOut, ScoreRequest, SoilOut,
                          SoilPatch)
 
@@ -24,7 +24,10 @@ PHOTO_TYPES = {"image/jpeg": ".jpg", "image/png": ".png", "image/webp": ".webp"}
 def health(db: Session = Depends(get_db)):
     db.execute(text("select 1"))
     s = get_settings()
-    return {"status": "ok", "database": "ok", "llm": s.has_llm, "tracing": bool(s.langsmith_api_key)}
+    bind = db.get_bind()
+    return {"status": "ok", "database": "ok", "database_kind": bind.dialect.name,  # sqlite or postgresql, never the URL
+            "schema": migrate.state(bind)["schema"], "storage": s.storage_backend, "llm": s.has_llm,
+            "tracing": bool(s.langsmith_api_key)}
 
 
 @router.get("/crops", response_model=list[CropOut], tags=["core"])
@@ -175,11 +178,10 @@ async def add_soil(plot_id: int, photo: UploadFile | None = File(None), ph: floa
         blob = await photo.read(MAX_PHOTO + 1)
         if len(blob) > MAX_PHOTO:
             raise HTTPException(413, "Photo is larger than 10 MB")
-        folder: Path = get_settings().upload_dir
-        folder.mkdir(parents=True, exist_ok=True)
-        name = f"{uuid.uuid4().hex}{ext}"
-        (folder / name).write_bytes(blob)
-        path = name
+        try:  # fail the request rather than save a report whose photo was lost
+            path = await get_storage().save(f"{uuid.uuid4().hex}{ext}", blob, photo.content_type)
+        except StorageError:
+            raise HTTPException(502, "Photo could not be stored. Try again.")
     r = m.SoilReport(plot_id=plot_id, photo_path=path, ph=vals.ph, organic_carbon=vals.organic_carbon,
                      texture=vals.texture, read_by="farmer", confirmed=False)
     db.add(r)

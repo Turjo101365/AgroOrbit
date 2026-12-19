@@ -4,7 +4,7 @@ Episode : one plot, two crop years (48 half-month slots from 1 July).
 State   : time in the plan, land type, last two crops, this year's rain drop, irrigation, soil pH group.
 Action  : one of six crops, or leave the land fallow for three months.
 Reward  : the rule engine's season score after the rain drop (0-1), minus a penalty for repeating a crop.
-Weather : each year's rain drop is drawn from the 1995-2024 NASA POWER record.
+Weather : each year's rain drop is drawn from the 2003-2025 CHIRPS v3 record for Sunamganj.
 All results are simulated, never field results.
 """
 import gymnasium as gym
@@ -18,8 +18,13 @@ FALLOW = len(CROP_IDS)
 N_ACTIONS = FALLOW + 1
 FALLOW_SLOTS = 6
 REPEAT_PENALTY = 0.15
-RECORD_DROPS = data.rain_drops_from_record()
+RECORD_DROPS = data.rain_drops(data.SCENARIO_RAIN["rain"])  # CHIRPS v3 Sunamganj 2003-2025 (Phase 3)
 OBS_SIZE = 1 + 4 + 7 + 7 + 5 + 1 + 3
+
+
+def crop_year(slot: int) -> int:
+    """A crop belongs to the crop year (from 1 July) in which it is planted, as its rain drop does."""
+    return slot // 24
 
 
 def ph_group(soil: engine.Soil | None) -> int:
@@ -32,9 +37,9 @@ class FarmEnv(gym.Env):
     metadata = {"render_modes": []}
 
     def __init__(self, land_type: str | None = None, irrigation: bool | None = None, soil: engine.Soil | None = None,
-                 weights: list[float] | None = None, drops: list[int] | None = None):
+                 weights: list[float] | None = None, drops: list[int] | None = None, max_crops_per_year: int | None = None):
         super().__init__()
-        self.fixed = dict(land_type=land_type, irrigation=irrigation, soil=soil, drops=drops)
+        self.fixed = dict(land_type=land_type, irrigation=irrigation, soil=soil, drops=drops, limit=max_crops_per_year)
         self.weights = list(weights or data.DEFAULT_WEIGHTS)
         self.observation_space = gym.spaces.Box(0.0, 1.0, (OBS_SIZE,), np.float32)
         self.action_space = gym.spaces.Discrete(N_ACTIONS)
@@ -55,6 +60,8 @@ class FarmEnv(gym.Env):
             self.soil = engine.Soil(ph=round(float(rng.uniform(4.8, 7.6)), 1), texture=str(rng.choice(["loam", "clay loam", "clay", "sandy loam"])), confirmed=True)
         self.drops = o.get("drops") or f["drops"] or [int(rng.choice(RECORD_DROPS)) for _ in range(2)]
         self.free = int(o.get("free", 0))
+        self.limit = o.get("max_crops_per_year", f["limit"])  # None: no limit (the RL experiments)
+        self.year_counts = {y: n for y, n in o.get("year_counts", {}).items() if n}
         self.history = [CROP_IDS.index(c) if c in CROP_IDS else FALLOW for c in o.get("history", [])][-2:]
         self.plan: list[dict] = []
         self._cache = {}
@@ -74,9 +81,12 @@ class FarmEnv(gym.Env):
         mask = np.zeros(N_ACTIONS, dtype=bool)
         for a in range(FALLOW):
             r = self._try(a)
-            mask[a] = r is not None and r.allowed
+            mask[a] = r is not None and r.allowed and self._room(r.start)
         mask[FALLOW] = self.free < data.SLOTS
         return mask
+
+    def _room(self, start: int) -> bool:
+        return self.limit is None or self.year_counts.get(crop_year(start), 0) < self.limit
 
     def drop_at(self, slot: int) -> int:
         return self.drops[min(1, slot // 24)]
@@ -110,6 +120,7 @@ class FarmEnv(gym.Env):
             if self.history and self.history[-1] == a:
                 reward -= REPEAT_PENALTY
             self.free = r.end
+            self.year_counts[crop_year(r.start)] = self.year_counts.get(crop_year(r.start), 0) + 1
             self.plan.append({"crop": r.crop, "start": r.start, "end": r.end, "drop": drop, "score": round(reward * 100, 1)})
         self.history = (self.history + [a])[-2:]
         self._cache = {}

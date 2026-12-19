@@ -3,6 +3,7 @@ import { api, serverPlot, useApi, useServer } from '../api';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { ByMonth, Note, PageHead, RainByYear, RankList, SampleNote, Sequence, Timeline } from '../components/ui';
 import { SoilReport } from '../components/SoilReport';
+import { VoiceButton } from '../components/VoiceButton';
 import { CLIMATE, CROP_IDS, CROPS, DROPS, FACTORS, PLOTS, ROTATIONS, type CropId, type Drop } from '../data';
 import { after, answer, margin, place, ranked, score, SLOTS } from '../lib';
 import { motionOn, Num, Rain, useFlip } from '../motion';
@@ -127,7 +128,7 @@ function PlotCheck() {
               {p.crop !== 'fallow' && place([...plan, p.crop]) && <button type="button" className="btn ghost small" onClick={() => setPlan([...plan, p.crop as CropId])}><Plus size={14} aria-hidden /> {t('Add', 'যোগ')}</button>}
             </li>))}</ol>
           {next.data.refused_by_rules.length > 0 && <p className="src">{t('Refused by the rules here:', 'এখানে নিয়মে বাতিল:')} {next.data.refused_by_rules.map(r => L(CROPS[r.crop].name)).join(', ')}</p>}
-          <p className="src">{next.data.policy === 'rules_only' ? t('Ranked by the rule engine. RL policies are trained offline and are not on this server yet.', 'নিয়ম ইঞ্জিনে সাজানো। আরএল পলিসি অফলাইনে প্রশিক্ষিত, এখনও এই সার্ভারে নেই।') : t('Proposed by a simulated RL policy; the rules still decide.', 'সিমুলেশনে প্রশিক্ষিত আরএল পলিসির প্রস্তাব; সিদ্ধান্ত নিয়মের।')}</p>
+          <p className="src">{next.data.policy === 'exact_search' ? t('Ranked by an exact search over a two-year simulated plan, averaged over past rain years. The rules still decide; results are simulated.', 'অতীতের বৃষ্টির বছরগুলোর গড়ে, দুই বছরের সিমুলেটেড পরিকল্পনার পূর্ণ অনুসন্ধানে সাজানো। সিদ্ধান্ত এখনও নিয়মের; ফলাফল সিমুলেশনের।') : next.data.policy === 'rules_only' ? t('Ranked by the rule engine. RL policies are trained offline and are not on this server yet.', 'নিয়ম ইঞ্জিনে সাজানো। আরএল পলিসি অফলাইনে প্রশিক্ষিত, এখনও এই সার্ভারে নেই।') : t('Proposed by a simulated RL policy; the rules still decide.', 'সিমুলেশনে প্রশিক্ষিত আরএল পলিসির প্রস্তাব; সিদ্ধান্ত নিয়মের।')}</p>
         </>}
       </section>
     </div>
@@ -242,7 +243,7 @@ export function Ask() {
       <div className="wrap ask"><section className="panel">
         <div className="chat" ref={log} role="log" aria-live="polite">{chat.length ? chat.map((m, i) => m.from === 'me' ? <p key={i} className="msg me">{m.text}</p> : <Reply key={i} m={m} />) : <p className="msg app">{t('Ask about the ranking, water, less rain, soil, crop seasons or data sources.', 'ক্রম, পানি, কম বৃষ্টি, মাটি, ফসলের মৌসুম বা তথ্যের উৎস নিয়ে জিজ্ঞাসা করুন।')}</p>}{waiting > 0 && <p className="msg app dots" aria-label={t('Replying', 'উত্তর আসছে')}><i /><i /><i /></p>}</div>
         <div className="actions">{ideas.map(q => <button key={q} className="btn ghost" onClick={() => void ask(q)}>{q}</button>)}</div>
-        <form onSubmit={submit}><input id="q" value={text} onChange={e => setText(e.target.value)} aria-label={t('Your question', 'আপনার প্রশ্ন')} placeholder={t('Type a question', 'প্রশ্ন লিখুন')} autoComplete="off" /><button className="btn"><Send size={16} aria-hidden /> {t('Ask', 'জিজ্ঞাসা')}</button></form>
+        <form onSubmit={submit}><input id="q" value={text} onChange={e => setText(e.target.value)} aria-label={t('Your question', 'আপনার প্রশ্ন')} placeholder={t('Type a question', 'প্রশ্ন লিখুন')} autoComplete="off" /><VoiceButton value={text} onText={setText} /><button className="btn"><Send size={16} aria-hidden /> {t('Ask', 'জিজ্ঞাসা')}</button></form>
       </section>
       <aside className="panel"><h2>{t('Answering from', 'যা থেকে উত্তর')}</h2><h3>{L(top.name)}</h3><p className="huge"><Num value={score(top, weights)} digits={1} /></p><Sequence crops={top.crops} />
         <ol className="agent-steps" aria-label={t('How an answer is made', 'উত্তর যেভাবে তৈরি হয়')}>{[t('Detect language', 'ভাষা চেনা'), t('Pick a route', 'পথ বাছাই'), t('Call rule engine and guides', 'নিয়ম ইঞ্জিন ও নির্দেশিকা'), t('Draft', 'খসড়া'), t('Verify numbers, source, language', 'সংখ্যা, উৎস, ভাষা যাচাই'), t('Answer', 'উত্তর')].map((s, i) => <li key={i} className={live ? 'on' : ''}>{s}</li>)}</ol>
