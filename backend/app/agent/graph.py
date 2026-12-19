@@ -183,7 +183,9 @@ def get_llm():
     if not s.has_llm:
         return None
     from langchain_nvidia_ai_endpoints import ChatNVIDIA
-    return ChatNVIDIA(model=s.nvidia_chat_model, api_key=s.nvidia_api_key, temperature=0.1, max_tokens=400)
+    # Reasoning off: with it on, the hidden reasoning used up the token budget and cut answers short.
+    return ChatNVIDIA(model=s.nvidia_chat_model, api_key=s.nvidia_api_key, temperature=0.1, max_tokens=500,
+                      model_kwargs={"chat_template_kwargs": {"enable_thinking": False}})
 
 
 def draft(state: State, config: RunnableConfig) -> State:

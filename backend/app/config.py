@@ -22,8 +22,8 @@ class Settings(BaseSettings):
     guide_dir: Path = ROOT / "data" / "guides"
 
     nvidia_api_key: str = ""
-    nvidia_chat_model: str = "nvidia/llama-3.3-nemotron-super-49b-v1"
-    nvidia_embed_model: str = "nvidia/llama-3.2-nv-embedqa-1b-v2"
+    nvidia_chat_model: str = "nvidia/nemotron-3.5-super-vl-120b-a12b"
+    nvidia_embed_model: str = ""  # empty: guide search by word match (no NVIDIA embedding model worked, Dec 2026)
 
     langsmith_api_key: str = ""
     langsmith_project: str = "agroorbit"
