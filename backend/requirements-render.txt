@@ -13,3 +13,6 @@ langsmith==0.16.12
 langchain-nvidia-ai-endpoints==1.5.0
 gymnasium==1.4.0
 numpy==2.5.5
+# Leaf check (/health/leaf): ONNX model, no torch. Measured peak 224 MB with these (docs/leaf-model.md).
+onnxruntime==1.32.0
+pillow==13.0.0

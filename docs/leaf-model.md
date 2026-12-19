@@ -1,8 +1,8 @@
 # Rice leaf disease model (Phase 8)
 
-Status: **rules fixed, test results not yet known.** Sections 1 to 4 were committed before the
-one-time test run (`python -m app.ml.train_leaf final`). Section 6 is filled in afterwards and must
-not change sections 1 to 4.
+Status: **shipped as experimental (20 December 2026).** Sections 1 to 4 were committed before the
+one-time test run (`python -m app.ml.train_leaf final`, commit 096edde). Section 6 was filled in
+afterwards and does not change sections 1 to 4.
 
 ## 1. Shipping rule (fixed before the test results)
 
@@ -99,4 +99,82 @@ balanced class weights, augmentation on training photos only, 3 seeds (0, 1, 2).
 
 ## 6. Results and decision
 
-Not yet run.
+Full numbers: `models/leaf_train_v1.json` (validation, threshold, baselines) and
+`models/leaf_eval_v1.json` (the one test run). CPU training took 69 minutes for 3 seeds.
+
+### Validation (used for every choice)
+
+| Seed | Best epoch | Validation macro F1 |
+|---|---|---|
+| 0 | 12 | 0.905 |
+| 1 | 10 | 0.875 |
+| 2 | 10 | **0.928** (chosen) |
+| Mean ± SD | | 0.903 ± 0.026 |
+| Colour-histogram baseline | | 0.638 |
+| Majority-class baseline | | 0.031 |
+
+Threshold: **0.730**, from the non-rice rule (rice-only threshold was 0.603). On validation it keeps
+90.7 % of correct answers, catches 80 % of the threshold-half non-rice photos, and says "not sure"
+for 10.7 % of rice photos (94.5 % accurate when sure). ONNX and PyTorch differ by at most 0.000004 in
+probability.
+
+### Test (run once)
+
+| Set | Model | Colour-histogram baseline | Majority baseline |
+|---|---|---|---|
+| Internal test, macro F1 (shipped seed 2) | **0.851** | 0.620 | 0.035 |
+| Internal test, macro F1, all 3 seeds | 0.862 ± 0.010 (0.868, 0.867, 0.851) | | |
+| RiceLeafBD, macro F1 over 3 shared classes | **0.548** | 0.103 | 0.000 |
+
+The seed with the best validation score was the weakest of the three on the internal test. It is
+still the shipped one, because the choice was fixed on validation.
+
+Internal test (241 photos), shipped model: accuracy 86.3 %; "not sure" 12.0 %; accuracy when sure
+91.5 %; accuracy counting "not sure" as wrong 80.5 %. Recall per class: bacterial leaf blight 0.73,
+brown spot 0.83, healthy 0.95, leaf blast 0.87, leaf scald 0.74, narrow brown leaf spot **0.71**
+(lowest), rice hispa 1.00, sheath blight 0.95.
+
+RiceLeafBD shared classes (934 field photos from Bangladesh, 8-class output, other diseases count as
+wrong): "not sure" 35.3 %; accuracy ignoring "not sure" 45.6 %; counting it as wrong 34.8 %; when sure
+53.8 %.
+
+| RiceLeafBD class | Recall | Most common wrong answer |
+|---|---|---|
+| Bacterial leaf blight (335) | **0.04** | Sheath blight (224), rice hispa (67) |
+| Brown spot (347) | 0.58 | Sheath blight (53), narrow brown leaf spot (40) |
+| Healthy (252) | 0.83 | Sheath blight (27) |
+
+Tungro (495 photos, not a trained class): "not sure" for 54 %; otherwise named mostly brown spot
+(156), sheath blight (130) or narrow brown leaf spot (89). The model cannot recognise Tungro.
+
+Non-rice test half (300 Caltech-101 photos): "not sure" for **77 %**; the rest were named mostly
+sheath blight (131), rice hispa (69) or healthy rice (58).
+
+Memory (only `requirements-render.txt` plus `onnxruntime==1.32.0` and `pillow==13.0.0`, measured on
+Windows with a 1.25 MB photo): 157 MB after start, 210 MB after the first photo, 214 MB after 21
+photos, peak 224 MB; 0.09 s per photo. Under the 400 MB mark.
+
+### Decision: ship as experimental
+
+| Mark | Needed | Result | Met |
+|---|---|---|---|
+| Internal macro F1 | ≥ 0.85 | 0.851 | yes (just) |
+| Lowest class recall | ≥ 0.70 | 0.706 | yes (just) |
+| RiceLeafBD macro F1 | ≥ 0.70 | 0.548 | **no** |
+| Non-rice caught | ≥ 80 % | 77 % | **no** |
+| Beats baseline on both test sets | yes | yes | yes |
+| RiceLeafBD macro F1 ≥ 0.50 | yes | 0.548 | yes |
+| Peak memory ≤ 400 MB | yes | 224 MB | yes |
+
+`models/leaf_v1.json` has `"status": "experimental"`, so every answer carries the warning, and the
+Crop health page shows it.
+
+Known weaknesses a farmer must not be exposed to without the warning:
+
+- On field photos from another source, bacterial leaf blight is almost never recognised and is
+  usually called sheath blight. The model learned its training photos' look more than the disease.
+- About 1 in 4 photos of other things still get a rice disease name.
+- Tungro and any other untrained disease get a wrong name about half the time.
+
+Next steps that could reach "Ship" (not done): train on RiceLeafBD-style field photos too (with a new
+untouched test set), add a separate "is this a rice leaf?" check, and add Tungro as a class.
