@@ -1,0 +1,735 @@
+{
+  "version": "leaf_train_v1",
+  "created": "2026-12-20",
+  "architecture": "MobileNetV3-Large, ImageNet weights (torchvision IMAGENET1K_V2), fully fine-tuned",
+  "settings": {
+    "epochs": 12,
+    "batch": 32,
+    "lr": 0.0003,
+    "optimiser": "AdamW + cosine",
+    "loss": "cross-entropy with balanced class weights",
+    "seeds": [
+      0,
+      1,
+      2
+    ],
+    "epoch_choice": "best validation macro F1"
+  },
+  "classes": [
+    "Bacterial Leaf Blight",
+    "Brown Spot",
+    "Healthy Rice Leaf",
+    "Leaf Blast",
+    "Leaf scald",
+    "Narrow Brown Leaf Spot",
+    "Rice Hispa",
+    "Sheath Blight"
+  ],
+  "runs": [
+    {
+      "seed": 0,
+      "best_epoch": 12,
+      "history": [
+        {
+          "epoch": 1,
+          "val_macro_f1": 0.4051,
+          "seconds": 142.3
+        },
+        {
+          "epoch": 2,
+          "val_macro_f1": 0.6204,
+          "seconds": 124.3
+        },
+        {
+          "epoch": 3,
+          "val_macro_f1": 0.671,
+          "seconds": 115.3
+        },
+        {
+          "epoch": 4,
+          "val_macro_f1": 0.8071,
+          "seconds": 121.3
+        },
+        {
+          "epoch": 5,
+          "val_macro_f1": 0.8806,
+          "seconds": 117.2
+        },
+        {
+          "epoch": 6,
+          "val_macro_f1": 0.8549,
+          "seconds": 116.8
+        },
+        {
+          "epoch": 7,
+          "val_macro_f1": 0.8861,
+          "seconds": 106.3
+        },
+        {
+          "epoch": 8,
+          "val_macro_f1": 0.8876,
+          "seconds": 103.8
+        },
+        {
+          "epoch": 9,
+          "val_macro_f1": 0.8964,
+          "seconds": 118.7
+        },
+        {
+          "epoch": 10,
+          "val_macro_f1": 0.9006,
+          "seconds": 113.2
+        },
+        {
+          "epoch": 11,
+          "val_macro_f1": 0.9017,
+          "seconds": 130.8
+        },
+        {
+          "epoch": 12,
+          "val_macro_f1": 0.9053,
+          "seconds": 127.4
+        }
+      ],
+      "val": {
+        "accuracy": 0.9094650205761317,
+        "macro_f1": 0.9053450278913963,
+        "recall": [
+          0.9615,
+          0.881,
+          0.9545,
+          0.7714,
+          0.9643,
+          0.7895,
+          1.0,
+          0.9524
+        ],
+        "confusion": [
+          [
+            25,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1
+          ],
+          [
+            1,
+            37,
+            0,
+            1,
+            0,
+            3,
+            0,
+            0
+          ],
+          [
+            0,
+            1,
+            21,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            2,
+            3,
+            0,
+            27,
+            1,
+            2,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            1,
+            27,
+            0,
+            0,
+            0
+          ],
+          [
+            1,
+            1,
+            0,
+            0,
+            2,
+            15,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            29,
+            0
+          ],
+          [
+            2,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            40
+          ]
+        ]
+      }
+    },
+    {
+      "seed": 1,
+      "best_epoch": 10,
+      "history": [
+        {
+          "epoch": 1,
+          "val_macro_f1": 0.4614,
+          "seconds": 122.4
+        },
+        {
+          "epoch": 2,
+          "val_macro_f1": 0.6257,
+          "seconds": 106.9
+        },
+        {
+          "epoch": 3,
+          "val_macro_f1": 0.7475,
+          "seconds": 102.1
+        },
+        {
+          "epoch": 4,
+          "val_macro_f1": 0.7441,
+          "seconds": 129.9
+        },
+        {
+          "epoch": 5,
+          "val_macro_f1": 0.8746,
+          "seconds": 144.7
+        },
+        {
+          "epoch": 6,
+          "val_macro_f1": 0.8653,
+          "seconds": 120.8
+        },
+        {
+          "epoch": 7,
+          "val_macro_f1": 0.8267,
+          "seconds": 116.4
+        },
+        {
+          "epoch": 8,
+          "val_macro_f1": 0.8728,
+          "seconds": 140.9
+        },
+        {
+          "epoch": 9,
+          "val_macro_f1": 0.8699,
+          "seconds": 128.7
+        },
+        {
+          "epoch": 10,
+          "val_macro_f1": 0.8749,
+          "seconds": 117.1
+        },
+        {
+          "epoch": 11,
+          "val_macro_f1": 0.8719,
+          "seconds": 141.9
+        },
+        {
+          "epoch": 12,
+          "val_macro_f1": 0.8719,
+          "seconds": 109.5
+        }
+      ],
+      "val": {
+        "accuracy": 0.8806584362139918,
+        "macro_f1": 0.8749256324218843,
+        "recall": [
+          0.9615,
+          0.8571,
+          0.9545,
+          0.8,
+          0.7857,
+          0.7368,
+          1.0,
+          0.9286
+        ],
+        "confusion": [
+          [
+            25,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            36,
+            3,
+            1,
+            1,
+            1,
+            0,
+            0
+          ],
+          [
+            0,
+            1,
+            21,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            2,
+            3,
+            0,
+            28,
+            1,
+            1,
+            0,
+            0
+          ],
+          [
+            3,
+            0,
+            0,
+            3,
+            22,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            2,
+            0,
+            1,
+            2,
+            14,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            29,
+            0
+          ],
+          [
+            2,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            39
+          ]
+        ]
+      }
+    },
+    {
+      "seed": 2,
+      "best_epoch": 10,
+      "history": [
+        {
+          "epoch": 1,
+          "val_macro_f1": 0.5524,
+          "seconds": 118.1
+        },
+        {
+          "epoch": 2,
+          "val_macro_f1": 0.7206,
+          "seconds": 101.6
+        },
+        {
+          "epoch": 3,
+          "val_macro_f1": 0.7572,
+          "seconds": 104.8
+        },
+        {
+          "epoch": 4,
+          "val_macro_f1": 0.7967,
+          "seconds": 94.6
+        },
+        {
+          "epoch": 5,
+          "val_macro_f1": 0.8705,
+          "seconds": 108.0
+        },
+        {
+          "epoch": 6,
+          "val_macro_f1": 0.8337,
+          "seconds": 102.0
+        },
+        {
+          "epoch": 7,
+          "val_macro_f1": 0.9034,
+          "seconds": 103.8
+        },
+        {
+          "epoch": 8,
+          "val_macro_f1": 0.8984,
+          "seconds": 101.3
+        },
+        {
+          "epoch": 9,
+          "val_macro_f1": 0.9075,
+          "seconds": 102.5
+        },
+        {
+          "epoch": 10,
+          "val_macro_f1": 0.9275,
+          "seconds": 104.8
+        },
+        {
+          "epoch": 11,
+          "val_macro_f1": 0.9267,
+          "seconds": 103.1
+        },
+        {
+          "epoch": 12,
+          "val_macro_f1": 0.9233,
+          "seconds": 102.6
+        }
+      ],
+      "val": {
+        "accuracy": 0.9300411522633745,
+        "macro_f1": 0.9275062074185271,
+        "recall": [
+          1.0,
+          0.9762,
+          0.9545,
+          0.7714,
+          0.9643,
+          0.7895,
+          1.0,
+          0.9524
+        ],
+        "confusion": [
+          [
+            26,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            41,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0
+          ],
+          [
+            0,
+            1,
+            21,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            2,
+            4,
+            0,
+            27,
+            2,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            1,
+            27,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            1,
+            0,
+            1,
+            2,
+            15,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            29,
+            0
+          ],
+          [
+            1,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            40
+          ]
+        ]
+      }
+    }
+  ],
+  "val_macro_f1_mean": 0.9026,
+  "val_macro_f1_sd": 0.0264,
+  "chosen_seed": 2,
+  "threshold": 0.7299,
+  "threshold_rule": "lowest top probability that answers 'not sure' for 80% of the threshold-only non-rice photos, if it keeps at least 80% of correct validation answers and is not below the keep-95% rice threshold; otherwise the keep-95% rice threshold (see docs/leaf-model.md)",
+  "threshold_choice": {
+    "rule_used": "non-rice catch",
+    "nonrice_target_met": true,
+    "rice_threshold": 0.6034,
+    "nonrice_threshold": 0.7299,
+    "val_correct_kept": 0.9071,
+    "val_nonrice_caught": 0.8,
+    "nonrice_photos": 300,
+    "nonrice_refused_by_size_check": 0
+  },
+  "val_not_sure_rate": 0.107,
+  "val_accuracy_when_sure": 0.9447,
+  "onnx_vs_torch_max_prob_diff": 3.6954879760742188e-06,
+  "baselines": {
+    "majority_class": {
+      "class": "Leaf Blast",
+      "val": {
+        "accuracy": 0.1440329218106996,
+        "macro_f1": 0.0314748201438849,
+        "recall": [
+          0.0,
+          0.0,
+          0.0,
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "confusion": [
+          [
+            0,
+            0,
+            0,
+            26,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            42,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            22,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            35,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            28,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            19,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            29,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            42,
+            0,
+            0,
+            0,
+            0
+          ]
+        ]
+      }
+    },
+    "colour_histogram_logreg": {
+      "C": 100.0,
+      "val": {
+        "accuracy": 0.6625514403292181,
+        "macro_f1": 0.6382799777100998,
+        "recall": [
+          0.6923,
+          0.7619,
+          0.7273,
+          0.4571,
+          0.5714,
+          0.3684,
+          0.8276,
+          0.7619
+        ],
+        "confusion": [
+          [
+            18,
+            3,
+            1,
+            0,
+            4,
+            0,
+            0,
+            0
+          ],
+          [
+            2,
+            32,
+            4,
+            2,
+            0,
+            0,
+            1,
+            1
+          ],
+          [
+            2,
+            0,
+            16,
+            0,
+            0,
+            4,
+            0,
+            0
+          ],
+          [
+            6,
+            4,
+            1,
+            16,
+            2,
+            2,
+            3,
+            1
+          ],
+          [
+            2,
+            0,
+            3,
+            1,
+            16,
+            1,
+            0,
+            5
+          ],
+          [
+            7,
+            0,
+            0,
+            0,
+            3,
+            7,
+            0,
+            2
+          ],
+          [
+            0,
+            0,
+            4,
+            0,
+            0,
+            1,
+            24,
+            0
+          ],
+          [
+            2,
+            0,
+            2,
+            1,
+            5,
+            0,
+            0,
+            32
+          ]
+        ]
+      }
+    }
+  },
+  "train_minutes": 69.4
+}

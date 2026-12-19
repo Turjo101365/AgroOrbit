@@ -1,0 +1,694 @@
+{
+  "version": "leaf_eval_v1",
+  "created": "2026-12-20",
+  "threshold": 0.7299,
+  "internal_test_by_seed": [
+    {
+      "seed": 0,
+      "test": {
+        "accuracy": 0.8796680497925311,
+        "macro_f1": 0.8677356503149806,
+        "recall": [
+          0.7692,
+          0.8,
+          1.0,
+          0.8974,
+          0.7778,
+          0.7059,
+          1.0,
+          0.9744
+        ],
+        "confusion": [
+          [
+            20,
+            1,
+            0,
+            1,
+            2,
+            1,
+            0,
+            1
+          ],
+          [
+            1,
+            28,
+            0,
+            1,
+            0,
+            3,
+            0,
+            2
+          ],
+          [
+            0,
+            0,
+            22,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            3,
+            0,
+            0,
+            35,
+            0,
+            1,
+            0,
+            0
+          ],
+          [
+            1,
+            1,
+            0,
+            4,
+            21,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            1,
+            0,
+            3,
+            1,
+            12,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            36,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            38
+          ]
+        ]
+      }
+    },
+    {
+      "seed": 1,
+      "test": {
+        "accuracy": 0.8796680497925311,
+        "macro_f1": 0.8669136785889988,
+        "recall": [
+          0.7308,
+          0.8571,
+          0.9091,
+          0.8974,
+          0.8148,
+          0.7059,
+          1.0,
+          0.9744
+        ],
+        "confusion": [
+          [
+            19,
+            1,
+            0,
+            2,
+            2,
+            1,
+            0,
+            1
+          ],
+          [
+            0,
+            30,
+            0,
+            1,
+            0,
+            2,
+            1,
+            1
+          ],
+          [
+            0,
+            1,
+            20,
+            0,
+            0,
+            0,
+            0,
+            1
+          ],
+          [
+            4,
+            0,
+            0,
+            35,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            1,
+            1,
+            0,
+            3,
+            22,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            2,
+            0,
+            1,
+            2,
+            12,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            36,
+            0
+          ],
+          [
+            1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            38
+          ]
+        ]
+      }
+    },
+    {
+      "seed": 2,
+      "test": {
+        "accuracy": 0.8630705394190872,
+        "macro_f1": 0.8507141267093677,
+        "recall": [
+          0.7308,
+          0.8286,
+          0.9545,
+          0.8718,
+          0.7407,
+          0.7059,
+          1.0,
+          0.9487
+        ],
+        "confusion": [
+          [
+            19,
+            1,
+            0,
+            2,
+            3,
+            0,
+            0,
+            1
+          ],
+          [
+            1,
+            29,
+            0,
+            1,
+            0,
+            2,
+            0,
+            2
+          ],
+          [
+            0,
+            1,
+            21,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            4,
+            0,
+            0,
+            34,
+            0,
+            1,
+            0,
+            0
+          ],
+          [
+            1,
+            2,
+            0,
+            3,
+            20,
+            1,
+            0,
+            0
+          ],
+          [
+            0,
+            1,
+            0,
+            1,
+            2,
+            12,
+            0,
+            1
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            36,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            1,
+            37
+          ]
+        ]
+      }
+    }
+  ],
+  "internal_test_macro_f1_mean": 0.8618,
+  "internal_test_macro_f1_sd": 0.0096,
+  "internal_test_shipped_model": {
+    "accuracy": 0.8630705394190872,
+    "macro_f1": 0.8507141267093677,
+    "recall": [
+      0.7308,
+      0.8286,
+      0.9545,
+      0.8718,
+      0.7407,
+      0.7059,
+      1.0,
+      0.9487
+    ],
+    "confusion": [
+      [
+        19,
+        1,
+        0,
+        2,
+        3,
+        0,
+        0,
+        1
+      ],
+      [
+        1,
+        29,
+        0,
+        1,
+        0,
+        2,
+        0,
+        2
+      ],
+      [
+        0,
+        1,
+        21,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        4,
+        0,
+        0,
+        34,
+        0,
+        1,
+        0,
+        0
+      ],
+      [
+        1,
+        2,
+        0,
+        3,
+        20,
+        1,
+        0,
+        0
+      ],
+      [
+        0,
+        1,
+        0,
+        1,
+        2,
+        12,
+        0,
+        1
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        36,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        1,
+        37
+      ]
+    ],
+    "not_sure_rate": 0.1203,
+    "accuracy_ignoring_not_sure": 0.8631,
+    "accuracy_not_sure_counted_wrong": 0.805,
+    "accuracy_when_sure": 0.9151
+  },
+  "baselines_test": {
+    "majority_class": {
+      "internal": {
+        "accuracy": 0.16182572614107885,
+        "macro_f1": 0.03482142857142857,
+        "recall": [
+          0.0,
+          0.0,
+          0.0,
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "confusion": [
+          [
+            0,
+            0,
+            0,
+            26,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            35,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            22,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            39,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            27,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            17,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            36,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            39,
+            0,
+            0,
+            0,
+            0
+          ]
+        ]
+      },
+      "riceleafbd": {
+        "accuracy": 0.0,
+        "macro_f1_3_shared_classes": 0.0
+      }
+    },
+    "colour_histogram_logreg": {
+      "internal": {
+        "accuracy": 0.6473029045643154,
+        "macro_f1": 0.6202558818656196,
+        "recall": [
+          0.6923,
+          0.5143,
+          0.3636,
+          0.7949,
+          0.5926,
+          0.4706,
+          0.8333,
+          0.6923
+        ],
+        "confusion": [
+          [
+            18,
+            1,
+            1,
+            1,
+            2,
+            3,
+            0,
+            0
+          ],
+          [
+            1,
+            18,
+            3,
+            4,
+            1,
+            2,
+            1,
+            5
+          ],
+          [
+            0,
+            2,
+            8,
+            0,
+            0,
+            2,
+            6,
+            4
+          ],
+          [
+            2,
+            0,
+            0,
+            31,
+            1,
+            3,
+            1,
+            1
+          ],
+          [
+            1,
+            5,
+            0,
+            1,
+            16,
+            0,
+            0,
+            4
+          ],
+          [
+            1,
+            0,
+            2,
+            4,
+            0,
+            8,
+            1,
+            1
+          ],
+          [
+            0,
+            1,
+            1,
+            0,
+            0,
+            0,
+            30,
+            4
+          ],
+          [
+            2,
+            0,
+            0,
+            4,
+            2,
+            0,
+            4,
+            27
+          ]
+        ]
+      },
+      "riceleafbd": {
+        "accuracy": 0.06638115631691649,
+        "macro_f1_3_shared_classes": 0.1031
+      }
+    }
+  },
+  "shipping_marks": {
+    "internal_macro_f1": 0.8507,
+    "lowest_class_recall": 0.7059,
+    "riceleafbd_macro_f1": 0.5481,
+    "nonrice_caught": 0.77,
+    "beats_baseline_internal": true,
+    "beats_baseline_riceleafbd": true,
+    "ship_marks_met": false,
+    "experimental_marks_met": true
+  },
+  "riceleafbd_3_shared_classes": {
+    "photos": 934,
+    "scoring": "8-class output; predicting any non-shared class counts as wrong",
+    "macro_f1_3_shared_classes": 0.5481,
+    "recall": {
+      "Bacterial Leaf Blight": 0.0448,
+      "Brown Spot": 0.5793,
+      "Healthy Rice Leaf": 0.8333
+    },
+    "predicted_as": {
+      "Bacterial Leaf Blight": {
+        "Bacterial Leaf Blight": 15,
+        "Brown Spot": 4,
+        "Healthy Rice Leaf": 5,
+        "Leaf Blast": 4,
+        "Leaf scald": 8,
+        "Narrow Brown Leaf Spot": 8,
+        "Rice Hispa": 67,
+        "Sheath Blight": 224
+      },
+      "Brown Spot": {
+        "Bacterial Leaf Blight": 3,
+        "Brown Spot": 201,
+        "Healthy Rice Leaf": 35,
+        "Leaf Blast": 4,
+        "Narrow Brown Leaf Spot": 40,
+        "Rice Hispa": 11,
+        "Sheath Blight": 53
+      },
+      "Healthy Rice Leaf": {
+        "Bacterial Leaf Blight": 1,
+        "Brown Spot": 4,
+        "Healthy Rice Leaf": 210,
+        "Narrow Brown Leaf Spot": 1,
+        "Rice Hispa": 9,
+        "Sheath Blight": 27
+      }
+    },
+    "not_sure_rate": 0.3533,
+    "accuracy_ignoring_not_sure": 0.4561,
+    "accuracy_not_sure_counted_wrong": 0.348,
+    "accuracy_when_sure": 0.5381
+  },
+  "riceleafbd_tungro_unknown_disease": {
+    "photos": 495,
+    "not_sure_rate": 0.5394,
+    "named_as": {
+      "Bacterial Leaf Blight": 33,
+      "Brown Spot": 156,
+      "Healthy Rice Leaf": 56,
+      "Leaf Blast": 6,
+      "Leaf scald": 10,
+      "Narrow Brown Leaf Spot": 89,
+      "Rice Hispa": 15,
+      "Sheath Blight": 130
+    }
+  },
+  "non_rice_photos": {
+    "photos": 300,
+    "refused_by_size_check": 0,
+    "source": "Caltech-101 (CC BY 4.0), test-half categories, random sample, seed 7",
+    "not_sure_rate": 0.77,
+    "named_as": {
+      "Brown Spot": 16,
+      "Healthy Rice Leaf": 58,
+      "Leaf Blast": 8,
+      "Leaf scald": 13,
+      "Narrow Brown Leaf Spot": 5,
+      "Rice Hispa": 69,
+      "Sheath Blight": 131
+    }
+  }
+}
