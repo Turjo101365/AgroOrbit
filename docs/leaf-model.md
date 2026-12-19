@@ -191,3 +191,50 @@ told, not the model, the threshold or any number above.
   were called sheath blight (Section 6).
 - **No sample after a failed check.** If a photo cannot be checked, the page shows only the error and
   a retry button, so a sample disease is never shown next to the farmer's own photo.
+
+## 8. Version 2: rules fixed before training (21 December 2026)
+
+Written and committed before any v2 photo is split or trained on. These marks are AgroOrbit project
+choices, not a scientific standard.
+
+### Data
+
+- **RiceLeafBD** (CC BY 4.0, doi:10.17632/kx9rx8p2mz.1), cleaned as in Section 5, is split **by
+  near-duplicate group, stratified by class, seed 20261221**, into about 60 % train, 15 % validation
+  and 25 % final test, before any training. The final-test part is called **held-out field photos**.
+- **Tungro** becomes a new class. v2 has 10 outputs: the 8 v1 classes, Tungro, and **not a rice leaf**.
+- **Not a rice leaf** uses everyday objects (Caltech-101) and other plants' leaves. Categories (object
+  types, plant species) are split into three disjoint groups: train, threshold choice, final test. No
+  category is in more than one group. Each dataset's licence is checked on its own page and recorded.
+- RiceLeafBD is **no longer an independent test** once part of it is used for training: the held-out
+  part comes from the same collection, cameras and fields. A slot is kept for a new test set of our
+  own photos (Section 9, empty).
+
+### Definitions
+
+- **Internal macro F1:** the same 241 internal test photos as v1, 8 v1 classes; any other answer
+  (Tungro, not a rice leaf, not sure) counts as wrong only through the confusion matrix, as in v1.
+- **Held-out field macro F1:** macro F1 over the 3 classes v1 also knows (bacterial leaf blight, brown
+  spot, healthy) on the held-out field photos, 10-class output, other answers count as wrong. This is
+  the same definition as v1's RiceLeafBD score, so v1 and v2 are compared on exactly the same photos.
+  Tungro recall is reported separately.
+- **Blight recall:** bacterial leaf blight recall on the held-out field photos.
+- **Caught:** the answer is "not sure" or "not a rice leaf". Measured separately on final-test
+  everyday objects and final-test other plants' leaves.
+- **Memory:** peak API memory at most 400 MB, measured as in Section 6.
+
+### Decision
+
+| Decision | All of these must hold |
+|---|---|
+| **Ship** | Internal macro F1 ≥ 0.85; held-out field macro F1 ≥ 0.70; blight recall ≥ 0.70; caught ≥ 80 % of everyday objects **and** ≥ 80 % of other plants' leaves; memory ≤ 400 MB |
+| **Replace v1 as experimental** | Misses a Ship mark, but beats v1 on held-out field macro F1 **and** on blight recall, and internal macro F1 is no more than 0.05 below v1's (0.851); memory ≤ 400 MB |
+| **Keep v1** | Anything else |
+
+- Model, epoch and thresholds are chosen on validation data only (v1's rule, Section 2, with the
+  threshold-group non-rice photos). The final test runs once.
+- The "cannot tell them apart" blight message (Section 7) stays in v2 whatever its scores, because
+  sheath blight has no field test photos.
+- Shortcut check: sheath blight, leaf blast, leaf scald, rice hispa and narrow brown leaf spot have
+  **no field photos**, so v2 may learn "field-looking photo" instead of the disease. Predictions are
+  reported by photo source, and field performance for those 5 classes is stated as unknown.
