@@ -1,4 +1,4 @@
-import { CloudRain, CloudSun, Droplets, ImageUp, Sun, Trash2, Wind } from 'lucide-react';
+import { CloudRain, CloudSun, Droplets, ImageUp, RotateCw, Sun, Trash2, Wind } from 'lucide-react';
 import { useEffect, useRef, useState, type DragEvent } from 'react';
 import { api, type LeafReply } from '../api';
 import { Note, PageHead } from '../components/ui';
@@ -31,6 +31,8 @@ const LEAF_ADVICE: Record<'disease' | 'healthy' | 'unsure', Pair> = {
   healthy: ['The leaf looks healthy in this photo. If other plants show spots or yellowing, ask your local agriculture officer.', 'ছবিতে পাতাটি সুস্থ দেখাচ্ছে। অন্য গাছে দাগ বা হলুদ ভাব দেখলে স্থানীয় কৃষি কর্মকর্তাকে জিজ্ঞেস করুন।'],
   unsure: ['The model is not sure. Take a clear daylight photo of one rice leaf, or show the plant to your local agriculture officer.', 'মডেল নিশ্চিত নয়। দিনের আলোয় একটি ধানপাতার পরিষ্কার ছবি তুলুন, অথবা স্থানীয় কৃষি কর্মকর্তাকে গাছটি দেখান।'],
 };
+/** Added after the v1 test run: on field photos it called most bacterial leaf blight "sheath blight". */
+const BLIGHTS = new Set(['Sheath Blight', 'Bacterial Leaf Blight']);
 const name = (c: string): Pair => LEAF_NAMES[c] ?? ['Unknown class', 'অজানা শ্রেণি']; // never show unlisted server text
 
 const DAYS: { day: Pair; Icon: typeof Sun; rain: number; hum: number; wind: number }[] = [
@@ -58,18 +60,20 @@ export function Health() {
   const [failed, setFailed] = useState(false);
   const input = useRef<HTMLInputElement>(null);
   const turn = useRef(0);
+  const last = useRef<File | null>(null);
   useEffect(() => () => { if (photo) URL.revokeObjectURL(photo); }, [photo]);
   const load = (file?: File) => {
     if (!file || (file.type && !file.type.startsWith('image/'))) return;
     const mine = ++turn.current; // only the latest photo's answer is shown
-    setPhoto(URL.createObjectURL(file)); setChecking(true); setLeaf(null); setFailed(false);
+    if (file !== last.current) setPhoto(URL.createObjectURL(file));
+    last.current = file; setChecking(true); setLeaf(null); setFailed(false);
     api.leaf(file, file.name)
       .then(r => { if (mine === turn.current) setLeaf(r); })
       .catch(() => { if (mine === turn.current) setFailed(true); })
       .finally(() => { if (mine === turn.current) setChecking(false); });
   };
   const stop = () => { turn.current++; setLeaf(null); setFailed(false); setChecking(false); }; // a late answer is ignored
-  const clear = () => { stop(); setPhoto(''); };
+  const clear = () => { stop(); setPhoto(''); last.current = null; };
   const drop = { onDragOver: (e: DragEvent) => { e.preventDefault(); setOver(true); }, onDragLeave: () => setOver(false), onDrop: (e: DragEvent) => { e.preventDefault(); setOver(false); load(e.dataTransfer.files[0]); } };
   const c = CASES[pick];
   const wet = DAYS.slice(1, 3).some(d => d.rain >= 20);
@@ -80,22 +84,24 @@ export function Health() {
         <section className="panel">
           <h2>{t('1. Photo of the sick plant', '১. অসুস্থ গাছের ছবি')}</h2>
           <input ref={input} id="leaf-photo" className="sr" type="file" accept="image/*" aria-label={t('Leaf photo', 'পাতার ছবি')} onChange={e => { load(e.target.files?.[0]); e.target.value = ''; }} />
-          {photo ? <figure className="shot"><img src={photo} alt={t('Your leaf photo', 'আপনার পাতার ছবি')} /><figcaption><span>{t('Sent to the AgroOrbit server to be checked, then forgotten; never stored', 'পরীক্ষার জন্য অ্যাগ্রোঅরবিট সার্ভারে যায়, তারপর মুছে যায়; কখনো রাখা হয় না')}</span><button className="btn ghost" onClick={clear}><Trash2 size={16} aria-hidden /> {t('Remove', 'মুছুন')}</button></figcaption></figure>
+          {photo ? <figure className="shot"><img src={photo} alt={t('Your leaf photo', 'আপনার পাতার ছবি')} /><figcaption><span className="wrap">{t('Sent to the AgroOrbit server to be checked, then forgotten; never stored', 'পরীক্ষার জন্য অ্যাগ্রোঅরবিট সার্ভারে যায়, তারপর মুছে যায়; কখনো রাখা হয় না')}</span><button className="btn ghost" onClick={clear}><Trash2 size={16} aria-hidden /> {t('Remove', 'মুছুন')}</button></figcaption></figure>
             : <label htmlFor="leaf-photo" className={over ? 'drop over' : 'drop'} {...drop}><ImageUp size={40} aria-hidden /><b>{t('Upload a photo of a rice leaf', 'ধানপাতার ছবি আপলোড করুন')}</b><span>{t('One leaf, in daylight. JPEG, PNG or WebP up to 10 MB. On a phone you can take it in the field.', 'একটি পাতা, দিনের আলোয়। জেপিইজি, পিএনজি বা ওয়েবপি, ১০ মেগাবাইট পর্যন্ত। ফোনে মাঠেই তুলতে পারবেন।')}</span><span className="btn">{t('Choose picture', 'ছবি বাছুন')}</span></label>}
-          <h2>{t('2. Or see a sample result', '২. অথবা নমুনা ফলাফল দেখুন')}</h2>
-          <div className="actions" role="group" aria-label={t('Sample disease', 'নমুনা রোগ')}>{(Object.keys(CASES) as CaseId[]).map(k => <button key={k} className="btn ghost" aria-pressed={!leaf && k === pick} onClick={() => { stop(); setPick(k); }}>{L(CASES[k].name)}</button>)}</div>
+          {!photo && <><h2>{t('2. Or see a sample result', '২. অথবা নমুনা ফলাফল দেখুন')}</h2>
+          <div className="actions" role="group" aria-label={t('Sample disease', 'নমুনা রোগ')}>{(Object.keys(CASES) as CaseId[]).map(k => <button key={k} className="btn ghost" aria-pressed={k === pick} onClick={() => setPick(k)}>{L(CASES[k].name)}</button>)}</div></>}
           <Note>{t('The model was trained on one public set of rice leaf photos (8 classes) and checked once on field photos from Bangladesh. It works on rice leaves only, and it often misses bacterial leaf blight on field photos.', 'মডেলটি একটি উন্মুক্ত ধানপাতার ছবির সংগ্রহে (৮টি শ্রেণি) শেখানো, এবং বাংলাদেশের মাঠের ছবিতে একবার যাচাই করা। এটি শুধু ধানপাতার জন্য, আর মাঠের ছবিতে প্রায়ই ব্যাকটেরিয়াজনিত পাতা পোড়া ধরতে পারে না।')}</Note>
         </section>
         <section className="panel result" aria-live="polite" aria-busy={checking}>
           {checking ? <p className="checking"><i /><i /><i /> {t('Checking the photo (a sleeping server can take a minute)', 'ছবি পরীক্ষা হচ্ছে (ঘুমন্ত সার্ভারে এক মিনিট লাগতে পারে)')}</p> : leaf ? <>
             {(leaf.warning || leaf.model.status !== 'ship') && <p className="leaf-warn" role="alert"><b>{t('Experimental model', 'পরীক্ষামূলক মডেল')}</b> {t('It has not met AgroOrbit\'s accuracy marks. Do not rely on it alone.', 'এটি অ্যাগ্রোঅরবিটের নির্ভুলতার মান পূরণ করেনি। শুধু এর ওপর নির্ভর করবেন না।')}</p>}
             <div className="res-head"><span className="badge warn">{t('Photo estimate, not a diagnosis', 'ছবি দেখে অনুমান, রোগ নির্ণয় নয়')}</span><h2>{leaf.not_sure ? t('Not sure', 'নিশ্চিত নয়') : L(name(leaf.label))}</h2></div>
+            {(leaf.confusion || BLIGHTS.has(leaf.top3[0]?.class)) && <p className="leaf-warn"><b>{t('Sheath blight or bacterial leaf blight: this model cannot tell them apart.', 'খোলপোড়া নাকি ব্যাকটেরিয়াজনিত পাতা পোড়া: এই মডেল দুটিকে আলাদা করতে পারে না।')}</b></p>}
             <h3>{t('Closest matches', 'সবচেয়ে কাছের মিল')}</h3>
             <ol className="top3">{leaf.top3.map(m => <li key={m.class}><span>{L(name(m.class))}</span><meter min={0} max={1} value={m.probability} aria-label={L(name(m.class))} /><b>{n(Math.round(m.probability * 100))}%</b></li>)}</ol>
             <p>{L(LEAF_ADVICE[leaf.not_sure ? 'unsure' : leaf.label === 'Healthy Rice Leaf' ? 'healthy' : 'disease'])}</p>
             <div className="spray"><b>{t('No chemical doses', 'রাসায়নিকের মাত্রা নয়')}</b><span>{t('AgroOrbit will never name a chemical dose. Too many sprays cost money and harm the soil and fish in the haor.', 'অ্যাগ্রোঅরবিট কখনো রাসায়নিকের মাত্রা বলবে না। বেশি স্প্রেতে টাকা নষ্ট হয়, মাটি ও হাওরের মাছের ক্ষতি হয়।')}</span></div>
-            <p className="src">{t('Rice leaves only: photos of other things may still get a disease name.', 'শুধু ধানপাতা: অন্য কিছুর ছবিও রোগের নাম পেতে পারে।')}</p></> : <>
-            {failed && <p className="leaf-warn" role="status">{t('The server could not check this photo. It may be asleep, or the file is not a clear JPEG, PNG or WebP under 10 MB. The sample below is not about your photo.', 'সার্ভার এই ছবি পরীক্ষা করতে পারেনি। সার্ভার ঘুমিয়ে থাকতে পারে, অথবা ফাইলটি ১০ মেগাবাইটের কম পরিষ্কার জেপিইজি, পিএনজি বা ওয়েবপি নয়। নিচের নমুনাটি আপনার ছবির ফলাফল নয়।')}</p>}
+            <p className="src">{t('Rice leaves only: photos of other things may still get a disease name.', 'শুধু ধানপাতা: অন্য কিছুর ছবিও রোগের নাম পেতে পারে।')}</p></> : failed ? <>
+            <p className="leaf-warn" role="alert">{t('The server could not check this photo. It may be asleep, or the file is not a clear JPEG, PNG or WebP under 10 MB.', 'সার্ভার এই ছবি পরীক্ষা করতে পারেনি। সার্ভার ঘুমিয়ে থাকতে পারে, অথবা ফাইলটি ১০ মেগাবাইটের কম পরিষ্কার জেপিইজি, পিএনজি বা ওয়েবপি নয়।')}</p>
+            <button className="btn" onClick={() => load(last.current ?? undefined)}><RotateCw size={16} aria-hidden /> {t('Try again', 'আবার চেষ্টা করুন')}</button></> : photo ? null : <>
             <div className="res-head"><span className="badge warn">{t('Sample result, not a diagnosis', 'নমুনা ফলাফল, রোগ নির্ণয় নয়')}</span><h2>{L(c.name)}</h2><i>{c.latin}</i></div>
             <Leaf kind={c.spots} />
             <p>{L(c.look)}</p>
