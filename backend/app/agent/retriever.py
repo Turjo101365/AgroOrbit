@@ -104,7 +104,7 @@ def cos(a: list[float], b: list[float]) -> float:
 
 def make_embedder():
     s = get_settings()
-    if not s.has_llm:
+    if not s.has_llm or not s.nvidia_embed_model:
         return None
     try:
         from langchain_nvidia_ai_endpoints import NVIDIAEmbeddings
