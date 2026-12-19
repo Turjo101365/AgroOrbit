@@ -94,7 +94,7 @@ function AskArt() {
   </>;
 }
 
-/** A rice leaf under a magnifier: a sample disease check. */
+/** A rice leaf under a magnifier: the leaf photo check. */
 function HealthArt() {
   return <g className="health-art">
     <path d="M40 210C120 120 250 100 360 120C270 170 150 220 40 210Z" fill="#5f9440" /><path d="M44 208C150 170 260 135 356 121" stroke="#3f6e2c" strokeWidth="3" fill="none" />
@@ -108,6 +108,6 @@ export function Art({ name }: { name: ArtName }) {
   const { t, n } = useApp();
   const Draw = ARTS[name];
   // Everything drawn here is also on the page as text or a control, so it is hidden from screen readers.
-  const note = { field: t('Your chosen plot', 'আপনার বাছাই করা জমি'), climate: t(`Average rain by month, ${n(3494)} mm a year`, `মাসভিত্তিক গড় বৃষ্টি, বছরে ${n(3494)} মিমি`), planner: t('Outer ring year 1, inner ring year 2', 'বাইরের বলয় বছর ১, ভেতরের বলয় বছর ২'), compare: t('Sample scores, live', 'নমুনা স্কোর, সঙ্গে সঙ্গে'), stress: t('Sample score as rain falls', 'বৃষ্টি কমলে নমুনা স্কোর'), ask: t('Checked answer, sample score', 'যাচাই করা উত্তর, নমুনা স্কোর'), health: t('Sample check, no photo is read', 'নমুনা পরীক্ষা, ছবি পড়া হয় না') }[name];
+  const note = { field: t('Your chosen plot', 'আপনার বাছাই করা জমি'), climate: t(`Average rain by month, ${n(3494)} mm a year`, `মাসভিত্তিক গড় বৃষ্টি, বছরে ${n(3494)} মিমি`), planner: t('Outer ring year 1, inner ring year 2', 'বাইরের বলয় বছর ১, ভেতরের বলয় বছর ২'), compare: t('Sample scores, live', 'নমুনা স্কোর, সঙ্গে সঙ্গে'), stress: t('Sample score as rain falls', 'বৃষ্টি কমলে নমুনা স্কোর'), ask: t('Checked answer, sample score', 'যাচাই করা উত্তর, নমুনা স্কোর'), health: t('Photo check, experimental model', 'ছবি পরীক্ষা, পরীক্ষামূলক মডেল') }[name];
   return <figure className={`art art-${name}`} aria-hidden><svg viewBox="0 0 400 324"><Draw /></svg><figcaption>{note}</figcaption></figure>;
 }

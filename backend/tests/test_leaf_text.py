@@ -44,7 +44,7 @@ def test_leaf_response_contains_only_fixed_strings(client, monkeypatch, status):
     buf = io.BytesIO()
     Image.new("RGB", (320, 320), (50, 120, 40)).save(buf, "PNG")
     allowed_keys = {"label", "not_sure", "top3", "class", "probability", "scope", "advice", "warning", "model",
-                    "version", "status"}
+                    "version", "status", "confusion", "en", "bn"}
     allowed = set(ai.LEAF_TEXT.values()) | set(CLASSES) | {"not sure", "v-test", status}
     rng = np.random.default_rng(1)
     for _ in range(30):

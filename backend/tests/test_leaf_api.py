@@ -111,3 +111,17 @@ def test_leaf_corrupt_model_file_is_503(client, monkeypatch):
         raise json.JSONDecodeError("bad", "", 0)
     monkeypatch.setattr(lm, "load", corrupt)
     assert client.post("/health/leaf", files={"photo": ("leaf.png", png(), "image/png")}).status_code == 503
+
+
+def test_leaf_blights_flagged_as_confusable(client, monkeypatch):
+    """Added after the v1 test run: field photos of bacterial leaf blight were mostly called sheath blight."""
+    from app.api.ai import LEAF_TEXT
+    classes = ["Bacterial Leaf Blight", "Brown Spot", "Sheath Blight"]
+    for logits, flagged in (([5.0, 0, 0], True), ([0, 0, 5.0], True), ([0, 5.0, 0], False), ([1.0, 0.9, 0.8], True)):
+        meta = {"version": "test", "classes": classes, "threshold": 0.9, "status": "experimental"}
+        monkeypatch.setattr(lm, "load", lambda m=meta, lg=logits: (FakeSession(lg), m))
+        body = client.post("/health/leaf", files={"photo": ("leaf.png", png(), "image/png")}).json()
+        if flagged:  # also when "not sure", if a blight is the closest match
+            assert body["confusion"] == {"en": LEAF_TEXT["confusion_blight"], "bn": LEAF_TEXT["confusion_blight_bn"]}
+        else:
+            assert "confusion" not in body

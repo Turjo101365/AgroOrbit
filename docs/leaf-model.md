@@ -178,3 +178,16 @@ Known weaknesses a farmer must not be exposed to without the warning:
 
 Next steps that could reach "Ship" (not done): train on RiceLeafBD-style field photos too (with a new
 untouched test set), add a separate "is this a rice leaf?" check, and add Tungro as a class.
+
+## 7. Changes made after seeing the test results
+
+These were added on 20 December 2026, after the one-time test run. They change what the farmer is
+told, not the model, the threshold or any number above.
+
+- **Blight warning.** When the closest match is sheath blight or bacterial leaf blight (also when the
+  answer is "not sure"), the API adds `confusion` and the website shows: "Sheath blight or bacterial
+  leaf blight: this model cannot tell them apart." / "খোলপোড়া নাকি ব্যাকটেরিয়াজনিত পাতা পোড়া: এই
+  মডেল দুটিকে আলাদা করতে পারে না।" Reason: on RiceLeafBD, 224 of 335 bacterial leaf blight photos
+  were called sheath blight (Section 6).
+- **No sample after a failed check.** If a photo cannot be checked, the page shows only the error and
+  a retry button, so a sample disease is never shown next to the farmer's own photo.
