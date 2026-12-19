@@ -110,7 +110,19 @@ Do this early. The free Render database expires on 10 January 2027.
 
 **Passes when:** it matches brute force and is never worse than the baselines on its own objective.
 
-## Phase 4: rain response with AquaCrop (offline only)
+## Current order (updated after Phase 3b)
+
+Phases 1, 2, 3 and 3b are done. The remaining order is **6a, 8, 6b, 7, 9**.
+
+- **6a:** check that price and cost data exist (`docs/price-data.md`). Build nothing.
+- **8:** rice leaf disease model.
+- **6b:** build the profit figure, only for the crops and years 6a supports.
+- **7:** backtest.
+- **9:** frontend, flood note and docs.
+
+**Phases 4 and 5 are future work.** Phase 4 is paused after a feasibility check (`docs/aquacrop-feasibility.md`): Boro and wheat are not decided, and Aman keeps the existing rule. Until Phase 4 resumes, every rain-drop result keeps using the existing rules, labelled "rule-based". `POST /ml/yield` gets no rain-drop input.
+
+## Phase 4 (future work): rain response with AquaCrop (offline only)
 
 1. Check the `aquacrop` package: licence, Python 3.13 support, built-in crops. Use a separate environment if needed.
 2. Start with Boro, Aman and wheat. Use published Bangladesh calibrations and cite every parameter. Starting points: Maniruzzaman et al. 2015 (irrigated rice, BRRI) and Mustafa et al. 2017 (wheat).
@@ -122,7 +134,7 @@ Do this early. The free Render database expires on 10 January 2027.
 
 **Passes when:** less rain never raises yield without a checked explanation, and every parameter has a source.
 
-## Phase 5: combine yield and rain response
+## Phase 5 (future work): combine yield and rain response
 
 1. Estimate = Phase 1 normal yield x Phase 4 share kept. Do not also apply a rain effect from the yield model; that would count it twice.
 2. Add `rain_drop` (0, 10, 20, 30, 40), soil and irrigation to `POST /ml/yield`. Return both parts, the combined range, sources and `"simulated": true`.
@@ -131,7 +143,7 @@ Do this early. The free Render database expires on 10 January 2027.
 
 **Passes when:** a 0 % drop returns exactly the Phase 1 estimate and fallback crops are clearly labelled.
 
-## Phase 6: real profit
+## Phase 6: real profit (6a = item 1, check data only; 6b = items 2-4, build)
 
 1. Find farm-gate prices (for example the Department of Agricultural Marketing or BBS) and production costs (BBS, BRRI or BARI). Report coverage, dates and terms **before** building anything.
 2. Profit = yield x farm price - cost, in BDT per bigha (1 bigha = 33 decimals). Check paddy versus milled rice: yield, price and cost must use the same form.
@@ -165,7 +177,7 @@ Do this early. The free Render database expires on 10 January 2027.
 
 ## Phase 9: frontend, flood write-up and docs
 
-1. Show yield, range, profit and rain response beside the rule score, clearly labelled.
+1. Show yield, range and profit beside the rule score, clearly labelled. Rain response stays the existing rule, labelled "rule-based" (Phases 4 and 5 are future work).
 2. Explain risk in plain words, such as "did well in 8 of 10 past years", using real backtest counts only.
 3. Connect the crop-health page and remove its mock-up text only if Phase 8 shipped.
 4. Write all new text in Bangla and English, for light and dark themes. Keep the offline fallback. Never show fake ML results when the API is unreachable.
@@ -180,4 +192,4 @@ More RL training, a flood-prediction model, extra chatbot features, login, and c
 
 ## If time is short
 
-Do phases 1, 2, 3, 7 and 9 first, using relative yield in the backtest. Then do 8, 4, 5 and 6.
+Superseded by "Current order" above (6a, 8, 6b, 7, 9). If 6a finds too little price data, the backtest uses relative yield.
