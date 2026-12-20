@@ -13,6 +13,7 @@ test('keeps good plans and drops broken, old or unknown entries', () => {
   const raw = [{ name: 'A', crops: ['aman', 'boro'] }, { name: '', crops: ['aman'] }, { name: 'B', crops: ['rice?'] }, { name: 'C' }, 'x', null, { name: 'D', crops: [] }];
   assert.deepEqual(cleanPlans(raw, IDS), [{ name: 'A', crops: ['aman', 'boro'] }, { name: 'D', crops: [] }]);
   assert.deepEqual(cleanPlans({ name: 'A' }, IDS), []);
+  assert.deepEqual(cleanPlans([{ name: 'A', crops: [] }, { name: 'A ', crops: ['mung'] }], IDS), [{ name: 'A', crops: [] }]);
   assert.equal(cleanPlans(Array.from({ length: 9 }, (_, i) => ({ name: `P${i}`, crops: [] })), IDS).length, MAX_PLANS);
 });
 

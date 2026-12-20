@@ -9,6 +9,7 @@ export function cleanPlans(raw: unknown, ids: readonly string[]): Saved[] {
   if (!Array.isArray(raw)) return [];
   return raw.filter((p): p is Saved => !!p && typeof p === 'object' && typeof p.name === 'string' && p.name.trim() !== ''
     && Array.isArray(p.crops) && p.crops.every((c: unknown) => typeof c === 'string' && ids.includes(c)))
+    .filter((p, i, all) => all.findIndex(q => q.name.trim() === p.name.trim()) === i) // hand-edited storage: first of a name wins
     .slice(0, MAX_PLANS).map(p => ({ name: p.name.trim().slice(0, 40), crops: [...p.crops] }));
 }
 
