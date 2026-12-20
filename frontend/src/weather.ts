@@ -5,9 +5,11 @@ export const HEAVY_MM = 20; // the existing simple rule: 20 mm of rain in a day
 const TIMEOUT_MS = 8000;
 const CACHE_MS = 30 * 60 * 1000;
 const CACHE_KEY = 'forecast';
+const SAVED_MS = 24 * 3600 * 1000; // a saved copy older than this is never shown
 
 export interface Day { date: string; rain: number; hum: number; wind: number }
-export interface Forecast { at: number; days: Day[] }
+/** saved: true when Open-Meteo failed and this is the last real forecast kept in this browser. */
+export interface Forecast { at: number; days: Day[]; saved?: true }
 
 const num = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v);
 
@@ -32,14 +34,22 @@ const toDaily = (days: unknown) => Array.isArray(days) && days.length === 5 ? {
   relative_humidity_2m_mean: days.map(d => d?.hum), wind_speed_10m_max: days.map(d => d?.wind),
 } : undefined;
 
-function cached(now: number): Forecast | null {
+function cached(now: number, maxAge = CACHE_MS): Forecast | null {
   try {
     const f = JSON.parse(localStorage.getItem(CACHE_KEY) ?? 'null') as Forecast | null;
-    return f && num(f.at) && f.at <= now && now - f.at < CACHE_MS && parse({ daily: toDaily(f.days) }) ? f : null;
+    return f && num(f.at) && f.at <= now && now - f.at < maxAge && parse({ daily: toDaily(f.days) }) ? { at: f.at, days: f.days } : null;
   } catch { return null; } // storage blocked, missing or broken
 }
 
-/** The forecast, from a fresh cache or Open-Meteo; null on any failure. */
+/** The last real forecast if under 24 hours old, without days already past in Dhaka; null if none is left. */
+function savedCopy(now: number): Forecast | null {
+  const f = cached(now, SAVED_MS);
+  const today = new Date(now).toLocaleDateString('en-CA', { timeZone: 'Asia/Dhaka' }); // YYYY-MM-DD
+  const days = f?.days.filter(d => d.date >= today) ?? [];
+  return f && days.length ? { at: f.at, days, saved: true } : null;
+}
+
+/** The forecast, from a fresh cache or Open-Meteo; if that fails, a saved copy under 24 hours old; else null. */
 export async function fetchForecast(fetchFn: typeof fetch = fetch, now: () => number = Date.now, fresh = false): Promise<Forecast | null> {
   const hit = fresh ? null : cached(now());
   if (hit) return hit;
@@ -47,14 +57,14 @@ export async function fetchForecast(fetchFn: typeof fetch = fetch, now: () => nu
   const timer = setTimeout(() => stop.abort(), TIMEOUT_MS);
   try {
     const r = await fetchFn(FORECAST_URL, { signal: stop.signal });
-    if (!r.ok) return null;
+    if (!r.ok) return savedCopy(now());
     const days = parse(await r.json());
-    if (!days) return null;
+    if (!days) return savedCopy(now());
     const f = { at: now(), days };
     try { localStorage.setItem(CACHE_KEY, JSON.stringify(f)); } catch { /* storage blocked: no cache */ }
     return f;
   } catch {
-    return null;
+    return savedCopy(now());
   } finally {
     clearTimeout(timer);
   }
