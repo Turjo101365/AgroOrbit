@@ -243,6 +243,17 @@ choices, not a scientific standard.
 
 Empty. No photos taken by the team yet. This is the only test that would be independent of RiceLeafBD.
 
+How to run it, once an agriculture officer has confirmed the labels:
+
+1. Put the photos in `backend/data/raw/own_photos/` (git-ignored; never inside `data/raw/leaf/`, the script
+   refuses that folder). Leave out photos that show people.
+2. Write `labels.csv` with the columns `filename,label`, using the class names in `models/leaf_v2.json`.
+3. `cd backend` then `.venv\Scripts\python -m app.ml.eval_own_photos --photos data/raw/own_photos --labels data/raw/own_photos/labels.csv --out own_photos_report.json`
+
+It prints recall, precision and the "not sure" rate per class, and lists photos that carry GPS location
+(strip it before sharing; never commit them). These photos are only scored: never use them to train the
+model or to choose its threshold.
+
 ## 10. Version 2 results and decision (20 December 2026)
 
 Training: 3 seeds, 12 epochs each, 197 minutes on a laptop CPU (paused once and resumed from the saved epoch).
@@ -291,3 +302,18 @@ Internal macro F1 by seed: 0.871, 0.836, 0.874 (mean 0.860).
   within 4 hash bits between Original Images (1,651) and RiceLeafBD (1,427), in any split.
 - **Field performance is unknown** for sheath blight, leaf blast, leaf scald, rice hispa and narrow brown
   leaf spot. The "cannot tell them apart" blight message stays, as Section 8 requires.
+
+## 11. Served as experimental by our choice (21 December 2026)
+
+Version 2 met every Ship mark in Section 8, and Section 10's results and the rule are unchanged. We still
+serve it as **experimental**, because:
+
+- the held-out field photos come from the same collection (RiceLeafBD) as the training photos, so the field
+  test is not independent; and
+- sheath blight, leaf blast, leaf scald, rice hispa and narrow brown leaf spot have no field photos at all.
+
+Every result now shows: "Experimental: not yet tested on independent farm photos." The model file keeps
+`"status": "ship"` (the rule's decision) and adds `"serve_as": "experimental"`. The "has not met
+AgroOrbit's accuracy marks" warning is **not** shown, because v2 did meet them. We will drop the notice
+only after the model passes the same marks on our own officer-labelled photos (Section 9,
+`python -m app.ml.eval_own_photos`).
