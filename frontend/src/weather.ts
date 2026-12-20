@@ -35,7 +35,7 @@ const toDaily = (days: unknown) => Array.isArray(days) && days.length === 5 ? {
 function cached(now: number): Forecast | null {
   try {
     const f = JSON.parse(localStorage.getItem(CACHE_KEY) ?? 'null') as Forecast | null;
-    return f && num(f.at) && now - f.at < CACHE_MS && parse({ daily: toDaily(f.days) }) ? f : null;
+    return f && num(f.at) && f.at <= now && now - f.at < CACHE_MS && parse({ daily: toDaily(f.days) }) ? f : null;
   } catch { return null; } // storage blocked, missing or broken
 }
 
