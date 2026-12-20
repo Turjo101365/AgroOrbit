@@ -61,8 +61,15 @@ def bn_num(x: Any) -> str:
 
 # --- nodes ------------------------------------------------------------------------------------
 
+def bn_share(text: str) -> float:
+    """Share of the letters (Latin or Bangla) that are Bangla. Bangla digits (০-৯) are not letters."""
+    letters = re.findall(r"[A-Za-z]|[\u0980-\u09E5\u09F0-\u09FF]", text)
+    return sum(1 for c in letters if BN.match(c)) / max(1, len(letters))
+
+
 def detect(state: State) -> State:
-    lang = state.get("language") or ("bn" if BN.search(state["question"]) else "en")
+    # Bangla letters in the question win over the page; else the page (keeps Banglish on the Bangla page); else English.
+    lang = "bn" if bn_share(state["question"]) > 0.5 else state.get("language") or "en"
     return {"language": lang, "retries": 0, "tools": [], "sources": [], "checks": []}
 
 
@@ -227,9 +234,8 @@ def verify(state: State) -> State:
     text = to_ascii(state["draft"])
     allowed = allowed_numbers(state)
     stray = [x for x in NUM.findall(text) if not any(abs(float(x) - a) < 0.051 for a in allowed)]
-    letters = re.findall(r"[A-Za-z]|[ঀ-৿]", state["draft"])
-    bn_share = sum(1 for c in letters if BN.match(c)) / max(1, len(letters))
-    lang_ok = bn_share > 0.5 if state["language"] == "bn" else bn_share < 0.2
+    share = bn_share(state["draft"])
+    lang_ok = share > 0.5 if state["language"] == "bn" else share < 0.2  # against the language detect() chose
     needs_source = state["route"] not in ("no_weights", "unknown") and not any("error" in c for c in state["tools"])
     checks = [
         {"name": "numbers_from_tools", "passed": not stray, "detail": f"not in tool results: {stray}" if stray else "ok"},

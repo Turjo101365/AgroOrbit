@@ -8,7 +8,7 @@ type Setter<T> = Dispatch<SetStateAction<T>>;
 export interface Message {
   from: 'me' | 'app'; text: string;
   /** Set on replies from the server agent. */
-  live?: { sources: { name: string; url: string }[]; checks: { name: string; passed: boolean }[]; model: boolean };
+  live?: { sources: { name: string; url: string }[]; checks: { name: string; passed: boolean }[]; model: boolean; language: Lang };
   fallback?: boolean;
 }
 
