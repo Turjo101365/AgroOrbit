@@ -120,7 +120,7 @@ function Forecast() {
   const [f, setF] = useState<Live | null | 'loading'>('loading');
   const load = (fresh = false) => { setF('loading'); fetchForecast(fetch, Date.now, fresh).then(setF); };
   useEffect(() => { load(); }, []);
-  const head = <div className="res-head"><span className="badge ok">{t('Live forecast', 'সরাসরি পূর্বাভাস')}</span><h2>{t('Next five days near Sunamganj, and what to do', 'সুনামগঞ্জের কাছে আগামী পাঁচ দিন, এবং যা করবেন')}</h2></div>;
+  const head = <div className="res-head">{f && f !== 'loading' && f.saved ? <span className="badge warn">{t('Saved forecast', 'সংরক্ষিত পূর্বাভাস')}</span> : <span className="badge ok">{t('Live forecast', 'সরাসরি পূর্বাভাস')}</span>}<h2>{f && f !== 'loading' && f.days.length < 5 ? t(`Next ${f.days.length} days near Sunamganj, and what to do`, `সুনামগঞ্জের কাছে আগামী ${n(f.days.length)} দিন, এবং যা করবেন`) : t('Next five days near Sunamganj, and what to do', 'সুনামগঞ্জের কাছে আগামী পাঁচ দিন, এবং যা করবেন')}</h2></div>;
   if (f === 'loading') return <section className="panel" aria-busy="true">{head}<p className="checking"><i /><i /><i /> {t('Loading the forecast…', 'পূর্বাভাস আসছে…')}</p></section>;
   if (!f) return <section className="panel">{head}<p className="leaf-warn" role="alert">{t('Forecast unavailable.', 'পূর্বাভাস পাওয়া যাচ্ছে না।')}</p><button type="button" className="btn ghost" onClick={() => load(true)}><RotateCw size={16} aria-hidden /> {t('Try again', 'আবার চেষ্টা করুন')}</button></section>;
   const heavy = heavyDays(f.days);
@@ -130,12 +130,13 @@ function Forecast() {
     <section className="panel">
       {head}
       <ol className="days">{f.days.map(d => { const Icon = d.rain >= HEAVY_MM ? CloudRain : d.rain >= 1 ? CloudSun : Sun; return <li key={d.date} className={d.rain >= HEAVY_MM ? 'wet' : ''}><span>{weekday(d.date, lang)}</span><Icon size={34} aria-hidden /><b>{n(d.rain.toFixed(1))} {t('mm', 'মিমি')}</b><small><Droplets size={14} aria-hidden /> {n(Math.round(d.hum))}%</small><small><Wind size={14} aria-hidden /> {n(Math.round(d.wind))} {t('km/h', 'কিমি/ঘ')}</small></li>; })}</ol>
+      {f.saved && <div role="status"><p className="leaf-warn">{t(`Live forecast unavailable. Showing the forecast saved at ${when}.`, `সরাসরি পূর্বাভাস পাওয়া যাচ্ছে না। ${when}-এ সংরক্ষিত পূর্বাভাস দেখানো হচ্ছে।`)}</p><button type="button" className="btn ghost" onClick={() => load(true)}><RotateCw size={16} aria-hidden /> {t('Try again', 'আবার চেষ্টা করুন')}</button></div>}
       {heavy.length ? <ul className="advice">
         <li><b>{t(`Do not spray on ${names}.`, `${names} স্প্রে করবেন না।`)}</b> {t(`${HEAVY_MM} mm or more of rain is forecast; it would wash the spray off.`, `${n(HEAVY_MM)} মিমি বা বেশি বৃষ্টির পূর্বাভাস; স্প্রে ধুয়ে যাবে।`)}</li>
         <li><b>{t(`Clear the drains before ${weekday(heavy[0].date, 'en')}.`, `${weekday(heavy[0].date, 'bn')}-এর আগে নালা পরিষ্কার করুন।`)}</b> {t('Heavy rain can flood low plots.', 'ভারী বৃষ্টিতে নিচু জমি ডুবতে পারে।')}</li>
-      </ul> : <p>{t(`No heavy rain (${HEAVY_MM} mm or more in a day) is expected in the next five days.`, `আগামী পাঁচ দিনে ভারী বৃষ্টি (দিনে ${n(HEAVY_MM)} মিমি বা বেশি) আশা করা হচ্ছে না।`)}</p>}
+      </ul> : <p>{t(`No heavy rain (${HEAVY_MM} mm or more in a day) is expected in the next ${f.days.length === 5 ? 'five' : f.days.length} days.`, `আগামী ${n(f.days.length)} দিনে ভারী বৃষ্টি (দিনে ${n(HEAVY_MM)} মিমি বা বেশি) আশা করা হচ্ছে না।`)}</p>}
       <p className="src">{t(`This is a simple rule (${HEAVY_MM} mm of rain in a day). Confirm with your agriculture officer.`, `এটি একটি সরল নিয়ম (দিনে ${n(HEAVY_MM)} মিমি বৃষ্টি)। কৃষি কর্মকর্তার সঙ্গে মিলিয়ে নিন।`)}</p>
-      <p className="src">{t('Updated', 'হালনাগাদ')} {when} · <a href="https://open-meteo.com/" target="_blank" rel="noreferrer">{t('Weather data by Open-Meteo.com', 'আবহাওয়ার তথ্য: Open-Meteo.com')}</a></p>
+      <p className="src">{f.saved ? t('Saved', 'সংরক্ষিত') : t('Updated', 'হালনাগাদ')} {when} · <a href="https://open-meteo.com/" target="_blank" rel="noreferrer">{t('Weather data by Open-Meteo.com', 'আবহাওয়ার তথ্য: Open-Meteo.com')}</a></p>
     </section>
   );
 }
