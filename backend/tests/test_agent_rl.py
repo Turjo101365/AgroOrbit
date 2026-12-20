@@ -62,3 +62,23 @@ def test_greedy_is_allowed():
     env = FarmEnv()
     env.reset(seed=5)
     assert env.action_masks()[greedy_action(env)] or greedy_action(env) == FALLOW
+
+
+class SpyLLM(FakeLLM):
+    def invoke(self, msgs):
+        self.msgs = msgs
+        return super().invoke(msgs)
+
+
+def test_bangla_model_sees_only_bangla_rotation_names():
+    llm = SpyLLM(["রোটেশন ক প্রথম, স্কোর ৮২.৬।"])
+    s = graph.ask("রোটেশন ক কেন প্রথম?", [25, 20, 25, 20, 10], llm=llm)
+    assert "Rotation A" not in llm.msgs[1][1] and "রোটেশন ক" in llm.msgs[1][1]
+    assert s["verified"]
+
+
+def test_source_label_follows_language():
+    bn = graph.ask("রোটেশন ক কেন প্রথম?", [25, 20, 25, 20, 10], llm=None)
+    en = graph.ask("Why is Rotation A first?", [25, 20, 25, 20, 10], llm=None)
+    assert all("rule engine" not in x["name"] for x in bn["sources"])
+    assert any("rule engine" in x["name"] for x in en["sources"])

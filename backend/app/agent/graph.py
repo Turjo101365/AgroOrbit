@@ -21,6 +21,7 @@ BN = re.compile(r"[ঀ-৿]")
 NUM = re.compile(r"\d+(?:\.\d+)?")
 BN_DIGITS = "০১২৩৪৫৬৭৮৯"
 RULE_SOURCE = {"name": "AgroOrbit rule engine (sample scores)", "url": ""}
+RULE_SOURCE_BN = {"name": "অ্যাগ্রোঅরবিট নিয়ম ইঞ্জিন (নমুনা স্কোর)", "url": ""}
 NASA_SOURCE = {"name": "NASA POWER, 25.07 N 91.40 E, 1995-2024", "url": "https://power.larc.nasa.gov/"}
 
 ROUTES = [
@@ -89,6 +90,7 @@ def tools(state: State) -> State:
     """Calls the rule engine and the retriever. Never invents numbers."""
     r, w, q = state["route"], state["weights"], to_ascii(state["question"].lower())
     calls, sources = [], []
+    rule_src = RULE_SOURCE_BN if state["language"] == "bn" else RULE_SOURCE
     if r in ("ranking", "rain", "water"):
         drop = 0
         if r == "rain":
@@ -99,14 +101,14 @@ def tools(state: State) -> State:
         else:
             rows = _ranked(w, drop)
             calls.append({"tool": "rank_rotations", "drop": drop, "rotations": rows, "method": "sample"})
-        sources.append(RULE_SOURCE)
+        sources.append(rule_src)
     if r == "soil":
         plot = state.get("plot")
         if plot and plot.get("soil"):
             res = engine.rotation_rule(["aman", "mung", "boro"], plot["land_type"], plot["irrigation"], engine.Soil(**plot["soil"]))
             calls.append({"tool": "soil_check", "plot": plot["name_en"], "soil": plot["soil"],
                           "checks": [c for cr in res["crops"] for c in cr["checks"] if c["name"] == "soil"]})
-            sources.append(RULE_SOURCE)
+            sources.append(rule_src)
         else:
             calls.append({"tool": "soil_check", "error": "no_confirmed_report"})
     if r == "source":
@@ -197,13 +199,21 @@ def draft(state: State, config: RunnableConfig) -> State:
     lang = "Bangla (Bengali script, Bangla digits are fine)" if state["language"] == "bn" else "English"
     fb = f"Your last answer failed a check: {state['feedback']}. Fix it." if state.get("feedback") else ""
     msgs = [("system", SYSTEM.format(lang=lang, feedback=fb)),
-            ("human", f"QUESTION: {state['question']}\n\nTOOL RESULTS:\n{json.dumps(state['tools'], ensure_ascii=False)}")]
+            ("human", f"QUESTION: {state['question']}\n\nTOOL RESULTS:\n{json.dumps(_one_language(state['tools'], state['language']), ensure_ascii=False)}")]
     try:
         text = llm.invoke(msgs).content
         text = text if isinstance(text, str) else str(text)
         return {"draft": text.strip(), "used_llm": True}
     except Exception as e:  # network or quota problem: keep answering with the template
         return {"draft": template(state), "used_llm": False, "feedback": f"model call failed: {type(e).__name__}"}
+
+
+def _one_language(x, lang):
+    """Drops the other language's names, so a Bangla answer does not repeat "(Rotation A)"."""
+    drop = "name_en" if lang == "bn" else "name_bn"
+    if isinstance(x, dict):
+        return {k: _one_language(v, lang) for k, v in x.items() if k != drop}
+    return [_one_language(v, lang) for v in x] if isinstance(x, list) else x
 
 
 def allowed_numbers(state: State) -> set[float]:
