@@ -1,4 +1,4 @@
-import { BookOpen, Check, Loader, Minus, Monitor, Plus, Send, ServerCog, X } from 'lucide-react';
+import { BookOpen, Check, Loader, Minus, Monitor, Plus, Send, ServerCog, Square, Volume2, X } from 'lucide-react';
 import { api, serverPlot, useApi, useServer } from '../api';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { ByMonth, Note, PageHead, RainByYear, RankList, SampleNote, Sequence, Timeline } from '../components/ui';
@@ -7,6 +7,7 @@ import { VoiceButton } from '../components/VoiceButton';
 import { CLIMATE, CROP_IDS, CROPS, DROPS, FACTORS, PLOTS, ROTATIONS, type CropId, type Drop } from '../data';
 import { after, answer, margin, place, ranked, score, SLOTS } from '../lib';
 import { amount, money } from '../money';
+import { speak, speechOf, stopSpeech } from '../speech';
 import { loadPlans, MAX_PLANS, savePlans, withoutPlan, withPlan, type Saved } from '../plans';
 import { motionOn, Num, Rain, useFlip } from '../motion';
 import { DEFAULT_WEIGHTS, useApp, type Message } from '../state';
@@ -322,13 +323,33 @@ const CHECK_NAMES: Record<string, [string, string]> = {
   language_matches: ['Same language', 'একই ভাষা'],
 };
 
-function Reply({ m }: { m: Message }) {
+const SPEECH = typeof window === 'undefined' ? null : speechOf(window);
+
+/** Listen / Stop for one finished answer, in the answer's own language. Never plays by itself. */
+function Listen({ text, lang, on, toggle }: { text: string; lang: 'en' | 'bn'; on: boolean; toggle: (on: boolean) => void }) {
+  const [noVoice, setNoVoice] = useState(false);
+  if (!SPEECH) return null;
+  const say = (en: string, bn: string) => (lang === 'bn' ? bn : en);
+  const press = async () => {
+    if (on) { stopSpeech(SPEECH.synth); return toggle(false); }
+    toggle(true);
+    const r = await speak(SPEECH.synth, SPEECH.Utt, text, lang, () => toggle(false));
+    if (r === 'no-voice') { setNoVoice(true); toggle(false); }
+  };
+  return <>
+    <button type="button" className="btn ghost small" aria-pressed={on} onClick={press}>{on ? <Square size={14} aria-hidden /> : <Volume2 size={14} aria-hidden />} {on ? say('Stop', 'থামুন') : say('Listen', 'শুনুন')}</button>
+    {noVoice && <small className="msg-note" role="status">{say('No Bangla voice in this browser. Try Microsoft Edge.', 'এই ব্রাউজারে বাংলা কণ্ঠ নেই। Microsoft Edge ব্যবহার করে দেখুন।')}</small>}
+  </>;
+}
+
+function Reply({ m, on = false, toggle = () => {} }: { m: Message; on?: boolean; toggle?: (on: boolean) => void }) {
   const { t } = useApp();
   if (!m.live) return <p className="msg app">{m.text}{m.fallback && <small className="msg-note">{t('The server did not answer, so this is the built-in reply.', 'সার্ভার উত্তর দেয়নি, তাই এটি ভেতরের উত্তর।')}</small>}</p>;
   const say = (en: string, bn: string) => (m.live!.language === 'bn' ? bn : en); // the answer's language, not the page's
   return (
     <div className="msg app live" lang={m.live.language}>
       <p>{m.text}</p>
+      <Listen text={m.text} lang={m.live.language} on={on} toggle={toggle} />
       {m.live.sources.length > 0 && <ul className="chips" aria-label={say('Sources', 'উৎস')}>{m.live.sources.map(s => <li key={s.name}>{s.url ? <a href={s.url} target="_blank" rel="noreferrer"><BookOpen size={13} aria-hidden /> {s.name}</a> : <span><BookOpen size={13} aria-hidden /> {s.name}</span>}</li>)}</ul>}
       <ul className="checks-row">
         {m.live.checks.map(c => <li key={c.name} className={c.passed ? 'ok' : 'bad'}>{c.passed ? <Check size={13} aria-hidden /> : <X size={13} aria-hidden />} {say(...(CHECK_NAMES[c.name] ?? [c.name, c.name]))}</li>)}
@@ -344,6 +365,13 @@ export function Ask() {
   const [text, setText] = useState('');
   const [waiting, setWaiting] = useState(0);
   const log = useRef<HTMLDivElement>(null);
+  const [playing, setPlaying] = useState<number | null>(null); // one answer at a time
+  useEffect(() => { stopSpeech(SPEECH?.synth); setPlaying(null); }, [lang]); // stop when the language changes
+  useEffect(() => {
+    const quit = () => stopSpeech(SPEECH?.synth);
+    addEventListener('pagehide', quit);
+    return () => { removeEventListener('pagehide', quit); quit(); }; // stop when leaving the page
+  }, []);
   useEffect(() => { if (log.current) log.current.scrollTop = log.current.scrollHeight; }, [chat, waiting]);
   const ask = async (q: string) => {
     setChat(c => [...c, { from: 'me', text: q }]);
@@ -374,7 +402,7 @@ export function Ask() {
         ? t('Ask in English or Bangla. The server agent looks up the rule engine and crop guides, then checks every number before you see the answer.', 'বাংলা বা ইংরেজিতে জিজ্ঞাসা করুন। সার্ভারের এজেন্ট নিয়ম ইঞ্জিন ও ফসলের নির্দেশিকা দেখে, তারপর প্রতিটি সংখ্যা যাচাই করে উত্তর দেয়।')
         : t('Ask in English or Bangla. The server is not connected, so replies are scripted from the sample scores.', 'বাংলা বা ইংরেজিতে জিজ্ঞাসা করুন। সার্ভার যুক্ত নেই, তাই উত্তর নমুনা স্কোর থেকে আগে লেখা।')}</PageHead>
       <div className="wrap ask"><section className="panel">
-        <div className="chat" ref={log} role="log" aria-live="polite">{chat.length ? chat.map((m, i) => m.from === 'me' ? <p key={i} className="msg me">{m.text}</p> : <Reply key={i} m={m} />) : <p className="msg app">{t('Ask about the ranking, water, less rain, soil, crop seasons or data sources.', 'ক্রম, পানি, কম বৃষ্টি, মাটি, ফসলের মৌসুম বা তথ্যের উৎস নিয়ে জিজ্ঞাসা করুন।')}</p>}{waiting > 0 && <p className="msg app dots" aria-label={t('Replying', 'উত্তর আসছে')}><i /><i /><i /></p>}</div>
+        <div className="chat" ref={log} role="log" aria-live="polite">{chat.length ? chat.map((m, i) => m.from === 'me' ? <p key={i} className="msg me">{m.text}</p> : <Reply key={i} m={m} on={playing === i} toggle={on => setPlaying(p => (on ? i : p === i ? null : p))} />) : <p className="msg app">{t('Ask about the ranking, water, less rain, soil, crop seasons or data sources.', 'ক্রম, পানি, কম বৃষ্টি, মাটি, ফসলের মৌসুম বা তথ্যের উৎস নিয়ে জিজ্ঞাসা করুন।')}</p>}{waiting > 0 && <p className="msg app dots" aria-label={t('Replying', 'উত্তর আসছে')}><i /><i /><i /></p>}</div>
         <div className="actions">{ideas.map(q => <button key={q} className="btn ghost" onClick={() => void ask(q)}>{q}</button>)}</div>
         <form onSubmit={submit}><input id="q" value={text} onChange={e => setText(e.target.value)} aria-label={t('Your question', 'আপনার প্রশ্ন')} placeholder={t('Type a question', 'প্রশ্ন লিখুন')} autoComplete="off" /><VoiceButton value={text} onText={setText} /><button className="btn"><Send size={16} aria-hidden /> {t('Ask', 'জিজ্ঞাসা')}</button></form>
       </section>
