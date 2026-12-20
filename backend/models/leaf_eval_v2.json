@@ -1,0 +1,113 @@
+{
+  "version": "leaf_eval_v2",
+  "created": "2026-12-20",
+  "threshold": 0.7396,
+  "marks": {
+    "internal_macro_f1": 0.871,
+    "field_macro_f1": 0.9701,
+    "blight_recall": 0.9176,
+    "caught_objects": 1.0,
+    "caught_leaves": 1.0,
+    "memory_mb": 203.2
+  },
+  "v1_on_same_photos": {
+    "internal_macro_f1": 0.851,
+    "field_macro_f1": 0.5164,
+    "blight_recall": 0.0588
+  },
+  "decision": "ship",
+  "internal_by_seed": [
+    {
+      "seed": 0,
+      "internal_macro_f1": 0.871
+    },
+    {
+      "seed": 1,
+      "internal_macro_f1": 0.8364
+    },
+    {
+      "seed": 2,
+      "internal_macro_f1": 0.8737
+    }
+  ],
+  "internal_macro_f1_seed_mean": 0.8604,
+  "internal_macro_f1_seed_sd": 0.0208,
+  "held_out_field": {
+    "photos": 235,
+    "v2": {
+      "macro_f1": 0.9701,
+      "recall": {
+        "Bacterial Leaf Blight": 0.9176,
+        "Brown Spot": 0.9535,
+        "Healthy Rice Leaf": 1.0
+      },
+      "not_sure_rate": 0.0638
+    },
+    "v1": {
+      "macro_f1": 0.5164,
+      "recall": {
+        "Bacterial Leaf Blight": 0.0588,
+        "Brown Spot": 0.4767,
+        "Healthy Rice Leaf": 0.8438
+      },
+      "not_sure_rate": 0.3532
+    },
+    "tungro_photos": 125,
+    "v2_tungro_recall": 0.904
+  },
+  "non_rice": {
+    "objects": {
+      "photos": 150,
+      "v2_caught": 1.0,
+      "v1_caught": 0.82,
+      "v2_answers": {
+        "Not a Rice Leaf": 148,
+        "Tungro Virus": 1,
+        "Sheath Blight": 1
+      }
+    },
+    "leaves": {
+      "photos": 150,
+      "v2_caught": 1.0,
+      "v1_caught": 0.5867,
+      "v2_answers": {
+        "Not a Rice Leaf": 150
+      }
+    }
+  },
+  "by_source": {
+    "original": {
+      "photos": 241,
+      "answers": {
+        "Leaf Blast": 41,
+        "Sheath Blight": 37,
+        "Rice Hispa": 37,
+        "Leaf scald": 30,
+        "Brown Spot": 29,
+        "Bacterial Leaf Blight": 28,
+        "Healthy Rice Leaf": 22,
+        "Narrow Brown Leaf Spot": 17
+      },
+      "called_tungro_a_field_only_class": 0.0
+    },
+    "riceleafbd": {
+      "photos": 360,
+      "answers": {
+        "Tungro Virus": 118,
+        "Bacterial Leaf Blight": 90,
+        "Brown Spot": 86,
+        "Healthy Rice Leaf": 64,
+        "Leaf scald": 1,
+        "Narrow Brown Leaf Spot": 1
+      },
+      "called_a_class_with_no_field_photos": 0.0056
+    }
+  },
+  "field_performance_unknown_for": [
+    "Sheath Blight",
+    "Leaf Blast",
+    "Leaf scald",
+    "Rice Hispa",
+    "Narrow Brown Leaf Spot"
+  ]
+}

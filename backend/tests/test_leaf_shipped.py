@@ -9,7 +9,7 @@ from app.ml import leaf_model as lm
 pytestmark = pytest.mark.skipif(not lm.MODEL_ONNX.exists(), reason="leaf model not committed")
 
 
-def test_shipped_model_is_experimental_with_warning(client):
+def test_shipped_model_is_v2_and_ships_without_warning(client):
     lm.load.cache_clear()
     buf = io.BytesIO()
     Image.new("RGB", (400, 300), (60, 130, 50)).save(buf, "JPEG")
@@ -17,7 +17,8 @@ def test_shipped_model_is_experimental_with_warning(client):
     assert r.status_code == 200
     body = r.json()
     _, meta = lm.load()
-    assert meta["status"] == "experimental" and len(meta["classes"]) == 8
-    assert body["model"] == {"version": "leaf_v1", "status": "experimental"}
-    assert body["warning"] and len(body["top3"]) == 3
+    assert meta["status"] == "ship" and len(meta["classes"]) == 10
+    assert {"Tungro Virus", "Not a Rice Leaf"} <= set(meta["classes"])
+    assert body["model"] == {"version": "leaf_v2", "status": "ship"}
+    assert "warning" not in body and len(body["top3"]) == 3
     assert body["label"] in meta["classes"] + ["not sure"]
