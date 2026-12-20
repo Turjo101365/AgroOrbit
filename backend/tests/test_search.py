@@ -373,3 +373,27 @@ def test_rain_report_districts(tmp_path):
     rep = rr.report(f, ["Sunamganj"])["Sunamganj"]
     assert rep["yearly"]["drops"] == {"0": 4, "40": 1} and rep["yearly"]["max_shortfall_pct"] == 60.0
     assert set(rep["seasons"]) == set(data.CROPS)
+
+
+# --- backtest options: allowed crops and past-only rain -----------------------------------------------
+
+def test_allowed_crops_limit_every_method():
+    farm, allowed = ("medium-high", True, SOIL), {"aman", "aus", "boro", "wheat"}
+    s = search.solve(*farm, allowed=allowed, max_crops_per_year=2)
+    assert {p["crop"] for p in s["plan"]} <= allowed | {"fallow"}
+    g = search.greedy_actions(farm, limit=2, allowed=allowed)
+    assert {CROP_IDS[a] for a in g if a != FALLOW} <= allowed
+
+
+def test_new_options_default_to_old_behaviour():
+    farm = ("low", True, None)
+    assert search.solve(*farm, max_crops_per_year=2) == search.solve(*farm, max_crops_per_year=2, allowed=None,
+                                                                      scenarios=None)
+    assert search.greedy_actions(farm, limit=2) == search.greedy_actions(farm, limit=2, allowed=None, scenarios=None)
+
+
+def test_scenarios_replace_the_rain_record():
+    farm = ("medium-high", True, SOIL)
+    a = search.solve(*farm, scenarios=[40, 40, 40], max_crops_per_year=2)
+    b = search.solve(*farm, drop=40, max_crops_per_year=2)
+    assert a["actions"] == b["actions"] and a["value"] == pytest.approx(b["value"])
