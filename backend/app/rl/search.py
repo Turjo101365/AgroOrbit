@@ -22,8 +22,8 @@ BASELINE_ROTATIONS = data.ROTATIONS + [{"id": "aman_boro", "crops": ["aman", "bo
 WORST_LABEL = "Worst of the 23 past years: each plan year may get any past year's rain (CHIRPS 2003-2025)."
 
 
-def _dist(drop: int | None) -> list[tuple[int, int]]:
-    return sorted(Counter([drop] if drop is not None else SCENARIOS).items())
+def _dist(drop: int | None, scenarios: list[int] | None = None) -> list[tuple[int, int]]:
+    return sorted(Counter([drop] if drop is not None else scenarios or SCENARIOS).items())
 
 
 def rain_info(drop: int | None) -> dict:
@@ -39,17 +39,21 @@ def rain_info(drop: int | None) -> dict:
 
 def solve(land_type: str, irrigation: bool, soil: engine.Soil | None, history: list[str] | tuple = (), free: int = 0,
           drop: int | None = None, weights: list[float] | None = None, max_crops_per_year: int | None = None,
-          used: int = 0) -> dict:
-    """used: crops already planted in the crop year the plan starts in (they count toward the limit)."""
+          used: int = 0, allowed: set[str] | None = None, scenarios: list[int] | None = None) -> dict:
+    """used: crops already planted in the crop year the plan starts in (they count toward the limit).
+    allowed: only these crops may be planted. scenarios: rain drops to average over instead of the full record
+    (the backtest passes only years before the plan starts)."""
     L = max_crops_per_year
     w = list(weights or data.DEFAULT_WEIGHTS)
-    dist = _dist(drop)
+    dist = _dist(drop, scenarios)
     n = sum(k for _, k in dist)
 
     @cache
     def place(a: int, f: int):
         """Same placement and rule check as FarmEnv._try; None when the crop cannot start or is refused."""
         start = engine.next_start(CROP_IDS[a], f, horizon=data.SLOTS)
+        if allowed is not None and CROP_IDS[a] not in allowed:
+            return None
         r = None if start is None else engine.crop_result(CROP_IDS[a], start, land_type, irrigation, soil)
         return r if r is not None and r.allowed else None
 
@@ -182,16 +186,16 @@ def fixed_actions(farm, crops: list[str], skip: bool = False, limit: int | None 
     return tuple(acts)
 
 
-def greedy_actions(farm, free=0, history=(), limit=None) -> tuple:
+def greedy_actions(farm, free=0, history=(), limit=None, allowed=None, scenarios=None) -> tuple:
     """Fair rules-greedy: like env.greedy_action, but it knows only the scenario average, not this season's rain."""
     e, acts, done = _env(farm, (0, 0), free, history, limit=limit), [], False
-    dist = _dist(None)
+    dist = _dist(None, scenarios)
     n = sum(k for _, k in dist)
     while not done:
         mask = e.action_masks()
         best, best_v = FALLOW, 0.0
         for a in range(FALLOW):
-            if mask[a]:
+            if mask[a] and (allowed is None or CROP_IDS[a] in allowed):
                 r = e._try(a)
                 v = sum(k * engine.season_score(r, e.weights, d) for d, k in dist) / n / 100
                 v -= REPEAT_PENALTY if e.history and e.history[-1] == a else 0

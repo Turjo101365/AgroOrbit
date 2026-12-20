@@ -42,6 +42,8 @@
 - [Rule engine](#rule-engine)
 - [Agent](#agent)
 - [Reinforcement learning](#reinforcement-learning)
+- [Yield estimate](#yield-estimate)
+- [Backtest](#backtest)
 - [Leaf disease check](#leaf-disease-check)
 - [Results](#results)
 - [Quick start](#quick-start)
@@ -60,16 +62,30 @@ Farmers in flood- and drought-prone districts choose next season's crops by habi
 
 Two rules hold everywhere: **rules score, AI explains**, and **RL proposes, rules decide**. Rotation scores are sample values; climate figures are real NASA POWER data for Sunamganj (25.07 N, 91.40 E, 1995 to 2024).
 
+### What is real, simulated, rule-based or sample
+
+| Part | Kind |
+|---|---|
+| Climate record (NASA POWER), CHIRPS rain years, district yields (BBS via FEWS NET and Mendeley datasets), BBS harvest prices and 2020 costs | **Real data** |
+| Rotation scores, rain losses, plots and their field details | **Sample values** written for the demo, not field results |
+| Flood, water and soil pH checks; crop windows | **Rule-based**, simplified, not yet checked by an expert ([form](docs/expert-review.md)) |
+| Next-crop plan (exact search) and RL agents | **Simulated**: they optimise the sample rule scores over past rain years |
+| Yield estimate | **Statistical model** trained on real district yields; a separate estimate that never changes a rule score |
+| Backtest | Real yields and prices, district averages, **before costs** ([docs/backtest.md](docs/backtest.md)) |
+| Leaf photo check | Small image model; met its shipping rule, but tested only on photos from the collections it learned from ([docs/leaf-model.md](docs/leaf-model.md)) |
+
 ### Key features
 
 - **Eight screens:** overview, field, climate, planner, compare, stress test, crop health and Ask AgroOrbit, in Bangla and English, light and dark.
 - **Weighted scoring:** five factors (climate, water, soil, crop fit, income) that the farmer re-weights with sliders or presets.
 - **Rain stress test:** each rotation's score after 10, 20, 30 or 40 % less rain, and its Adaptation Margin, the largest drop it survives above a safe line.
 - **Plot rule check:** the Planner checks every crop against the plot's monsoon flood, water (rain, soil moisture and irrigation) and soil pH, and says why a crop is refused.
-- **Next-crop ideas:** the server ranks what can go in next season, with crops the rules refuse left out.
+- **Next-crop plan:** an exact search ranks what can go in next and shows the whole plan, the worst of the 23 past rain years, and each refused crop with the rule's reason. The farmer picks 1, 2 or 3 crops a year (default 2).
+- **Yield estimate:** beside the rule score, a normal-season yield for the top crop in the district (t/ha, likely range, harvest year, low-confidence label), from a statistical model of past district yields. It never changes a score; if the server is away it says the estimate is unavailable.
+- **Backtest:** on real district yields and BBS harvest prices, before costs, shown with its bad news (it loses once 2020 costs are subtracted).
 - **Checked answers:** the LangGraph agent answers in the asker's language, cites a guide or the rule engine, and rejects any number that did not come from a tool.
 - **Voice questions:** a microphone button on the Ask page types a spoken question in Bangla (`bn-BD`) or English with the browser's own speech recognition; the farmer checks the text and presses Ask, and the NVIDIA Nemotron model writes the answer. NVIDIA's hosted speech models open to our key do not accept Bangla, so speech stays in the browser (Chrome sends audio to Google's speech service; the page says so).
-- **Leaf disease check (experimental):** a photo of one rice leaf goes to a small ONNX model on the server, which names the likely disease out of 8, or says "not sure". It never gives a dose, always sends the farmer to the agriculture officer, and carries a warning because it missed two of our accuracy marks.
+- **Leaf disease check:** a photo of one rice leaf goes to a small ONNX model on the server, which names the likely disease out of 9 (with Tungro), says "not a rice leaf", or says "not sure". It never gives a dose and always sends the farmer to the agriculture officer. Version 2 met every mark of a rule fixed before training, but its field test came from the same photo collection it trained on (see below).
 - **Soil reports:** a photo and the values from a soil test card are saved to the database for the plot, after the farmer confirms them.
 - **NVIDIA models:** with the team's key, `nvidia/nemotron-3.5-super-vl-120b-a12b` writes the agent's answers in Bangla or English, about 1.3 s per answer, with its hidden reasoning turned off.
 - **Works offline:** if the server cannot be reached, the site falls back to built-in data and scripted answers.
@@ -90,7 +106,7 @@ Two rules hold everywhere: **rules score, AI explains**, and **RL proposes, rule
 | `POST /plans`, `GET /plans/{id}` | Save and load a planner layout |
 | `POST /agent/ask`, `GET /agent/runs/{id}` | Agent answer with sources, checks and steps |
 | `POST /rl/propose`, `GET /rl/policies` | Next-crop proposals with rule checks; trained policies against baselines |
-| `POST /health/leaf` | Rice leaf photo (JPEG, PNG or WebP, up to 10 MB, never stored): top 3 diseases or "not sure", fixed advice, experimental warning |
+| `POST /health/leaf` | Rice leaf photo (JPEG, PNG or WebP, up to 10 MB, never stored): top 3 answers, "not a rice leaf" or "not sure", fixed advice, blight confusion note |
 | `GET /ml/baselines` | Leave-one-year-out results of the ML baselines, when trained |
 
 There is no authentication; this is a public demo and all plots are samples.
@@ -140,7 +156,7 @@ flowchart LR
 | `backend/app/agent/graph.py` | LangGraph agent with verify and retry |
 | `backend/app/rl/` | Gymnasium farm simulator, exact rotation search (proposals), and DQN, Double DQN, offline RL, MaskablePPO as an offline experiment |
 | `backend/app/ml/leaf_model.py`, `leaf_data.py`, `train_leaf.py` | Leaf photo preparation and serving (NumPy and Pillow only); data cleaning; training and the one-time test |
-| `backend/models/leaf_v1.onnx` | The experimental leaf model and its reports (`leaf_*_v1.json`) |
+| `backend/models/leaf_v2.onnx` | The served leaf model and its reports (`leaf_*_v2.json`); v1 kept for rollback |
 | `backend/app/ml/baselines.py` | Logistic regression, LightGBM and XGBoost, leave one year out |
 | `backend/app/db/` | Twelve tables, connection, seed data |
 | `backend/data/guides/` | Guide notes with source links, used by the retriever |
@@ -227,24 +243,57 @@ The verify step checks that every number in the answer appears in the tool resul
 
 Agents: DQN, Double DQN and offline RL (conservative Q-learning) in our own PyTorch trainer, and PPO from sb3-contrib (MaskablePPO). Each is compared with two rules-only baselines over the same 300 simulated runs. Training runs on a laptop and the API does not use the trained policies. Next-crop ideas come from an exact search over the simulator (`app/rl/search.py`), which picks the plan with the best score averaged over CHIRPS rain years for Sunamganj (2003-2025), before rain is known; results are in `docs/rotation-search.md`. All RL and search results are simulated, not field results.
 
+## Yield estimate
+
+One model per crop, picked by fixed rules (method and data rules: [docs/data-sources.md](docs/data-sources.md)). The rule that a model must cut the error by at least 2 % was set after seeing the first results. Errors are on held-out years, t/ha.
+
+| Crop | Served model | Typical error (RMSE) | Error cut against the district average | 80 % range covered |
+|---|---|---|---|---|
+| Aman | District trend | 0.23 | 34 % | 83 % (3 test years) |
+| Aus | Damped trend | 0.32 | 31 % | 72 % (3 test years) |
+| Boro | District trend | 0.27 | 20 % | 80 % (6 test years) |
+| Wheat | Flat trend | 0.68 | 17 % | 85 % (12 test years) |
+| Mustard | Flat trend | 0.19 | 9 % | 77 % (only 2 test years) |
+| Mungbean | District average | 0.25 | none (no model beat the average) | 78 % (only 2 test years) |
+
+Future weather is unknown, so every estimate is for a normal season, and estimates for 2027 are up to 5 years past the latest data.
+
+## Backtest
+
+Full table, chart and limits: [docs/backtest.md](docs/backtest.md). Real district yields x that crop year's BBS national harvest price, Tk per bigha over two years, **before costs**, 64 districts, 5 non-overlapping two-year periods (2008–09 to 2017–18), Aman, Aus, Boro and wheat, 2 crops a year.
+
+| Method | Mean, before costs |
+|---|---|
+| Exact search | 26,570 |
+| Aman-Boro | 23,473 |
+| Best fixed rotation chosen from past data | 23,313 |
+| Fair greedy | 23,167 |
+
+The search optimises our sample rule scores, not income. Most of its lead comes from fitting one more crop into two years on rain-fed land; on irrigated land three of the four methods chose the same plan. With BBS 2020 costs subtracted it **loses** to every other method. Only 5 periods, and districts in one year are not independent.
+
 ## Leaf disease check
 
 Full method, numbers and decision: [docs/leaf-model.md](docs/leaf-model.md). The shipping rule was committed before the test photos were read.
 
 | Step | What we did |
 |---|---|
-| Data | "Original Images" (1,701 photos, 8 classes, CC BY 4.0); 50 duplicates or conflicting labels removed; split by near-duplicate group, 1,167 train / 243 validation / 241 test |
-| Model | MobileNetV3-Large, fine-tuned on a laptop CPU, 3 seeds, 69 minutes; exported to ONNX (matches PyTorch within 0.000004) |
-| "Not sure" | Threshold 0.73, chosen on validation rice photos and a separate half of Caltech-101 non-rice photos |
+| Data | "Original Images" (1,701 photos, 8 classes, CC BY 4.0) plus 60 % of RiceLeafBD Bangladesh field photos (bacterial leaf blight, brown spot, healthy, Tungro), split by near-copy group before training; "not a rice leaf" from Caltech-101 objects and PlantDoc leaves, with train, threshold and test categories kept apart |
+| Model | MobileNetV3-Large (same size as v1), 3 seeds, 197 minutes on a laptop CPU; exported to ONNX (matches PyTorch within 0.000004) |
+| "Not sure" | Threshold 0.74, chosen on validation photos only |
 | Serving | The API prepares a photo exactly as training did (tested), refuses extreme sizes, keeps it in memory only, and returns only sentences from a fixed list |
 
-| Test, run once | Model | Best baseline |
-|---|---|---|
-| Internal test, macro F1 (8 classes) | 0.851 | 0.620 |
-| RiceLeafBD field photos, macro F1 (3 shared classes) | 0.548 | 0.103 |
-| Non-rice photos answered "not sure" | 77 % | |
+Final test, run once; v1 and v2 on the same photos:
 
-Decision: **experimental**. It missed two marks (RiceLeafBD at least 0.70, non-rice at least 80 %). On the field photos it almost never recognises bacterial leaf blight (recall 0.04, usually called sheath blight). The API adds a `warning` field and the Crop health page shows it. With the model loaded, the API's peak memory was 224 MB.
+| Mark | Ship needs | v2 | v1 |
+|---|---|---|---|
+| Internal test, macro F1 | ≥ 0.85 | 0.871 | 0.851 |
+| Held-out field photos, macro F1 (3 shared classes) | ≥ 0.70 | 0.970 | 0.516 |
+| Bacterial leaf blight recall, field | ≥ 0.70 | 0.918 | 0.059 |
+| Everyday objects answered "not a rice leaf" or "not sure" | ≥ 80 % | 100 % | 82 % |
+| Other plants' leaves answered the same | ≥ 80 % | 100 % | 59 % |
+| Peak API memory | ≤ 400 MB | 203 MB | 224 MB |
+
+Decision by the rule: **ship v2**. Limits: the held-out field photos come from the same collection, cameras and fields v2 trained on, and v1 never saw that collection, so real farmer photos may score much lower. Sheath blight, blast, scald, hispa and narrow brown spot have no field photos, so their field accuracy is unknown, and the page still says it cannot tell sheath blight from bacterial leaf blight.
 
 ## Results
 
@@ -252,7 +301,7 @@ Checked on 11 December 2026.
 
 | Check | Command | Result |
 |---|---|---|
-| Backend tests | `cd backend && .venv\Scripts\python -m pytest -q` | 191 passed, 3 skipped (20 December 2026, branch `real-ml`) |
+| Backend tests | `cd backend && .venv\Scripts\python -m pytest -q` | 233 passed, 3 skipped (20 December 2026, branch `overnight`) |
 | Frontend type check and build | `cd frontend && npm run build` | Pass |
 | Backend matches frontend | `tests/test_rules.py` | Same sample scores as the live site: Rotation A 82.6, B 77.3, C 68.2, current 58.2 |
 | Live API | `GET /health` | `{"status":"ok","database":"ok"}` |
@@ -309,7 +358,7 @@ python -m venv .venv
 .venv/Scripts/pip install -r requirements.txt
 cp .env.example .env
 .venv/Scripts/uvicorn app.main:app --reload     # http://127.0.0.1:8000/docs
-.venv/Scripts/python -m pytest -q               # 191 passed, 3 skipped
+.venv/Scripts/python -m pytest -q               # 233 passed, 3 skipped
 .venv/Scripts/python -m app.rl.train            # optional: DQN, Double DQN, PPO, offline RL
 .venv/Scripts/python -m app.ml.baselines        # optional: ML baselines
 ```
@@ -389,9 +438,11 @@ Backend settings come from environment variables or `backend/.env`; see `backend
 - Rotation scores, stress losses and plots are illustrative samples; only the climate numbers are real.
 - The API runs on Render's free plan, so it sleeps when idle; the first visit can take up to a minute.
 - Until `DATABASE_URL` is set, the API uses SQLite on the server's disk, and saved soil reports are lost on each deploy. Soil photos are lost on each deploy unless `STORAGE_BACKEND=supabase` is set. Free Render PostgreSQL expires after 30 days.
-- The deployed API has no trained RL policy, so next-crop ideas come from the rule engine alone.
+- Next-crop plans come from an exact search over the sample rule scores; the trained RL policies are not served.
+- The yield estimate is for a normal season only; Aus and wheat errors are large, and mustard and mungbean were tested on only 2 years.
+- The backtest uses national prices, district averages and only 5 periods, and does not show higher profit after costs.
 - Without the team's NVIDIA key, agent answers are written by fixed templates from rule engine results.
-- The leaf check is experimental: rice leaves only, 8 diseases, weak on field photos (see [docs/leaf-model.md](docs/leaf-model.md)); about 1 in 4 photos of other things still get a disease name. Soil report photos are stored, but the values are typed by the farmer.
+- The leaf check is tested only on photos from the collections it learned from; no photo taken by the team or a farmer has been tested yet. Field accuracy is unknown for 5 of its 9 diseases (see [docs/leaf-model.md](docs/leaf-model.md)). Soil report photos are stored, but the values are typed by the farmer.
 - Voice input uses the browser's speech recognition (Chrome, Edge); NVIDIA's hosted speech models open to our key do not accept Bangla.
 - Crop calendars, water needs and pH limits are simplified planning values, still to be checked against BRRI and BARI guides.
 
@@ -415,7 +466,9 @@ Listed as required by Aethermind 2026 rule 7.2.
 
 ## Credits
 
-- Climate data: NASA POWER project, <https://power.larc.nasa.gov/>.
+- Climate data: NASA POWER project, <https://power.larc.nasa.gov/>; CHIRPS rainfall (Climate Hazards Center, UC Santa Barbara).
+- Yields and prices: Bangladesh Bureau of Statistics yearbooks of agricultural statistics (2012, 2016–2020, 2022 editions) and FEWS NET (BBS values; BBS reuse terms unconfirmed); Islam (2026) Mendeley Data doi:10.17632/h94z4ftts2.1 (CC BY 4.0); bd-boro-data-framework. Full list with licences: [docs/data-sources.md](docs/data-sources.md), [docs/price-data.md](docs/price-data.md).
+- Leaf photos: Original Images doi:10.17632/hx6f852hw4.2 and RiceLeafBD doi:10.17632/kx9rx8p2mz.1 (both CC BY 4.0); Caltech-101 (CC BY 4.0) and PlantDoc (CC BY 4.0) for the not-a-rice-leaf check. Photos are not in the repository.
 - Open-source packages: React, React Router, Vite, TypeScript, lucide-react, Geist and Noto Sans Bengali fonts; FastAPI, SQLAlchemy, Alembic, Gymnasium, PyTorch, Stable-Baselines3, sb3-contrib, scikit-learn, LightGBM, XGBoost, pytest.
 - Visual structure follows the team's earlier MeghBhed prototype.
 - Backend design: [docs/backend-design.md](docs/backend-design.md). Backend setup: [backend/README.md](backend/README.md).

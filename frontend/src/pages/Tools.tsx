@@ -91,6 +91,7 @@ export function Planner() {
           <section className="panel"><h2>{t('Load a rotation', 'একটি চক্র আনুন')}</h2><div className="actions">{ROTATIONS.map(r => <button key={r.id} className="btn ghost" onClick={() => change([...r.crops])}>{L(r.name)}</button>)}</div><p className="src">{t('Season windows are simplified. Confirm variety dates with BRRI or BARI.', 'মৌসুমের সময় সরলীকৃত। ব্রি বা বারি থেকে জাতের তারিখ নিশ্চিত করুন।')}</p></section>
         </div>
         <PlotCheck />
+        <Backtest />
       </div>
     </>
   );
@@ -102,8 +103,10 @@ function PlotCheck() {
   const { status, plots } = useApi();
   const sp = serverPlot(plots, PLOTS[plot].name[0]);
   const check = useServer(() => api.check(plan, sp?.id), [plan.join(), sp?.id], 300);
-  const next = useServer(() => api.propose(sp?.id, plan), [plan.join(), sp?.id], 300);
-  if (status !== 'online') return <section className="panel muted-panel"><h2>{t('Check this plan on your plot', 'আপনার জমিতে এই পরিকল্পনা যাচাই')}</h2><p className="src">{status === 'waking' ? t('Waiting for the server…', 'সার্ভারের অপেক্ষা…') : t('Connect to the server to check flood, water and soil for this plot.', 'এই জমির বন্যা, পানি ও মাটি যাচাই করতে সার্ভারে যুক্ত হন।')}</p></section>;
+  const [perYear, setPerYear] = useState(2);
+  const next = useServer(() => api.propose(sp?.id, plan, perYear), [plan.join(), sp?.id, perYear], 300);
+  const firstCrop = next.data?.proposals.find(p => p.crop !== 'fallow')?.crop as CropId | undefined;
+  if (status !== 'online') return <section className="panel muted-panel"><h2>{t('Check this plan on your plot', 'আপনার জমিতে এই পরিকল্পনা যাচাই')}</h2><p className="src">{status === 'waking' ? t('Waiting for the server…', 'সার্ভারের অপেক্ষা…') : t('Connect to the server to check flood, water and soil for this plot.', 'এই জমির বন্যা, পানি ও মাটি যাচাই করতে সার্ভারে যুক্ত হন।')}</p><p className="src">{t('Yield estimate unavailable: the server is not connected.', 'ফলনের অনুমান পাওয়া যাচ্ছে না: সার্ভার যুক্ত নেই।')}</p></section>;
   const crops = check.data?.crops ?? [];
   return (
     <div className="grid2 flush">
@@ -113,13 +116,14 @@ function PlotCheck() {
           <ul className="rule-list">{crops.map((c, i) => (
             <li key={i} className={c.allowed ? 'ok' : 'bad'}>
               <div className="rule-head"><span className="dot" style={{ background: CROPS[c.crop].color }} /><b>{L(CROPS[c.crop].name)}</b><span className={`badge ${c.allowed ? 'ok' : 'bad'}`}>{c.allowed ? t('Allowed', 'অনুমোদিত') : t('Refused', 'বাতিল')}</span></div>
-              <ul>{c.checks.map(k => <li key={k.name} className={k.passed === false ? 'bad' : k.passed ? 'ok' : 'skip'}>{k.passed === false ? <X size={14} aria-hidden /> : k.passed ? <Check size={14} aria-hidden /> : <Minus size={14} aria-hidden />}<span>{L([k.reason_en, k.reason_bn])}</span></li>)}</ul>
+              <ul>{c.checks.map(k => <li key={k.name} className={k.passed === false ? 'bad' : k.passed ? 'ok' : 'skip'}>{k.passed === false ? <X size={14} aria-hidden /> : k.passed ? <Check size={14} aria-hidden /> : <Minus size={14} aria-hidden />}<span>{n(L([k.reason_en, k.reason_bn]))}</span></li>)}</ul>
             </li>))}</ul>
         )}
         <p className="src">{t('Checks: monsoon flood on this land type, rain plus irrigation against the crop’s need, and soil pH from a confirmed report.', 'যাচাই: এই জমিতে বর্ষার বন্যা, ফসলের প্রয়োজনের তুলনায় বৃষ্টি ও সেচ, এবং নিশ্চিত রিপোর্টের মাটির পিএইচ।')}</p>
       </section>
       <section className="panel" aria-busy={next.loading}>
         <h2>{t('What to plant next', 'এরপর কী লাগাবেন')}</h2>
+        <div className="actions" role="group" aria-label={t('Crops per year', 'বছরে কয়টি ফসল')}><span className="src">{t('Crops per year', 'বছরে কয়টি ফসল')}</span>{[1, 2, 3].map(k => <button key={k} type="button" className="btn ghost small" aria-pressed={k === perYear} onClick={() => setPerYear(k)}>{n(k)}</button>)}</div>
         {next.failed ? <Note>{t('The server could not suggest a crop.', 'সার্ভার ফসল প্রস্তাব করতে পারেনি।')}</Note> : !next.data ? <div className="skeleton"><i /><i /><i /></div> : <>
           <ol className="proposals">{next.data.proposals.map((p, i) => (
             <li key={p.crop}><span className="rank-no">{n(i + 1)}</span>
@@ -127,11 +131,46 @@ function PlotCheck() {
               {p.rule_score !== undefined && <span className="mono">{n(p.rule_score)}</span>}
               {p.crop !== 'fallow' && place([...plan, p.crop]) && <button type="button" className="btn ghost small" onClick={() => setPlan([...plan, p.crop as CropId])}><Plus size={14} aria-hidden /> {t('Add', 'যোগ')}</button>}
             </li>))}</ol>
-          {next.data.refused_by_rules.length > 0 && <p className="src">{t('Refused by the rules here:', 'এখানে নিয়মে বাতিল:')} {next.data.refused_by_rules.map(r => L(CROPS[r.crop].name)).join(', ')}</p>}
+          {firstCrop && <YieldEstimate crop={firstCrop} />}
+          {next.data.plan && <><h3>{t('Chosen plan (crop years start 1 July)', 'বাছাই করা পরিকল্পনা (ফসল-বছর শুরু ১ জুলাই)')}</h3>
+            <ul className="plan-years">{[0, 1].map(y => <li key={y}><b>{y ? t('Next crop year', 'পরের ফসল-বছর') : t('Rest of this crop year', 'এই ফসল-বছরের বাকি সময়')}:</b> {next.data!.plan!.filter(s => s.crop !== 'fallow' && Math.floor(s.start_slot / 24) === y).map(s => L(CROPS[s.crop as CropId].name)).join(', ') || t('no more crops', 'আর কোনো ফসল নয়')}</li>)}</ul>
+            {next.data.worst_case !== undefined && next.data.plan_value !== undefined && <p className="src">{t(`Plan total of sample rule scores: ${next.data.plan_value.toFixed(2)} on average; ${next.data.worst_case.toFixed(2)} in the worst of the 23 past years (each plan year may get any past year's rain, CHIRPS 2003–2025).`, `নমুনা নিয়ম-স্কোরের মোট: গড়ে ${n(next.data.plan_value.toFixed(2))}; অতীতের ২৩ বছরের সবচেয়ে খারাপটিতে ${n(next.data.worst_case.toFixed(2))} (প্রতিটি বছরে অতীতের যেকোনো বছরের বৃষ্টি হতে পারে, CHIRPS ২০০৩–২০২৫)।`)}</p>}</>}
+          {next.data.refused_by_rules.length > 0 && <><h3>{t('Refused by the rules here', 'এখানে নিয়মে বাতিল')}</h3><ul className="rule-list">{next.data.refused_by_rules.map(r => <li key={r.crop} className="bad"><div className="rule-head"><span className="dot" style={{ background: CROPS[r.crop].color }} /><b>{L(CROPS[r.crop].name)}</b></div><ul>{r.checks.map(k => <li key={k.name} className="bad"><X size={14} aria-hidden /><span>{n(L([k.reason_en, k.reason_bn]))}</span></li>)}</ul></li>)}</ul></>}
           <p className="src">{next.data.policy === 'exact_search' ? t('Ranked by an exact search over a two-year simulated plan, averaged over past rain years. The rules still decide; results are simulated.', 'অতীতের বৃষ্টির বছরগুলোর গড়ে, দুই বছরের সিমুলেটেড পরিকল্পনার পূর্ণ অনুসন্ধানে সাজানো। সিদ্ধান্ত এখনও নিয়মের; ফলাফল সিমুলেশনের।') : next.data.policy === 'rules_only' ? t('Ranked by the rule engine. RL policies are trained offline and are not on this server yet.', 'নিয়ম ইঞ্জিনে সাজানো। আরএল পলিসি অফলাইনে প্রশিক্ষিত, এখনও এই সার্ভারে নেই।') : t('Proposed by a simulated RL policy; the rules still decide.', 'সিমুলেশনে প্রশিক্ষিত আরএল পলিসির প্রস্তাব; সিদ্ধান্ত নিয়মের।')}</p>
         </>}
       </section>
     </div>
+  );
+}
+
+/** A separate, labelled estimate from the statistical yield model. It never changes a rule score. */
+function YieldEstimate({ crop }: { crop: CropId }) {
+  const { t, L, n } = useApp();
+  const y = useServer(() => api.yieldEstimate('Sunamganj', crop), [crop], 300);
+  if (y.loading && y.data?.crop !== crop) return <p className="src">{t('Loading the yield estimate…', 'ফলনের অনুমান আসছে…')}</p>;
+  if (!y.data) return <p className="src">{t('Yield estimate unavailable right now.', 'এখন ফলনের অনুমান পাওয়া যাচ্ছে না।')}</p>;
+  const d = y.data;
+  return (
+    <div className="estimate">
+      <p><b>{t('Yield estimate', 'ফলনের অনুমান')}</b> · {L(CROPS[d.crop].name)}, {t('Sunamganj', 'সুনামগঞ্জ')}, {t(`${d.target_year} harvest`, `${n(d.target_year)} সালের ফসল`)}: <b>{n(d.estimate.toFixed(2))}</b> {t('t/ha', 'টন/হেক্টর')} ({t('likely range', 'সম্ভাব্য সীমা')} {n(d.low.toFixed(2))}–{n(d.high.toFixed(2))})
+        {d.confidence === 'low' && <span className="badge bad">{t('Low confidence', 'কম নির্ভরযোগ্য')}</span>}</p>
+      <p className="src">{t('Estimate from a statistical model of past district yields, for a normal season. It does not change the rule score.', 'অতীতের জেলাভিত্তিক ফলনের পরিসংখ্যান মডেলের অনুমান, স্বাভাবিক মৌসুমের জন্য। এটি নিয়মের স্কোর বদলায় না।')}</p>
+    </div>
+  );
+}
+
+/** Numbers from docs/backtest.md (main check, 2 crops a year). Shown with the bad news, not only the win. */
+function Backtest() {
+  const { t, n } = useApp();
+  const rows: [string, string, number][] = [['Exact search', 'পূর্ণ অনুসন্ধান', 26570], ['Aman-Boro', 'আমন-বোরো', 23473], ['Best fixed rotation (past data)', 'সেরা স্থির চক্র (অতীতের তথ্য)', 23313], ['Fair greedy', 'ন্যায্য লোভী পদ্ধতি', 23167]];
+  return (
+    <section className="panel">
+      <h2>{t('Backtest on past years', 'অতীতের বছরে পরীক্ষা')}</h2>
+      <p className="src">{t('District averages, before costs. Tk per bigha over two years; 64 districts, 5 two-year periods (2008–09 to 2017–18), Aman, Aus, Boro and wheat, 2 crops a year. Real BBS yields and harvest prices.', 'জেলার গড়, খরচ বাদের আগে। দুই বছরে বিঘাপ্রতি টাকা; ৬৪ জেলা, ৫টি দুই-বছরের সময় (২০০৮–০৯ থেকে ২০১৭–১৮), আমন, আউশ, বোরো ও গম, বছরে ২টি ফসল। বিবিএসের আসল ফলন ও কাটার সময়ের দাম।')}</p>
+      <div className="scroll"><table><thead><tr><th>{t('Method', 'পদ্ধতি')}</th><th>{t('Tk per bigha', 'বিঘাপ্রতি টাকা')}</th></tr></thead>
+        <tbody>{rows.map(([en, bn, v]) => <tr key={en}><th scope="row">{t(en, bn)}</th><td>{n(v.toLocaleString('en-US'))}</td></tr>)}</tbody></table></div>
+      <Note>{t('The search optimises our sample rule scores, not income. Most of its lead comes from fitting one more crop into two years on rain-fed land. With 2020 BBS costs subtracted, it loses to every other method, so this does not show higher profit.', 'অনুসন্ধানটি আয় নয়, আমাদের নমুনা নিয়ম-স্কোর বাড়ায়। এর এগিয়ে থাকার বেশিরভাগ আসে বৃষ্টিনির্ভর জমিতে দুই বছরে একটি ফসল বেশি বসানো থেকে। ২০২০ সালের বিবিএস খরচ বাদ দিলে এটি অন্য সব পদ্ধতির কাছে হারে, তাই এতে বেশি লাভ প্রমাণ হয় না।')}</Note>
+    </section>
   );
 }
 

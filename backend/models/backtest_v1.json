@@ -1,0 +1,1019 @@
+{
+  "version": "backtest_v1",
+  "created": "2026-12-20",
+  "label": "District averages, before costs. Exact search optimises sample rule scores, not income.",
+  "periods": [
+    [
+      "2008-09",
+      "2009-10"
+    ],
+    [
+      "2010-11",
+      "2011-12"
+    ],
+    [
+      "2012-13",
+      "2013-14"
+    ],
+    [
+      "2014-15",
+      "2015-16"
+    ],
+    [
+      "2016-17",
+      "2017-18"
+    ]
+  ],
+  "bigha_ha": 0.1335462619392,
+  "crops": [
+    "aman",
+    "aus",
+    "boro",
+    "wheat"
+  ],
+  "main_mean_price": {
+    "2": {
+      "rows": 2195,
+      "periods": [
+        "2008-09",
+        "2010-11",
+        "2012-13",
+        "2014-15",
+        "2016-17"
+      ],
+      "districts": 64,
+      "mean_tk_per_bigha_2_years": {
+        "exact": 26570,
+        "aman_boro": 23473,
+        "fixed_best": 23313,
+        "greedy": 23167
+      },
+      "exact_vs": {
+        "aman_boro": {
+          "mean_diff": 3092,
+          "ci95_periods": [
+            1766,
+            4007
+          ],
+          "periods_exact_ahead": 5
+        },
+        "fixed_best": {
+          "mean_diff": 3250,
+          "ci95_periods": [
+            1498,
+            4299
+          ],
+          "periods_exact_ahead": 4
+        },
+        "greedy": {
+          "mean_diff": 3399,
+          "ci95_periods": [
+            2216,
+            4203
+          ],
+          "periods_exact_ahead": 5
+        }
+      },
+      "by_farm": {
+        "high, rain-fed": {
+          "exact": 26715,
+          "aman_boro": 19876,
+          "fixed_best": 19988,
+          "greedy": 19896
+        },
+        "high, irrigated": {
+          "exact": 28822,
+          "aman_boro": 28822,
+          "fixed_best": 28260,
+          "greedy": 28822
+        },
+        "medium-high, rain-fed": {
+          "exact": 26715,
+          "aman_boro": 19876,
+          "fixed_best": 19988,
+          "greedy": 19896
+        },
+        "medium-high, irrigated": {
+          "exact": 28822,
+          "aman_boro": 28822,
+          "fixed_best": 28260,
+          "greedy": 28822
+        },
+        "medium-low, rain-fed": {
+          "exact": 26715,
+          "aman_boro": 19876,
+          "fixed_best": 19988,
+          "greedy": 19896
+        },
+        "medium-low, irrigated": {
+          "exact": 28822,
+          "aman_boro": 28822,
+          "fixed_best": 28260,
+          "greedy": 28822
+        },
+        "low, irrigated": {
+          "exact": 18732,
+          "aman_boro": 17863,
+          "fixed_best": 18116,
+          "greedy": 15477
+        }
+      },
+      "rows_where_all_methods_same_plan": 819,
+      "winner": "exact"
+    },
+    "3": {
+      "rows": 2168,
+      "periods": [
+        "2008-09",
+        "2010-11",
+        "2012-13",
+        "2014-15",
+        "2016-17"
+      ],
+      "districts": 64,
+      "mean_tk_per_bigha_2_years": {
+        "exact": 26795,
+        "aman_boro": 23311,
+        "fixed_best": 23492,
+        "greedy": 23001
+      },
+      "exact_vs": {
+        "aman_boro": {
+          "mean_diff": 3471,
+          "ci95_periods": [
+            2904,
+            4007
+          ],
+          "periods_exact_ahead": 5
+        },
+        "fixed_best": {
+          "mean_diff": 3253,
+          "ci95_periods": [
+            1508,
+            4299
+          ],
+          "periods_exact_ahead": 4
+        },
+        "greedy": {
+          "mean_diff": 3786,
+          "ci95_periods": [
+            3368,
+            4203
+          ],
+          "periods_exact_ahead": 5
+        }
+      },
+      "by_farm": {
+        "high, rain-fed": {
+          "exact": 26715,
+          "aman_boro": 19876,
+          "fixed_best": 19988,
+          "greedy": 19896
+        },
+        "high, irrigated": {
+          "exact": 29418,
+          "aman_boro": 28596,
+          "fixed_best": 28827,
+          "greedy": 28596
+        },
+        "medium-high, rain-fed": {
+          "exact": 26715,
+          "aman_boro": 19876,
+          "fixed_best": 19988,
+          "greedy": 19896
+        },
+        "medium-high, irrigated": {
+          "exact": 29418,
+          "aman_boro": 28596,
+          "fixed_best": 28827,
+          "greedy": 28596
+        },
+        "medium-low, rain-fed": {
+          "exact": 26715,
+          "aman_boro": 19876,
+          "fixed_best": 19988,
+          "greedy": 19896
+        },
+        "medium-low, irrigated": {
+          "exact": 29418,
+          "aman_boro": 28596,
+          "fixed_best": 28827,
+          "greedy": 28596
+        },
+        "low, irrigated": {
+          "exact": 18732,
+          "aman_boro": 17863,
+          "fixed_best": 18116,
+          "greedy": 15477
+        }
+      },
+      "rows_where_all_methods_same_plan": 633,
+      "winner": "exact"
+    }
+  },
+  "sensitivity_low_price": {
+    "2": {
+      "rows": 2195,
+      "periods": [
+        "2008-09",
+        "2010-11",
+        "2012-13",
+        "2014-15",
+        "2016-17"
+      ],
+      "districts": 64,
+      "mean_tk_per_bigha_2_years": {
+        "exact": 25226,
+        "aman_boro": 22278,
+        "fixed_best": 22094,
+        "greedy": 22025
+      },
+      "exact_vs": {
+        "aman_boro": {
+          "mean_diff": 2943,
+          "ci95_periods": [
+            1721,
+            3797
+          ],
+          "periods_exact_ahead": 5
+        },
+        "fixed_best": {
+          "mean_diff": 3125,
+          "ci95_periods": [
+            1484,
+            4121
+          ],
+          "periods_exact_ahead": 4
+        },
+        "greedy": {
+          "mean_diff": 3197,
+          "ci95_periods": [
+            2114,
+            3937
+          ],
+          "periods_exact_ahead": 5
+        }
+      },
+      "by_farm": {
+        "high, rain-fed": {
+          "exact": 25340,
+          "aman_boro": 18867,
+          "fixed_best": 18976,
+          "greedy": 18882
+        },
+        "high, irrigated": {
+          "exact": 27360,
+          "aman_boro": 27360,
+          "fixed_best": 26725,
+          "greedy": 27360
+        },
+        "medium-high, rain-fed": {
+          "exact": 25340,
+          "aman_boro": 18867,
+          "fixed_best": 18976,
+          "greedy": 18882
+        },
+        "medium-high, irrigated": {
+          "exact": 27360,
+          "aman_boro": 27360,
+          "fixed_best": 26725,
+          "greedy": 27360
+        },
+        "medium-low, rain-fed": {
+          "exact": 25340,
+          "aman_boro": 18867,
+          "fixed_best": 18976,
+          "greedy": 18882
+        },
+        "medium-low, irrigated": {
+          "exact": 27360,
+          "aman_boro": 27360,
+          "fixed_best": 26725,
+          "greedy": 27360
+        },
+        "low, irrigated": {
+          "exact": 17871,
+          "aman_boro": 16922,
+          "fixed_best": 17249,
+          "greedy": 14955
+        }
+      },
+      "rows_where_all_methods_same_plan": 768,
+      "winner": "exact"
+    },
+    "3": {
+      "rows": 2168,
+      "periods": [
+        "2008-09",
+        "2010-11",
+        "2012-13",
+        "2014-15",
+        "2016-17"
+      ],
+      "districts": 64,
+      "mean_tk_per_bigha_2_years": {
+        "exact": 25493,
+        "aman_boro": 22127,
+        "fixed_best": 22345,
+        "greedy": 21871
+      },
+      "exact_vs": {
+        "aman_boro": {
+          "mean_diff": 3357,
+          "ci95_periods": [
+            2917,
+            3797
+          ],
+          "periods_exact_ahead": 5
+        },
+        "fixed_best": {
+          "mean_diff": 3100,
+          "ci95_periods": [
+            1409,
+            4121
+          ],
+          "periods_exact_ahead": 4
+        },
+        "greedy": {
+          "mean_diff": 3618,
+          "ci95_periods": [
+            3269,
+            3937
+          ],
+          "periods_exact_ahead": 5
+        }
+      },
+      "by_farm": {
+        "high, rain-fed": {
+          "exact": 25340,
+          "aman_boro": 18867,
+          "fixed_best": 18976,
+          "greedy": 18882
+        },
+        "high, irrigated": {
+          "exact": 28051,
+          "aman_boro": 27154,
+          "fixed_best": 27450,
+          "greedy": 27154
+        },
+        "medium-high, rain-fed": {
+          "exact": 25340,
+          "aman_boro": 18867,
+          "fixed_best": 18976,
+          "greedy": 18882
+        },
+        "medium-high, irrigated": {
+          "exact": 28051,
+          "aman_boro": 27154,
+          "fixed_best": 27450,
+          "greedy": 27154
+        },
+        "medium-low, rain-fed": {
+          "exact": 25340,
+          "aman_boro": 18867,
+          "fixed_best": 18976,
+          "greedy": 18882
+        },
+        "medium-low, irrigated": {
+          "exact": 28051,
+          "aman_boro": 27154,
+          "fixed_best": 27450,
+          "greedy": 27154
+        },
+        "low, irrigated": {
+          "exact": 17871,
+          "aman_boro": 16922,
+          "fixed_best": 17249,
+          "greedy": 14955
+        }
+      },
+      "rows_where_all_methods_same_plan": 597,
+      "winner": "exact"
+    }
+  },
+  "sensitivity_high_price": {
+    "2": {
+      "rows": 2195,
+      "periods": [
+        "2008-09",
+        "2010-11",
+        "2012-13",
+        "2014-15",
+        "2016-17"
+      ],
+      "districts": 64,
+      "mean_tk_per_bigha_2_years": {
+        "exact": 27892,
+        "aman_boro": 24668,
+        "fixed_best": 24567,
+        "greedy": 24294
+      },
+      "exact_vs": {
+        "aman_boro": {
+          "mean_diff": 3218,
+          "ci95_periods": [
+            1745,
+            4217
+          ],
+          "periods_exact_ahead": 5
+        },
+        "fixed_best": {
+          "mean_diff": 3318,
+          "ci95_periods": [
+            1505,
+            4381
+          ],
+          "periods_exact_ahead": 4
+        },
+        "greedy": {
+          "mean_diff": 3593,
+          "ci95_periods": [
+            2296,
+            4469
+          ],
+          "periods_exact_ahead": 5
+        }
+      },
+      "by_farm": {
+        "high, rain-fed": {
+          "exact": 28050,
+          "aman_boro": 20884,
+          "fixed_best": 20995,
+          "greedy": 20871
+        },
+        "high, irrigated": {
+          "exact": 30283,
+          "aman_boro": 30283,
+          "fixed_best": 29859,
+          "greedy": 30283
+        },
+        "medium-high, rain-fed": {
+          "exact": 28050,
+          "aman_boro": 20884,
+          "fixed_best": 20995,
+          "greedy": 20871
+        },
+        "medium-high, irrigated": {
+          "exact": 30283,
+          "aman_boro": 30283,
+          "fixed_best": 29859,
+          "greedy": 30283
+        },
+        "medium-low, rain-fed": {
+          "exact": 28050,
+          "aman_boro": 20884,
+          "fixed_best": 20995,
+          "greedy": 20871
+        },
+        "medium-low, irrigated": {
+          "exact": 30283,
+          "aman_boro": 30283,
+          "fixed_best": 29859,
+          "greedy": 30283
+        },
+        "low, irrigated": {
+          "exact": 19557,
+          "aman_boro": 18803,
+          "fixed_best": 19059,
+          "greedy": 16015
+        }
+      },
+      "rows_where_all_methods_same_plan": 861,
+      "winner": "exact"
+    },
+    "3": {
+      "rows": 2168,
+      "periods": [
+        "2008-09",
+        "2010-11",
+        "2012-13",
+        "2014-15",
+        "2016-17"
+      ],
+      "districts": 64,
+      "mean_tk_per_bigha_2_years": {
+        "exact": 28061,
+        "aman_boro": 24495,
+        "fixed_best": 24694,
+        "greedy": 24116
+      },
+      "exact_vs": {
+        "aman_boro": {
+          "mean_diff": 3546,
+          "ci95_periods": [
+            2727,
+            4217
+          ],
+          "periods_exact_ahead": 5
+        },
+        "fixed_best": {
+          "mean_diff": 3315,
+          "ci95_periods": [
+            1496,
+            4381
+          ],
+          "periods_exact_ahead": 4
+        },
+        "greedy": {
+          "mean_diff": 3930,
+          "ci95_periods": [
+            3308,
+            4469
+          ],
+          "periods_exact_ahead": 5
+        }
+      },
+      "by_farm": {
+        "high, rain-fed": {
+          "exact": 28050,
+          "aman_boro": 20884,
+          "fixed_best": 20995,
+          "greedy": 20871
+        },
+        "high, irrigated": {
+          "exact": 30750,
+          "aman_boro": 30039,
+          "fixed_best": 30312,
+          "greedy": 30039
+        },
+        "medium-high, rain-fed": {
+          "exact": 28050,
+          "aman_boro": 20884,
+          "fixed_best": 20995,
+          "greedy": 20871
+        },
+        "medium-high, irrigated": {
+          "exact": 30750,
+          "aman_boro": 30039,
+          "fixed_best": 30312,
+          "greedy": 30039
+        },
+        "medium-low, rain-fed": {
+          "exact": 28050,
+          "aman_boro": 20884,
+          "fixed_best": 20995,
+          "greedy": 20871
+        },
+        "medium-low, irrigated": {
+          "exact": 30750,
+          "aman_boro": 30039,
+          "fixed_best": 30312,
+          "greedy": 30039
+        },
+        "low, irrigated": {
+          "exact": 19557,
+          "aman_boro": 18803,
+          "fixed_best": 19059,
+          "greedy": 16015
+        }
+      },
+      "rows_where_all_methods_same_plan": 672,
+      "winner": "exact"
+    }
+  },
+  "cost_check_2020_costs": {
+    "2": {
+      "rows": 2144,
+      "periods": [
+        "2008-09",
+        "2010-11",
+        "2012-13",
+        "2014-15",
+        "2016-17"
+      ],
+      "districts": 64,
+      "mean_tk_per_bigha_2_years": {
+        "exact": -15387,
+        "aman_boro": -13467,
+        "fixed_best": -4304,
+        "greedy": -13419
+      },
+      "exact_vs": {
+        "aman_boro": {
+          "mean_diff": -1918,
+          "ci95_periods": [
+            -2296,
+            -1593
+          ],
+          "periods_exact_ahead": 0
+        },
+        "fixed_best": {
+          "mean_diff": -11047,
+          "ci95_periods": [
+            -12741,
+            -8771
+          ],
+          "periods_exact_ahead": 0
+        },
+        "greedy": {
+          "mean_diff": -1951,
+          "ci95_periods": [
+            -2718,
+            -889
+          ],
+          "periods_exact_ahead": 1
+        }
+      },
+      "by_farm": {
+        "high, rain-fed": {
+          "exact": -16847,
+          "aman_boro": -12617,
+          "fixed_best": -8362,
+          "greedy": -13421
+        },
+        "high, irrigated": {
+          "exact": -16334,
+          "aman_boro": -16334,
+          "fixed_best": -1117,
+          "greedy": -16334
+        },
+        "medium-high, rain-fed": {
+          "exact": -16847,
+          "aman_boro": -12617,
+          "fixed_best": -8362,
+          "greedy": -13421
+        },
+        "medium-high, irrigated": {
+          "exact": -16334,
+          "aman_boro": -16334,
+          "fixed_best": -1117,
+          "greedy": -16334
+        },
+        "medium-low, rain-fed": {
+          "exact": -16847,
+          "aman_boro": -12617,
+          "fixed_best": -8362,
+          "greedy": -13421
+        },
+        "medium-low, irrigated": {
+          "exact": -16334,
+          "aman_boro": -16334,
+          "fixed_best": -1117,
+          "greedy": -16334
+        },
+        "low, irrigated": {
+          "exact": -7546,
+          "aman_boro": -7306,
+          "fixed_best": -770,
+          "greedy": -4274
+        }
+      },
+      "rows_where_all_methods_same_plan": 0,
+      "winner": "fixed_best"
+    },
+    "3": {
+      "rows": 2135,
+      "periods": [
+        "2008-09",
+        "2010-11",
+        "2012-13",
+        "2014-15",
+        "2016-17"
+      ],
+      "districts": 64,
+      "mean_tk_per_bigha_2_years": {
+        "exact": -15480,
+        "aman_boro": -13455,
+        "fixed_best": -4312,
+        "greedy": -13407
+      },
+      "exact_vs": {
+        "aman_boro": {
+          "mean_diff": -2028,
+          "ci95_periods": [
+            -2459,
+            -1596
+          ],
+          "periods_exact_ahead": 0
+        },
+        "fixed_best": {
+          "mean_diff": -11118,
+          "ci95_periods": [
+            -12741,
+            -8982
+          ],
+          "periods_exact_ahead": 0
+        },
+        "greedy": {
+          "mean_diff": -2052,
+          "ci95_periods": [
+            -2718,
+            -1193
+          ],
+          "periods_exact_ahead": 0
+        }
+      },
+      "by_farm": {
+        "high, rain-fed": {
+          "exact": -16847,
+          "aman_boro": -12617,
+          "fixed_best": -8362,
+          "greedy": -13421
+        },
+        "high, irrigated": {
+          "exact": -16567,
+          "aman_boro": -16335,
+          "fixed_best": -1103,
+          "greedy": -16335
+        },
+        "medium-high, rain-fed": {
+          "exact": -16847,
+          "aman_boro": -12617,
+          "fixed_best": -8362,
+          "greedy": -13421
+        },
+        "medium-high, irrigated": {
+          "exact": -16567,
+          "aman_boro": -16335,
+          "fixed_best": -1103,
+          "greedy": -16335
+        },
+        "medium-low, rain-fed": {
+          "exact": -16847,
+          "aman_boro": -12617,
+          "fixed_best": -8362,
+          "greedy": -13421
+        },
+        "medium-low, irrigated": {
+          "exact": -16567,
+          "aman_boro": -16335,
+          "fixed_best": -1103,
+          "greedy": -16335
+        },
+        "low, irrigated": {
+          "exact": -7546,
+          "aman_boro": -7306,
+          "fixed_best": -770,
+          "greedy": -4274
+        }
+      },
+      "rows_where_all_methods_same_plan": 0,
+      "winner": "fixed_best"
+    }
+  },
+  "mustard_check": {
+    "harvest_year_shift_+0": {
+      "2": {
+        "rows": 729,
+        "periods": [
+          "2014-15",
+          "2016-17"
+        ],
+        "districts": 61,
+        "mean_tk_per_bigha_2_years": {
+          "exact": 25914,
+          "aman_boro": 25966,
+          "fixed_best": 32550,
+          "greedy": 23307
+        },
+        "exact_vs": {
+          "aman_boro": {
+            "mean_diff": -210,
+            "ci95_periods": [
+              -1840,
+              1420
+            ],
+            "periods_exact_ahead": 1
+          },
+          "fixed_best": {
+            "mean_diff": -6722,
+            "ci95_periods": [
+              -7607,
+              -5837
+            ],
+            "periods_exact_ahead": 0
+          },
+          "greedy": {
+            "mean_diff": 2628,
+            "ci95_periods": [
+              2411,
+              2846
+            ],
+            "periods_exact_ahead": 2
+          }
+        },
+        "by_farm": {
+          "high, rain-fed": {
+            "exact": 24808,
+            "aman_boro": 22111,
+            "fixed_best": 32402,
+            "greedy": 18716
+          },
+          "high, irrigated": {
+            "exact": 24808,
+            "aman_boro": 31900,
+            "fixed_best": 32770,
+            "greedy": 24808
+          },
+          "medium-high, rain-fed": {
+            "exact": 24808,
+            "aman_boro": 22111,
+            "fixed_best": 32402,
+            "greedy": 18716
+          },
+          "medium-high, irrigated": {
+            "exact": 24808,
+            "aman_boro": 31900,
+            "fixed_best": 32770,
+            "greedy": 24808
+          },
+          "medium-low, rain-fed": {
+            "exact": 24808,
+            "aman_boro": 22111,
+            "fixed_best": 32402,
+            "greedy": 18716
+          },
+          "medium-low, irrigated": {
+            "exact": 24808,
+            "aman_boro": 31900,
+            "fixed_best": 32770,
+            "greedy": 24808
+          },
+          "low, irrigated": {
+            "exact": 32491,
+            "aman_boro": 19789,
+            "fixed_best": 32338,
+            "greedy": 32491
+          }
+        },
+        "rows_where_all_methods_same_plan": 0,
+        "winner": "fixed_best"
+      }
+    },
+    "harvest_year_shift_-1": {
+      "2": {
+        "rows": 421,
+        "periods": [
+          "2014-15"
+        ],
+        "districts": 61,
+        "mean_tk_per_bigha_2_years": {
+          "exact": 23371,
+          "aman_boro": 21845,
+          "fixed_best": 29451,
+          "greedy": 20967
+        },
+        "exact_vs": {
+          "aman_boro": {
+            "mean_diff": 1527,
+            "ci95_periods": [
+              1527,
+              1527
+            ],
+            "periods_exact_ahead": 1
+          },
+          "fixed_best": {
+            "mean_diff": -6080,
+            "ci95_periods": [
+              -6080,
+              -6080
+            ],
+            "periods_exact_ahead": 0
+          },
+          "greedy": {
+            "mean_diff": 2405,
+            "ci95_periods": [
+              2405,
+              2405
+            ],
+            "periods_exact_ahead": 1
+          }
+        },
+        "by_farm": {
+          "high, rain-fed": {
+            "exact": 22366,
+            "aman_boro": 18049,
+            "fixed_best": 29317,
+            "greedy": 16742
+          },
+          "high, irrigated": {
+            "exact": 22366,
+            "aman_boro": 27248,
+            "fixed_best": 29635,
+            "greedy": 22366
+          },
+          "medium-high, rain-fed": {
+            "exact": 22366,
+            "aman_boro": 18049,
+            "fixed_best": 29317,
+            "greedy": 16742
+          },
+          "medium-high, irrigated": {
+            "exact": 22366,
+            "aman_boro": 27248,
+            "fixed_best": 29635,
+            "greedy": 22366
+          },
+          "medium-low, rain-fed": {
+            "exact": 22366,
+            "aman_boro": 18049,
+            "fixed_best": 29317,
+            "greedy": 16742
+          },
+          "medium-low, irrigated": {
+            "exact": 22366,
+            "aman_boro": 27248,
+            "fixed_best": 29635,
+            "greedy": 22366
+          },
+          "low, irrigated": {
+            "exact": 29303,
+            "aman_boro": 17100,
+            "fixed_best": 29303,
+            "greedy": 29303
+          }
+        },
+        "rows_where_all_methods_same_plan": 0,
+        "winner": "fixed_best"
+      }
+    },
+    "harvest_year_shift_+1": {
+      "2": {
+        "rows": 820,
+        "periods": [
+          "2014-15",
+          "2016-17"
+        ],
+        "districts": 62,
+        "mean_tk_per_bigha_2_years": {
+          "exact": 25829,
+          "aman_boro": 26444,
+          "fixed_best": 29180,
+          "greedy": 23188
+        },
+        "exact_vs": {
+          "aman_boro": {
+            "mean_diff": -577,
+            "ci95_periods": [
+              -2143,
+              990
+            ],
+            "periods_exact_ahead": 1
+          },
+          "fixed_best": {
+            "mean_diff": -3247,
+            "ci95_periods": [
+              -7498,
+              1005
+            ],
+            "periods_exact_ahead": 1
+          },
+          "greedy": {
+            "mean_diff": 2637,
+            "ci95_periods": [
+              2420,
+              2854
+            ],
+            "periods_exact_ahead": 2
+          }
+        },
+        "by_farm": {
+          "high, rain-fed": {
+            "exact": 24725,
+            "aman_boro": 22602,
+            "fixed_best": 27121,
+            "greedy": 18553
+          },
+          "high, irrigated": {
+            "exact": 24725,
+            "aman_boro": 32435,
+            "fixed_best": 32126,
+            "greedy": 24725
+          },
+          "medium-high, rain-fed": {
+            "exact": 24725,
+            "aman_boro": 22602,
+            "fixed_best": 27121,
+            "greedy": 18553
+          },
+          "medium-high, irrigated": {
+            "exact": 24725,
+            "aman_boro": 32435,
+            "fixed_best": 32126,
+            "greedy": 24725
+          },
+          "medium-low, rain-fed": {
+            "exact": 24725,
+            "aman_boro": 22602,
+            "fixed_best": 27121,
+            "greedy": 18553
+          },
+          "medium-low, irrigated": {
+            "exact": 24725,
+            "aman_boro": 32435,
+            "fixed_best": 32126,
+            "greedy": 24725
+          },
+          "low, irrigated": {
+            "exact": 32401,
+            "aman_boro": 20051,
+            "fixed_best": 26540,
+            "greedy": 32401
+          }
+        },
+        "rows_where_all_methods_same_plan": 0,
+        "winner": "fixed_best"
+      }
+    }
+  }
+}

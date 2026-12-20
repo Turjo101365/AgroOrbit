@@ -187,14 +187,14 @@ def baselines(classes, tr, va, te=None, ext=None) -> dict:
     return out
 
 
-def export_onnx(net: nn.Module, arrays: np.ndarray) -> float:
+def export_onnx(net: nn.Module, arrays: np.ndarray, path: Path = lm.MODEL_ONNX) -> float:
     import onnxruntime as ort
 
     net.eval()
-    torch.onnx.export(net, (torch.from_numpy(arrays[:1]),), str(lm.MODEL_ONNX), input_names=["image"],
+    torch.onnx.export(net, (torch.from_numpy(arrays[:1]),), str(path), input_names=["image"],
                       output_names=["logits"], dynamic_axes={"image": {0: "n"}, "logits": {0: "n"}},
                       opset_version=17, dynamo=False)
-    sess = ort.InferenceSession(str(lm.MODEL_ONNX), providers=["CPUExecutionProvider"])
+    sess = ort.InferenceSession(str(path), providers=["CPUExecutionProvider"])
     p_onnx = lm.softmax(sess.run(None, {"image": arrays})[0])
     return float(np.abs(p_onnx - probs_of(net, arrays)).max())
 

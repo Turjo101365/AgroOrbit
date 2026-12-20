@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="300" viewBox="0 0 640 300" font-family="sans-serif" font-size="12">
+<title>Mean income before costs per method (Tk per bigha over 2 years, district averages)</title>
+<text x="10" y="18" font-size="13">Mean income before costs, Tk per bigha over 2 years (district averages)</text>
+<text x="10" y="62">Exact search</text>
+<rect x="170" y="40" width="387" height="18" fill="#2f6f4f"/>
+<text x="563" y="54">26,570 (2/yr)</text>
+<rect x="170" y="62" width="390" height="18" fill="#9cc5a1"/>
+<text x="566" y="76">26,795 (3/yr)</text>
+<text x="10" y="118">Aman-Boro</text>
+<rect x="170" y="96" width="342" height="18" fill="#2f6f4f"/>
+<text x="518" y="110">23,473 (2/yr)</text>
+<rect x="170" y="118" width="339" height="18" fill="#9cc5a1"/>
+<text x="515" y="132">23,311 (3/yr)</text>
+<text x="10" y="174">Best fixed (past data)</text>
+<rect x="170" y="152" width="339" height="18" fill="#2f6f4f"/>
+<text x="515" y="166">23,313 (2/yr)</text>
+<rect x="170" y="174" width="342" height="18" fill="#9cc5a1"/>
+<text x="518" y="188">23,492 (3/yr)</text>
+<text x="10" y="230">Fair greedy</text>
+<rect x="170" y="208" width="337" height="18" fill="#2f6f4f"/>
+<text x="513" y="222">23,167 (2/yr)</text>
+<rect x="170" y="230" width="335" height="18" fill="#9cc5a1"/>
+<text x="511" y="244">23,001 (3/yr)</text>
+<rect x="170" y="278" width="12" height="12" fill="#2f6f4f"/>
+<text x="186" y="288">up to 2 crops a year</text>
+<rect x="340" y="278" width="12" height="12" fill="#9cc5a1"/>
+<text x="356" y="288">up to 3 crops a year</text>
+</svg>
