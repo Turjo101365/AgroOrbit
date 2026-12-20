@@ -125,7 +125,7 @@ function Forecast() {
   if (!f) return <section className="panel">{head}<p className="leaf-warn" role="alert">{t('Forecast unavailable.', 'পূর্বাভাস পাওয়া যাচ্ছে না।')}</p><button type="button" className="btn ghost" onClick={() => load(true)}><RotateCw size={16} aria-hidden /> {t('Try again', 'আবার চেষ্টা করুন')}</button></section>;
   const heavy = heavyDays(f.days);
   const names = heavy.map(d => weekday(d.date, lang)).join(', ');
-  const when = new Date(f.at).toLocaleString(lang === 'bn' ? 'bn-BD' : 'en-GB', { timeZone: 'Asia/Dhaka', hour: 'numeric', minute: '2-digit', day: 'numeric', month: 'short' });
+  const when = new Date(f.at).toLocaleString(lang === 'bn' ? 'bn-BD' : 'en-GB', { timeZone: 'Asia/Dhaka', hour: '2-digit', minute: '2-digit', hourCycle: 'h23', day: 'numeric', month: 'short' });
   return (
     <section className="panel">
       {head}
