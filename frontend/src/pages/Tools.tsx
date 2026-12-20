@@ -289,13 +289,14 @@ const CHECK_NAMES: Record<string, [string, string]> = {
 function Reply({ m }: { m: Message }) {
   const { t } = useApp();
   if (!m.live) return <p className="msg app">{m.text}{m.fallback && <small className="msg-note">{t('The server did not answer, so this is the built-in reply.', 'সার্ভার উত্তর দেয়নি, তাই এটি ভেতরের উত্তর।')}</small>}</p>;
+  const say = (en: string, bn: string) => (m.live!.language === 'bn' ? bn : en); // the answer's language, not the page's
   return (
-    <div className="msg app live">
+    <div className="msg app live" lang={m.live.language}>
       <p>{m.text}</p>
-      {m.live.sources.length > 0 && <ul className="chips" aria-label={t('Sources', 'উৎস')}>{m.live.sources.map(s => <li key={s.name}>{s.url ? <a href={s.url} target="_blank" rel="noreferrer"><BookOpen size={13} aria-hidden /> {s.name}</a> : <span><BookOpen size={13} aria-hidden /> {s.name}</span>}</li>)}</ul>}
+      {m.live.sources.length > 0 && <ul className="chips" aria-label={say('Sources', 'উৎস')}>{m.live.sources.map(s => <li key={s.name}>{s.url ? <a href={s.url} target="_blank" rel="noreferrer"><BookOpen size={13} aria-hidden /> {s.name}</a> : <span><BookOpen size={13} aria-hidden /> {s.name}</span>}</li>)}</ul>}
       <ul className="checks-row">
-        {m.live.checks.map(c => <li key={c.name} className={c.passed ? 'ok' : 'bad'}>{c.passed ? <Check size={13} aria-hidden /> : <X size={13} aria-hidden />} {t(...(CHECK_NAMES[c.name] ?? [c.name, c.name]))}</li>)}
-        <li className="by">{m.live.model ? t('Written by Nemotron', 'নেমোট্রন লিখেছে') : t('Written by the rule engine template', 'নিয়ম ইঞ্জিনের ছাঁচে লেখা')}</li>
+        {m.live.checks.map(c => <li key={c.name} className={c.passed ? 'ok' : 'bad'}>{c.passed ? <Check size={13} aria-hidden /> : <X size={13} aria-hidden />} {say(...(CHECK_NAMES[c.name] ?? [c.name, c.name]))}</li>)}
+        <li className="by">{m.live.model ? say('Written by Nemotron', 'নেমোট্রন লিখেছে') : say('Written by the rule engine template', 'নিয়ম ইঞ্জিনের ছাঁচে লেখা')}</li>
       </ul>
     </div>
   );
@@ -316,7 +317,7 @@ export function Ask() {
       try {
         const r = await api.ask(q, weights, lang, serverPlot(plots, PLOTS[plot].name[0])?.id);
         const last = r.checks[r.checks.length - 1]?.results ?? [];
-        reply = { from: 'app', text: r.answer, live: { sources: r.sources, checks: last.map(c => ({ name: c.name, passed: c.passed })), model: r.used_llm } };
+        reply = { from: 'app', text: r.answer, live: { sources: r.sources, checks: last.map(c => ({ name: c.name, passed: c.passed })), model: r.used_llm, language: r.language } };
       } catch {
         reply = { from: 'app', text: answer(q, weights), fallback: true };
       }
