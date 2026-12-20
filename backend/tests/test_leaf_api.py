@@ -125,3 +125,35 @@ def test_leaf_blights_flagged_as_confusable(client, monkeypatch):
             assert body["confusion"] == {"en": LEAF_TEXT["confusion_blight"], "bn": LEAF_TEXT["confusion_blight_bn"]}
         else:
             assert "confusion" not in body
+
+
+def test_not_a_rice_leaf_gets_its_own_advice_and_no_disease_text(client, monkeypatch):
+    from app.api.ai import LEAF_TEXT
+    meta = {"version": "test", "classes": ["Brown Spot", "Not a Rice Leaf", "Sheath Blight"], "threshold": 0.5,
+            "status": "ship"}
+    monkeypatch.setattr(lm, "load", lambda: (FakeSession([0.0, 5.0, 0.0]), meta))
+    body = client.post("/health/leaf", files={"photo": ("leaf.png", png(), "image/png")}).json()
+    assert body["label"] == "Not a Rice Leaf" and body["advice"] == LEAF_TEXT["advice_not_rice"]
+    assert "confusion" not in body and "warning" not in body
+
+
+def test_blight_message_kept_when_the_model_ships(client, monkeypatch):
+    """Sheath blight has no field test photos, so the message stays whatever the score (docs/leaf-model.md)."""
+    meta = {"version": "test", "classes": ["Bacterial Leaf Blight", "Brown Spot"], "threshold": 0.5, "status": "ship"}
+    monkeypatch.setattr(lm, "load", lambda: (FakeSession([5.0, 0.0]), meta))
+    assert "confusion" in client.post("/health/leaf", files={"photo": ("leaf.png", png(), "image/png")}).json()
+
+
+def test_broken_model_file_gives_503_not_500(client, monkeypatch, tmp_path):
+    """onnxruntime raises its own errors (NoSuchFile, InvalidProtobuf) for a missing or corrupt model."""
+    meta = tmp_path / "m.json"
+    meta.write_text('{"version": "x", "classes": ["a"], "threshold": 0.5, "status": "ship"}', encoding="utf-8")
+    bad = tmp_path / "m.onnx"
+    bad.write_bytes(b"version https://git-lfs.github.com/spec/v1\n")  # a pointer file, not a model
+    for onnx in (bad, tmp_path / "missing.onnx"):
+        monkeypatch.setattr(lm, "MODEL_JSON", meta)
+        monkeypatch.setattr(lm, "MODEL_ONNX", onnx)
+        lm.load.cache_clear()
+        r = client.post("/health/leaf", files={"photo": ("leaf.png", png(), "image/png")})
+        assert r.status_code == 503
+    lm.load.cache_clear()

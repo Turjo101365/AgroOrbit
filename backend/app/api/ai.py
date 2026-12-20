@@ -99,19 +99,21 @@ def ml_yield_metrics():
 
 # Every sentence /health/leaf can return. No free text and no amounts, so it can never suggest a pesticide dose.
 LEAF_TEXT = {
-    "scope": "Rice leaves only. Other plants or photos are not recognised and may still get a disease name.",
+    "scope": "Rice leaves only. Other plants and objects are usually answered \"not a rice leaf\" or \"not sure\", but not always.",
     "advice_disease": "This is a photo estimate, not a diagnosis. Confirm with your local agriculture officer "
                       "before treating the crop.",
     "advice_healthy": "The leaf looks healthy in this photo. If other plants show spots or yellowing, ask your "
                       "local agriculture officer.",
     "advice_not_sure": "The model is not sure. Take a clear daylight photo of one rice leaf, or show the plant to "
                        "your local agriculture officer.",
+    "advice_not_rice": "This does not look like a rice leaf. Take a clear daylight photo of one rice leaf.",
     "warning_experimental": "Experimental model: it has not met AgroOrbit's accuracy marks. Do not rely on it alone.",
     # Added after the v1 test run (docs/leaf-model.md section 7): it confused these two on field photos.
     "confusion_blight": "Sheath blight or bacterial leaf blight: this model cannot tell them apart.",
     "confusion_blight_bn": "খোলপোড়া নাকি ব্যাকটেরিয়াজনিত পাতা পোড়া: এই মডেল দুটিকে আলাদা করতে পারে না।",
 }
 HEALTHY = "Healthy Rice Leaf"
+NOT_RICE = "Not a Rice Leaf"
 BLIGHTS = {"Sheath Blight", "Bacterial Leaf Blight"}
 
 
@@ -132,7 +134,7 @@ async def health_leaf(photo: UploadFile = File(...)):
         raise HTTPException(422, "Photo could not be read as an image")
     status = "ship" if meta.get("status") == "ship" else "experimental"
     advice = ("advice_not_sure" if out["not_sure"] else "advice_healthy" if out["label"] == HEALTHY
-              else "advice_disease")
+              else "advice_not_rice" if out["label"] == NOT_RICE else "advice_disease")
     body = {**out, "scope": LEAF_TEXT["scope"], "advice": LEAF_TEXT[advice],
             "model": {"version": meta["version"], "status": status}}
     if status == "experimental":

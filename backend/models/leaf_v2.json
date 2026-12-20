@@ -1,0 +1,37 @@
+{
+  "version": "leaf_v2",
+  "created": "2026-12-20",
+  "classes": [
+    "Bacterial Leaf Blight",
+    "Brown Spot",
+    "Healthy Rice Leaf",
+    "Leaf Blast",
+    "Leaf scald",
+    "Narrow Brown Leaf Spot",
+    "Not a Rice Leaf",
+    "Rice Hispa",
+    "Sheath Blight",
+    "Tungro Virus"
+  ],
+  "threshold": 0.7396,
+  "threshold_rule": "lowest top probability that answers 'not sure' for 80% of the threshold-only non-rice photos, if it keeps at least 80% of correct validation answers and is not below the keep-95% rice threshold; otherwise the keep-95% rice threshold (see docs/leaf-model.md); v2: an answer 'not a rice leaf' counts as caught",
+  "input": {
+    "resize_shorter_side": 256,
+    "center_crop": 224,
+    "mean": [
+      0.48500001430511475,
+      0.4560000002384186,
+      0.4059999883174896
+    ],
+    "std": [
+      0.2290000021457672,
+      0.2240000069141388,
+      0.22499999403953552
+    ]
+  },
+  "architecture": "MobileNetV3-Large, ImageNet weights (torchvision IMAGENET1K_V2), fully fine-tuned",
+  "training_data": "Original Images + 60 % of RiceLeafBD + Caltech-101 and PlantDoc (non-rice); see models/leaf_data_v2.json",
+  "scope": "Rice leaves. Other plants and objects are answered 'not a rice leaf' or 'not sure' when the model notices; it does not always.",
+  "status": "ship",
+  "status_reason": "Met every Ship mark in docs/leaf-model.md section 8 on the one final test (models/leaf_eval_v2.json). Field performance is unknown for sheath blight, leaf blast, leaf scald, rice hispa and narrow brown leaf spot."
+}

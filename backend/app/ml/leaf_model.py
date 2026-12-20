@@ -13,8 +13,8 @@ from pathlib import Path
 import numpy as np
 
 MODELS = Path(__file__).resolve().parents[2] / "models"
-MODEL_JSON = MODELS / "leaf_v1.json"
-MODEL_ONNX = MODELS / "leaf_v1.onnx"
+MODEL_JSON = MODELS / "leaf_v2.json"  # v1 files stay in models/ for rollback
+MODEL_ONNX = MODELS / "leaf_v2.onnx"
 RESIZE, CROP = 256, 224
 MEAN = np.array([0.485, 0.456, 0.406], np.float32)  # ImageNet, as the pretrained weights expect
 STD = np.array([0.229, 0.224, 0.225], np.float32)
@@ -167,7 +167,10 @@ def load() -> tuple:
     meta = json.loads(MODEL_JSON.read_text(encoding="utf-8"))
     opts = ort.SessionOptions()
     opts.intra_op_num_threads = 1  # small free-tier instance
-    sess = ort.InferenceSession(str(MODEL_ONNX), opts, providers=["CPUExecutionProvider"])
+    try:
+        sess = ort.InferenceSession(str(MODEL_ONNX), opts, providers=["CPUExecutionProvider"])
+    except Exception as e:  # onnxruntime's own NoSuchFile / InvalidProtobuf, so callers answer 503
+        raise FileNotFoundError(f"leaf model could not be loaded: {MODEL_ONNX.name}") from e
     return sess, meta
 
 
