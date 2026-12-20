@@ -147,7 +147,7 @@ function PlotCheck() {
 function YieldEstimate({ crop }: { crop: CropId }) {
   const { t, L, n } = useApp();
   const y = useServer(() => api.yieldEstimate('Sunamganj', crop), [crop], 300);
-  if (y.loading && !y.data) return <p className="src">{t('Loading the yield estimate…', 'ফলনের অনুমান আসছে…')}</p>;
+  if (y.loading && y.data?.crop !== crop) return <p className="src">{t('Loading the yield estimate…', 'ফলনের অনুমান আসছে…')}</p>;
   if (!y.data) return <p className="src">{t('Yield estimate unavailable right now.', 'এখন ফলনের অনুমান পাওয়া যাচ্ছে না।')}</p>;
   const d = y.data;
   return (

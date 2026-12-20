@@ -167,7 +167,10 @@ def load() -> tuple:
     meta = json.loads(MODEL_JSON.read_text(encoding="utf-8"))
     opts = ort.SessionOptions()
     opts.intra_op_num_threads = 1  # small free-tier instance
-    sess = ort.InferenceSession(str(MODEL_ONNX), opts, providers=["CPUExecutionProvider"])
+    try:
+        sess = ort.InferenceSession(str(MODEL_ONNX), opts, providers=["CPUExecutionProvider"])
+    except Exception as e:  # onnxruntime's own NoSuchFile / InvalidProtobuf, so callers answer 503
+        raise FileNotFoundError(f"leaf model could not be loaded: {MODEL_ONNX.name}") from e
     return sess, meta
 
 
