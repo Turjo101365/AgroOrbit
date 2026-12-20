@@ -37,7 +37,15 @@ export interface ScoredRotation { id: string; score: number; after: number; meth
 export interface CropCheck { crop: CropId; start: number; end: number; allowed: boolean; checks: Check[] }
 export interface RotationCheck { fits: boolean; misfit: CropId | null; allowed?: boolean; scores: number[] | null; crops: CropCheck[] }
 export interface Proposal { crop: CropId | 'fallow'; rule_score?: number; allowed: boolean; checks: Check[] }
-export interface ProposeReply { policy: string; simulated: boolean; proposals: Proposal[]; refused_by_rules: { crop: CropId; checks: Check[] }[] }
+export interface PlanStep { crop: CropId | 'fallow'; start_slot: number; end_slot: number }
+export interface ProposeReply {
+  policy: string; simulated: boolean; proposals: Proposal[]; refused_by_rules: { crop: CropId; checks: Check[] }[];
+  plan?: PlanStep[]; plan_value?: number; worst_case?: number; max_crops_per_year?: number; n_crops?: number;
+}
+export interface YieldReply {
+  label_en: string; label_bn: string; district: string; crop: CropId; target_year: number;
+  estimate: number; low: number; high: number; confidence: 'low' | 'normal'; unit: string;
+}
 export interface SoilSaved { id: number; confirmed: boolean; photo_path: string | null }
 export interface LeafReply {
   label: string; not_sure: boolean; top3: { class: string; probability: number }[];
@@ -52,8 +60,10 @@ export const api = {
     call<{ rotations: ScoredRotation[] }>('/rotations/score', { method: 'POST', json: { weights, drop } }),
   check: (crops: CropId[], plot_id?: number) =>
     call<RotationCheck>(`/rotations/check${plot_id ? `?plot_id=${plot_id}` : ''}`, { method: 'POST', json: { crops } }),
-  propose: (plot_id: number | undefined, history: CropId[]) =>
-    call<ProposeReply>('/rl/propose', { method: 'POST', json: { plot_id, history: history.slice(-2) } }),
+  propose: (plot_id: number | undefined, history: CropId[], max_crops_per_year = 2) =>
+    call<ProposeReply>('/rl/propose', { method: 'POST', json: { plot_id, history: history.slice(-2), max_crops_per_year } }),
+  yieldEstimate: (district: string, crop: CropId) =>
+    call<YieldReply>('/ml/yield', { method: 'POST', json: { district, crop } }),
   plots: () => call<ServerPlot[]>('/plots'),
   leaf(photo: Blob, name: string) {
     const form = new FormData();

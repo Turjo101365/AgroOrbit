@@ -251,3 +251,4 @@ input[type=range]{accent-color:var(--leaf)}
 .top3{list-style:none;padding:0;margin:0 0 12px;display:grid;gap:8px}.top3 li{display:grid;grid-template-columns:minmax(0,1fr) 120px 3.5em;gap:10px;align-items:center}.top3 meter{width:100%}.top3 b{text-align:right}
 .mic-note:empty{display:none}
 .shot figcaption span.wrap{white-space:normal;flex-basis:200px}
+.estimate{margin:12px 0;padding:10px 12px;border-radius:12px;border:1px dashed var(--rule)}.estimate .badge{margin-left:8px}.plan-years{display:grid;gap:4px;margin:4px 0 8px}
