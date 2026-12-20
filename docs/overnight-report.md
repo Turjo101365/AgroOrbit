@@ -1,37 +1,52 @@
 # Overnight report (20–21 December 2026)
 
-Kept up to date after every task. After a restart, read this file, `docs/AGROORBIT_ML_PLAN.md` and `git log`, then continue.
+After a restart, read this file, `docs/AGROORBIT_ML_PLAN.md` and `git log`, then continue.
 
-## Status
+## Done, partly done, not done
 
 | Task | State | Notes |
 |---|---|---|
-| 0. Publish Part A | Partly done | `leaf-safety` pushed. Pull request **not opened**: `gh` is not logged in on this PC, and logging in would change an account. Open it yourself: <https://github.com/Turjo101365/AgroOrbit/compare/main...leaf-safety> (title "Leaf check safety fixes"). Branch `overnight` created from `leaf-safety`. |
-| 1. Leaf model v2 | In progress | Rules committed (779c47b). Data built (edfb39f): RiceLeafBD split 60/15/25 by near-copy group; Tungro class; non-rice from Caltech-101 objects and PlantDoc leaves, categories in 3 disjoint groups; leak check passes. Trainer committed (097ca30). Training paused at 08:25 on 20 Dec because the laptop was turned off: seed 0 finished (best validation macro F1 0.885), seed 1 saved after epoch 2 of 12, seed 2 not started. Resume with `cd backend && .venv\Scripts\python -u -m app.ml.train_leaf_v2 train` (about 2 hours left); it continues from the saved epoch. |
-| 2. Prices and backtest | Done | BBS yearbooks 2012, 2017-2020, 2022 downloaded (2021 not linked on the BBS page). Harvest prices read from rendered pages. Backtest in `docs/backtest.md`: before costs, exact search leads by about 3,100-3,800 Tk per bigha over 2 years in 4-5 of 5 periods; with 2020 costs it loses to every method. Only 5 periods. |
-| 3. Website | Done | Planner page: yield estimate beside the rule score (labelled as a statistical model's estimate, with range, harvest year and a low-confidence badge); crops-per-year control 1-3 (default 2); chosen plan, worst of the 23 past years, refused crops with reasons; backtest numbers marked "district averages, before costs" with the cost result. Bangla answers no longer repeat "(Rotation A)" and the source label is in the answer's language. Checked in Chrome: light/dark, 390/1366 px, server away. Screenshots in `docs/overnight/`. |
-| 4. Docs and final check | Not started | |
+| 0. Publish Part A | Partly | `leaf-safety` pushed. Pull request not opened: `gh` is not logged in, and logging in changes an account. |
+| 1. Leaf model v2 | Done | Rules fixed first (779c47b). Trained 3 seeds in 197 min (paused once while the laptop was off, resumed from the saved epoch). Final test run once. The rule says **Ship** (db81c20). |
+| 2. Prices and backtest | Done | BBS yearbooks 2012, 2017–2020, 2022 (2021 is not linked on the BBS page). `docs/backtest.md`. |
+| 3. Website | Done | Yield estimate, crops-per-year control, plan, refused crops, backtest panel, Bangla fixes. Screenshots in `docs/overnight/`. |
+| 4. Docs and final check | Partly | README, `docs/expert-review.md`, tests (233 passed, 3 skipped), build, and diff review all done. `overnight` pushed. The draft pull request was not opened (same `gh` reason). |
+
+## Leaf v1 against v2 (same held-out photos)
+
+| | v2 | v1 | Ship mark |
+|---|---|---|---|
+| Internal macro F1 | 0.871 | 0.851 | ≥ 0.85 |
+| Held-out field macro F1 | 0.970 | 0.516 | ≥ 0.70 |
+| Bacterial leaf blight field recall | 0.918 | 0.059 | ≥ 0.70 |
+| Everyday objects caught as "not rice / not sure" | 100 % | 82 % | ≥ 80 % |
+| Other plants' leaves caught | 100 % | 59 % | ≥ 80 % |
+
+All five marks are met, so the decision is **Ship**. API peak memory with v2 is 203 MB (limit 400). Caveats: the field test photos come from the same collection as the training photos, so they are not independent. The non-rice test uses the same two sources as training, with categories held out. Field performance is unknown for sheath blight, blast, scald, hispa and narrow brown spot, which have no field photos. The "cannot tell them apart" blight message is kept. v1 files stay in `backend/models/` for rollback.
+
+## Backtest in 3 sentences
+
+Before costs, exact search earns the most: about 26,570 Tk per bigha over two years on average, against 23,473 for Aman-Boro, 23,313 for the best past rotation and 23,167 for greedy, and it leads in 4–5 of the 5 periods. When the BBS 2020 division costs are subtracted, exact search loses to every other method. There are only 5 non-overlapping periods, and the search optimises our sample rule scores, not income, so this is weak evidence either way.
 
 ## Decisions made for you
 
-- Task 0: no `gh auth login` (account change); compare link given instead.
-- Task 1: the Mendeley leaf database (doi:10.17632/hb74ynkjcn.5) blocks photo downloads with a Cloudflare check (HTTP 403). Skipped, as the night rules say. Other plants' leaves come from **PlantDoc** instead (GitHub, CC BY 4.0, commit 5467f60). PlantDoc's authors collected its photos from the web, so the rights to each photo are less clean than first-party data. Used locally for training only; not committed.
-- Task 1: Caltech-101 `Faces` and `Faces_easy` are the same photos, so they count as one category (otherwise the same face could be in train and test).
-- Task 1: Original Images keep exactly the v1 split, so internal macro F1 uses the same 241 photos as v1.
-- Task 1: RiceLeafBD near-copies (within 4 phash bits) with conflicting labels are removed before the split (133 photos), so the held-out field photos are not identical to the set v1 was scored on. v1 is re-scored on the new held-out photos for the comparison.
-
-- Task 2: for each crop year the price comes from the latest edition that prints it; editions agree where they overlap.
-- Task 2: the 2020 cost check uses HYV rows (wheat: all wheat). HYV Boro rows for Khulna, Rajshahi and Sylhet in BBS table 8.4 copy the HYV Aman rows; the national HYV Boro cost was used there.
-- Task 2: the best fixed rotation is chosen per district on the crop years before each period, valuing each rotation on the years where all its crops have data.
-- Task 3: the yield estimate is shown for the top proposed crop in Sunamganj only (the sample plots' district), not for every crop in the list.
-- Task 3: the plan is shown as "rest of this crop year" and "next crop year", because the search plans from the current crop year, which already holds the last crops you added.
-- Task 3: Bangla reasons from the server use Latin digits ("58%"); the page now shows them in Bangla digits. The server text itself was not changed.
-- Task 2: low, rain-fed rows are dropped because Aman-Boro plants nothing there. Left as is, so the comparison was not changed after seeing results.
+- No `gh auth login`: compare links are given below instead.
+- The Mendeley leaf database blocked downloads (Cloudflare 403), so I skipped it. Other plants' leaves come from PlantDoc (CC BY 4.0, web-collected photos) and objects from Caltech-101. They are used locally only and not committed.
+- Caltech `Faces` and `Faces_easy` count as one category. Original Images keep v1's exact split. 133 RiceLeafBD near-copies with conflicting labels were removed before the split.
+- Prices come from the latest edition that prints each year. The 2020 cost check uses HYV rows; BBS copied the Aman rows into the Boro rows for 3 divisions, so the national Boro cost was used there. Low rain-fed rows were dropped and left as they were.
+- The yield estimate is shown for the top proposed crop in Sunamganj only. The plan reads "rest of this crop year / next crop year".
+- The gstack review ran in a lean mode because you were away. Its one-time prompts (telemetry, upgrade) were deferred. Two findings were fixed (5732ac5): a broken model file now gives 503 instead of 500, and the yield estimate no longer shows the previous crop's numbers while loading.
 
 ## What you must do, in order
 
-1. Open the pull request for `leaf-safety` with the link above.
+1. Open the PR **Leaf check safety fixes**: <https://github.com/Turjo101365/AgroOrbit/compare/main...leaf-safety>. Review it, then merge it.
+2. Open a **draft** PR for the overnight work: <https://github.com/Turjo101365/AgroOrbit/compare/main...overnight> (choose "Create draft pull request"). It contains Part A too, so merge `leaf-safety` first.
+3. Read `docs/leaf-model.md` §10 and `docs/backtest.md`, then fill in `docs/expert-review.md` with an agronomist.
+4. When you merge into `main`, Render and Vercel redeploy, and the site serves leaf v2. To roll back, point `MODEL_JSON` / `MODEL_ONNX` in `backend/app/ml/leaf_model.py` back to the `leaf_v1` files.
 
 ## Risky or uncertain
 
-- None yet.
+- The leaf field test is not independent, and none of our own photos have been tested yet (`docs/leaf-model.md` §9 is empty).
+- Two ONNX files (16.8 MB each) are in git. The v1 file was already in history.
+- The BBS yearbook reuse terms are not stated on the BBS site. Only extracted prices are committed, with page references.
+- The backtest has 5 periods and no costs except for 2020. Do not call it profit.

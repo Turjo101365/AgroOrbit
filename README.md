@@ -301,7 +301,7 @@ Checked on 11 December 2026.
 
 | Check | Command | Result |
 |---|---|---|
-| Backend tests | `cd backend && .venv\Scripts\python -m pytest -q` | 191 passed, 3 skipped (20 December 2026, branch `real-ml`) |
+| Backend tests | `cd backend && .venv\Scripts\python -m pytest -q` | 233 passed, 3 skipped (20 December 2026, branch `overnight`) |
 | Frontend type check and build | `cd frontend && npm run build` | Pass |
 | Backend matches frontend | `tests/test_rules.py` | Same sample scores as the live site: Rotation A 82.6, B 77.3, C 68.2, current 58.2 |
 | Live API | `GET /health` | `{"status":"ok","database":"ok"}` |
@@ -358,7 +358,7 @@ python -m venv .venv
 .venv/Scripts/pip install -r requirements.txt
 cp .env.example .env
 .venv/Scripts/uvicorn app.main:app --reload     # http://127.0.0.1:8000/docs
-.venv/Scripts/python -m pytest -q               # 191 passed, 3 skipped
+.venv/Scripts/python -m pytest -q               # 233 passed, 3 skipped
 .venv/Scripts/python -m app.rl.train            # optional: DQN, Double DQN, PPO, offline RL
 .venv/Scripts/python -m app.ml.baselines        # optional: ML baselines
 ```
