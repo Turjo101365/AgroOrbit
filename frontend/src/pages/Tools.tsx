@@ -169,7 +169,7 @@ const STORE = { getItem: (k: string) => localStorage.getItem(k), setItem: (k: st
 
 /** Up to 5 named plans, kept only in this browser. */
 function SavedPlans() {
-  const { t, L, plan, setPlan } = useApp();
+  const { t, L, n, plan, setPlan } = useApp();
   const [list, setList] = useState<Saved[]>(() => loadPlans(STORE, CROP_IDS));
   const [name, setName] = useState('');
   const [msg, setMsg] = useState('');
@@ -177,14 +177,14 @@ function SavedPlans() {
   const save = (e: FormEvent) => {
     e.preventDefault();
     const next = withPlan(list, name, plan);
-    if (!next) return setMsg(name.trim() ? t(`${MAX_PLANS} plans are saved. Delete one first.`, `${MAX_PLANS}টি পরিকল্পনা সংরক্ষিত। আগে একটি মুছুন।`) : t('Give the plan a name.', 'পরিকল্পনার একটি নাম দিন।'));
+    if (!next) return setMsg(name.trim() ? t(`${MAX_PLANS} plans are saved. Delete one first.`, `${n(MAX_PLANS)}টি পরিকল্পনা সংরক্ষিত। আগে একটি মুছুন।`) : t('Give the plan a name.', 'পরিকল্পনার একটি নাম দিন।'));
     keep(next); setName('');
   };
   const load = (p: Saved) => (place(p.crops as CropId[]) ? (setMsg(''), setPlan(p.crops as CropId[])) : setMsg(t('This saved plan no longer fits the seasons.', 'এই সংরক্ষিত পরিকল্পনা আর মৌসুমে মেলে না।')));
   return (
     <section className="panel">
       <h2>{t('Saved plans', 'সংরক্ষিত পরিকল্পনা')}</h2>
-      <p className="src">{t(`Saved on this device only. Up to ${MAX_PLANS} plans.`, `শুধু এই ডিভাইসে সংরক্ষিত। সর্বোচ্চ ${MAX_PLANS}টি পরিকল্পনা।`)}</p>
+      <p className="src">{t(`Saved on this device only. Up to ${MAX_PLANS} plans.`, `শুধু এই ডিভাইসে সংরক্ষিত। সর্বোচ্চ ${n(MAX_PLANS)}টি পরিকল্পনা।`)}</p>
       <form className="cost-fields" onSubmit={save}>
         <label><span>{t('Plan name', 'পরিকল্পনার নাম')}</span><input value={name} maxLength={40} onChange={e => setName(e.target.value)} /></label>
         <button type="submit" className="btn" disabled={!plan.length}>{t('Save this plan', 'এই পরিকল্পনা সংরক্ষণ')}</button>
