@@ -42,6 +42,8 @@
 - [Rule engine](#rule-engine)
 - [Agent](#agent)
 - [Reinforcement learning](#reinforcement-learning)
+- [Yield estimate](#yield-estimate)
+- [Backtest](#backtest)
 - [Leaf disease check](#leaf-disease-check)
 - [Results](#results)
 - [Quick start](#quick-start)
@@ -60,13 +62,27 @@ Farmers in flood- and drought-prone districts choose next season's crops by habi
 
 Two rules hold everywhere: **rules score, AI explains**, and **RL proposes, rules decide**. Rotation scores are sample values; climate figures are real NASA POWER data for Sunamganj (25.07 N, 91.40 E, 1995 to 2024).
 
+### What is real, simulated, rule-based or sample
+
+| Part | Kind |
+|---|---|
+| Climate record (NASA POWER), CHIRPS rain years, district yields (BBS via FEWS NET and Mendeley datasets), BBS harvest prices and 2020 costs | **Real data** |
+| Rotation scores, rain losses, plots and their field details | **Sample values** written for the demo, not field results |
+| Flood, water and soil pH checks; crop windows | **Rule-based**, simplified, not yet checked by an expert ([form](docs/expert-review.md)) |
+| Next-crop plan (exact search) and RL agents | **Simulated**: they optimise the sample rule scores over past rain years |
+| Yield estimate | **Statistical model** trained on real district yields; a separate estimate that never changes a rule score |
+| Backtest | Real yields and prices, district averages, **before costs** ([docs/backtest.md](docs/backtest.md)) |
+| Leaf photo check | Small image model, **experimental** ([docs/leaf-model.md](docs/leaf-model.md)) |
+
 ### Key features
 
 - **Eight screens:** overview, field, climate, planner, compare, stress test, crop health and Ask AgroOrbit, in Bangla and English, light and dark.
 - **Weighted scoring:** five factors (climate, water, soil, crop fit, income) that the farmer re-weights with sliders or presets.
 - **Rain stress test:** each rotation's score after 10, 20, 30 or 40 % less rain, and its Adaptation Margin, the largest drop it survives above a safe line.
 - **Plot rule check:** the Planner checks every crop against the plot's monsoon flood, water (rain, soil moisture and irrigation) and soil pH, and says why a crop is refused.
-- **Next-crop ideas:** the server ranks what can go in next season, with crops the rules refuse left out.
+- **Next-crop plan:** an exact search ranks what can go in next and shows the whole plan, the worst of the 23 past rain years, and each refused crop with the rule's reason. The farmer picks 1, 2 or 3 crops a year (default 2).
+- **Yield estimate:** beside the rule score, a normal-season yield for the top crop in the district (t/ha, likely range, harvest year, low-confidence label), from a statistical model of past district yields. It never changes a score; if the server is away it says the estimate is unavailable.
+- **Backtest:** on real district yields and BBS harvest prices, before costs, shown with its bad news (it loses once 2020 costs are subtracted).
 - **Checked answers:** the LangGraph agent answers in the asker's language, cites a guide or the rule engine, and rejects any number that did not come from a tool.
 - **Voice questions:** a microphone button on the Ask page types a spoken question in Bangla (`bn-BD`) or English with the browser's own speech recognition; the farmer checks the text and presses Ask, and the NVIDIA Nemotron model writes the answer. NVIDIA's hosted speech models open to our key do not accept Bangla, so speech stays in the browser (Chrome sends audio to Google's speech service; the page says so).
 - **Leaf disease check (experimental):** a photo of one rice leaf goes to a small ONNX model on the server, which names the likely disease out of 8, or says "not sure". It never gives a dose, always sends the farmer to the agriculture officer, and carries a warning because it missed two of our accuracy marks.
@@ -226,6 +242,34 @@ The verify step checks that every number in the answer appears in the tool resul
 | Weather | Each year's rain drop is drawn from the 1995 to 2024 NASA POWER record |
 
 Agents: DQN, Double DQN and offline RL (conservative Q-learning) in our own PyTorch trainer, and PPO from sb3-contrib (MaskablePPO). Each is compared with two rules-only baselines over the same 300 simulated runs. Training runs on a laptop and the API does not use the trained policies. Next-crop ideas come from an exact search over the simulator (`app/rl/search.py`), which picks the plan with the best score averaged over CHIRPS rain years for Sunamganj (2003-2025), before rain is known; results are in `docs/rotation-search.md`. All RL and search results are simulated, not field results.
+
+## Yield estimate
+
+One model per crop, picked by fixed rules (method and data rules: [docs/data-sources.md](docs/data-sources.md)). The rule that a model must cut the error by at least 2 % was set after seeing the first results. Errors are on held-out years, t/ha.
+
+| Crop | Served model | Typical error (RMSE) | Error cut against the district average | 80 % range covered |
+|---|---|---|---|---|
+| Aman | District trend | 0.23 | 34 % | 83 % (3 test years) |
+| Aus | Damped trend | 0.32 | 31 % | 72 % (3 test years) |
+| Boro | District trend | 0.27 | 20 % | 80 % (6 test years) |
+| Wheat | Flat trend | 0.68 | 17 % | 85 % (12 test years) |
+| Mustard | Flat trend | 0.19 | 9 % | 77 % (only 2 test years) |
+| Mungbean | District average | 0.25 | none (no model beat the average) | 78 % (only 2 test years) |
+
+Future weather is unknown, so every estimate is for a normal season, and estimates for 2027 are up to 5 years past the latest data.
+
+## Backtest
+
+Full table, chart and limits: [docs/backtest.md](docs/backtest.md). Real district yields x that crop year's BBS national harvest price, Tk per bigha over two years, **before costs**, 64 districts, 5 non-overlapping two-year periods (2008–09 to 2017–18), Aman, Aus, Boro and wheat, 2 crops a year.
+
+| Method | Mean, before costs |
+|---|---|
+| Exact search | 26,570 |
+| Aman-Boro | 23,473 |
+| Best fixed rotation chosen from past data | 23,313 |
+| Fair greedy | 23,167 |
+
+The search optimises our sample rule scores, not income. Most of its lead comes from fitting one more crop into two years on rain-fed land; on irrigated land three of the four methods chose the same plan. With BBS 2020 costs subtracted it **loses** to every other method. Only 5 periods, and districts in one year are not independent.
 
 ## Leaf disease check
 
@@ -389,7 +433,9 @@ Backend settings come from environment variables or `backend/.env`; see `backend
 - Rotation scores, stress losses and plots are illustrative samples; only the climate numbers are real.
 - The API runs on Render's free plan, so it sleeps when idle; the first visit can take up to a minute.
 - Until `DATABASE_URL` is set, the API uses SQLite on the server's disk, and saved soil reports are lost on each deploy. Soil photos are lost on each deploy unless `STORAGE_BACKEND=supabase` is set. Free Render PostgreSQL expires after 30 days.
-- The deployed API has no trained RL policy, so next-crop ideas come from the rule engine alone.
+- Next-crop plans come from an exact search over the sample rule scores; the trained RL policies are not served.
+- The yield estimate is for a normal season only; Aus and wheat errors are large, and mustard and mungbean were tested on only 2 years.
+- The backtest uses national prices, district averages and only 5 periods, and does not show higher profit after costs.
 - Without the team's NVIDIA key, agent answers are written by fixed templates from rule engine results.
 - The leaf check is experimental: rice leaves only, 8 diseases, weak on field photos (see [docs/leaf-model.md](docs/leaf-model.md)); about 1 in 4 photos of other things still get a disease name. Soil report photos are stored, but the values are typed by the farmer.
 - Voice input uses the browser's speech recognition (Chrome, Edge); NVIDIA's hosted speech models open to our key do not accept Bangla.
@@ -415,7 +461,9 @@ Listed as required by Aethermind 2026 rule 7.2.
 
 ## Credits
 
-- Climate data: NASA POWER project, <https://power.larc.nasa.gov/>.
+- Climate data: NASA POWER project, <https://power.larc.nasa.gov/>; CHIRPS rainfall (Climate Hazards Center, UC Santa Barbara).
+- Yields and prices: Bangladesh Bureau of Statistics yearbooks of agricultural statistics (2012, 2016–2020, 2022 editions) and FEWS NET (BBS values; BBS reuse terms unconfirmed); Islam (2026) Mendeley Data doi:10.17632/h94z4ftts2.1 (CC BY 4.0); bd-boro-data-framework. Full list with licences: [docs/data-sources.md](docs/data-sources.md), [docs/price-data.md](docs/price-data.md).
+- Leaf photos: Original Images doi:10.17632/hx6f852hw4.2 and RiceLeafBD doi:10.17632/kx9rx8p2mz.1 (both CC BY 4.0); Caltech-101 (CC BY 4.0) and PlantDoc (CC BY 4.0) for the not-a-rice-leaf check. Photos are not in the repository.
 - Open-source packages: React, React Router, Vite, TypeScript, lucide-react, Geist and Noto Sans Bengali fonts; FastAPI, SQLAlchemy, Alembic, Gymnasium, PyTorch, Stable-Baselines3, sb3-contrib, scikit-learn, LightGBM, XGBoost, pytest.
 - Visual structure follows the team's earlier MeghBhed prototype.
 - Backend design: [docs/backend-design.md](docs/backend-design.md). Backend setup: [backend/README.md](backend/README.md).
