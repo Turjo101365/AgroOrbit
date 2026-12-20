@@ -15,7 +15,7 @@
   <img src="https://img.shields.io/badge/python-3.13-3776AB?logo=python&logoColor=white" alt="Python 3.13">
   <img src="https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white" alt="FastAPI">
   <img src="https://img.shields.io/badge/LangGraph-agent-1C3C3C?logo=langchain&logoColor=white" alt="LangGraph agent">
-  <img src="https://img.shields.io/badge/tests-33%20passing-2ea44f" alt="33 tests passing">
+  <img src="https://img.shields.io/badge/tests-271%20passing-2ea44f" alt="271 tests passing">
   <img src="https://img.shields.io/badge/API-live%20on%20Render-46E3B7?logo=render&logoColor=black" alt="API live on Render">
   <img src="https://img.shields.io/badge/site-live%20on%20Vercel-000000?logo=vercel&logoColor=white" alt="Site live on Vercel">
   <img src="https://img.shields.io/badge/license-MIT-blue" alt="MIT license">
@@ -67,6 +67,7 @@ Two rules hold everywhere: **rules score, AI explains**, and **RL proposes, rule
 | Part | Kind |
 |---|---|
 | Climate record (NASA POWER), CHIRPS rain years, district yields (BBS via FEWS NET and Mendeley datasets), BBS harvest prices and 2020 costs | **Real data** |
+| 5-day weather forecast on the Crop health page (rain, humidity, wind) | **Real data**, fetched live by the browser from Open-Meteo; the 20 mm spray advice is a simple rule |
 | Rotation scores, rain losses, plots and their field details | **Sample values** written for the demo, not field results |
 | Flood, water and soil pH checks; crop windows | **Rule-based**, simplified, not yet checked by an expert ([form](docs/expert-review.md)) |
 | Next-crop plan (exact search) and RL agents | **Simulated**: they optimise the sample rule scores over past rain years |
@@ -86,6 +87,8 @@ Two rules hold everywhere: **rules score, AI explains**, and **RL proposes, rule
 - **Checked answers:** the LangGraph agent answers in the asker's language, cites a guide or the rule engine, and rejects any number that did not come from a tool.
 - **Voice questions:** a microphone button on the Ask page types a spoken question in Bangla (`bn-BD`) or English with the browser's own speech recognition; the farmer checks the text and presses Ask, and the NVIDIA Nemotron model writes the answer. NVIDIA's hosted speech models open to our key do not accept Bangla, so speech stays in the browser (Chrome sends audio to Google's speech service; the page says so).
 - **Leaf disease check:** a photo of one rice leaf goes to a small ONNX model on the server, which names the likely disease out of 9 (with Tungro), says "not a rice leaf", or says "not sure". It never gives a dose and always sends the farmer to the agriculture officer. Version 2 met every mark of a rule fixed before training, but its field test came from the same photo collection it trained on (see below).
+- **Live 5-day forecast:** the Crop health page asks Open-Meteo for daily rain, average humidity and highest wind at 25.07° N, 91.40° E (Sunamganj), straight from the browser, so it works while our server sleeps. Advice comes only from the real forecast: on days with 20 mm of rain or more it says not to spray and to clear drains. If the forecast fails or a value is missing, the page says "Forecast unavailable" and offers a retry; it never shows example numbers.
+- **Saved plans:** the planner keeps up to 5 named plans in the browser ("Saved on this device only"); nothing is sent to the server.
 - **Soil reports:** a photo and the values from a soil test card are saved to the database for the plot, after the farmer confirms them.
 - **NVIDIA models:** with the team's key, `nvidia/nemotron-3.5-super-vl-120b-a12b` writes the agent's answers in Bangla or English, about 1.3 s per answer, with its hidden reasoning turned off.
 - **Works offline:** if the server cannot be reached, the site falls back to built-in data and scripted answers.
@@ -301,7 +304,8 @@ Checked on 11 December 2026.
 
 | Check | Command | Result |
 |---|---|---|
-| Backend tests | `cd backend && .venv\Scripts\python -m pytest -q` | 233 passed, 3 skipped (20 December 2026, branch `overnight`) |
+| Backend tests | `cd backend && .venv\Scripts\python -m pytest -q` | 259 passed, 3 skipped, 1 expected failure (20 December 2026, branch `final-night`) |
+| Frontend tests | `cd frontend && npm test` | 12 passed (forecast, saved plans, money) |
 | Frontend type check and build | `cd frontend && npm run build` | Pass |
 | Backend matches frontend | `tests/test_rules.py` | Same sample scores as the live site: Rotation A 82.6, B 77.3, C 68.2, current 58.2 |
 | Live API | `GET /health` | `{"status":"ok","database":"ok"}` |
@@ -358,7 +362,7 @@ python -m venv .venv
 .venv/Scripts/pip install -r requirements.txt
 cp .env.example .env
 .venv/Scripts/uvicorn app.main:app --reload     # http://127.0.0.1:8000/docs
-.venv/Scripts/python -m pytest -q               # 233 passed, 3 skipped
+.venv/Scripts/python -m pytest -q               # 259 passed, 3 skipped, 1 xfailed
 .venv/Scripts/python -m app.rl.train            # optional: DQN, Double DQN, PPO, offline RL
 .venv/Scripts/python -m app.ml.baselines        # optional: ML baselines
 ```
@@ -443,6 +447,7 @@ Backend settings come from environment variables or `backend/.env`; see `backend
 - The backtest uses national prices, district averages and only 5 periods, and does not show higher profit after costs.
 - Without the team's NVIDIA key, agent answers are written by fixed templates from rule engine results.
 - The leaf check is tested only on photos from the collections it learned from; no photo taken by the team or a farmer has been tested yet. Field accuracy is unknown for 5 of its 9 diseases (see [docs/leaf-model.md](docs/leaf-model.md)). Soil report photos are stored, but the values are typed by the farmer.
+- The forecast is for one point near Sunamganj, not for each plot, and the 20 mm rule is a simple rule to confirm with the agriculture officer. Saved plans stay in one browser and are lost if its storage is cleared.
 - Voice input uses the browser's speech recognition (Chrome, Edge); NVIDIA's hosted speech models open to our key do not accept Bangla.
 - Crop calendars, water needs and pH limits are simplified planning values, still to be checked against BRRI and BARI guides.
 
@@ -451,6 +456,7 @@ Backend settings come from environment variables or `backend/.env`; see `backend
 - There is no authentication. Plots and soil reports are visible to anyone who calls the API, so do not upload personal documents.
 - Keys (NVIDIA, LangSmith, database) live only in environment variables, never in the repository or in chat.
 - With a key, only the question and the rule engine's tool results go to NVIDIA. Soil and leaf photos are never sent to NVIDIA; leaf photos are read by our own model on the server and not stored.
+- The Crop health page's browser calls `api.open-meteo.com` with only the fixed place and the fields it needs; no personal data is sent.
 - CORS allows only localhost, `*.vercel.app` and `*.onrender.com` sites.
 
 ## AI disclosure
@@ -463,13 +469,15 @@ Listed as required by Aethermind 2026 rule 7.2.
 - **Cartesia:** synthetic voice in the pitch video.
 - **NVIDIA Nemotron (build.nvidia.com):** writes agent answers from rule engine results, only when the team's key is set. It never sets a score.
 - **LangChain, LangGraph, LangSmith:** guide search, the agent graph with verify and retry, and optional tracing.
+- **Open-Meteo forecast API:** an outside weather API (not an AI tool), called from the browser for the 5-day forecast.
 
 ## Credits
 
+- Weather forecast: [Weather data by Open-Meteo.com](https://open-meteo.com/) (CC BY 4.0), linked on the page under the forecast.
 - Climate data: NASA POWER project, <https://power.larc.nasa.gov/>; CHIRPS rainfall (Climate Hazards Center, UC Santa Barbara).
 - Yields and prices: Bangladesh Bureau of Statistics yearbooks of agricultural statistics (2012, 2016–2020, 2022 editions) and FEWS NET (BBS values; BBS reuse terms unconfirmed); Islam (2026) Mendeley Data doi:10.17632/h94z4ftts2.1 (CC BY 4.0); bd-boro-data-framework. Full list with licences: [docs/data-sources.md](docs/data-sources.md), [docs/price-data.md](docs/price-data.md).
 - Leaf photos: Original Images doi:10.17632/hx6f852hw4.2 and RiceLeafBD doi:10.17632/kx9rx8p2mz.1 (both CC BY 4.0); Caltech-101 (CC BY 4.0) and PlantDoc (CC BY 4.0) for the not-a-rice-leaf check. Photos are not in the repository.
-- Open-source packages: React, React Router, Vite, TypeScript, lucide-react, Geist and Noto Sans Bengali fonts; FastAPI, SQLAlchemy, Alembic, Gymnasium, PyTorch, Stable-Baselines3, sb3-contrib, scikit-learn, LightGBM, XGBoost, pytest.
+- Open-source packages: React, React Router, Vite, TypeScript, lucide-react, Geist and Noto Sans Bengali fonts (Fontsource); FastAPI, Pydantic, SQLAlchemy, Alembic, psycopg, httpx, LangChain, LangGraph, NumPy, pandas, Pillow, ImageHash, ONNX, ONNX Runtime, Gymnasium, PyTorch, torchvision, Stable-Baselines3, sb3-contrib, scikit-learn, LightGBM, XGBoost, pytest; Node's built-in test runner for frontend tests.
 - Visual structure follows the team's earlier MeghBhed prototype.
 - Backend design: [docs/backend-design.md](docs/backend-design.md). Backend setup: [backend/README.md](backend/README.md).
 - License: [MIT](LICENSE).
