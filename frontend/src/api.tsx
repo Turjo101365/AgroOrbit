@@ -49,7 +49,8 @@ export interface YieldReply {
 export interface SoilSaved { id: number; confirmed: boolean; photo_path: string | null }
 export interface LeafReply {
   label: string; not_sure: boolean; top3: { class: string; probability: number }[];
-  scope: string; advice: string; model: { version: string; status: 'ship' | 'experimental' }; warning?: string;
+  scope: string; advice: string; model: { version: string; status: 'ship' | 'experimental'; served_as?: 'experimental' }; warning?: string;
+  notice?: { en: string; bn: string };
   confusion?: { en: string; bn: string };
 }
 

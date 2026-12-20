@@ -33,5 +33,7 @@
   "training_data": "Original Images + 60 % of RiceLeafBD + Caltech-101 and PlantDoc (non-rice); see models/leaf_data_v2.json",
   "scope": "Rice leaves. Other plants and objects are answered 'not a rice leaf' or 'not sure' when the model notices; it does not always.",
   "status": "ship",
-  "status_reason": "Met every Ship mark in docs/leaf-model.md section 8 on the one final test (models/leaf_eval_v2.json). Field performance is unknown for sheath blight, leaf blast, leaf scald, rice hispa and narrow brown leaf spot."
+  "status_reason": "Met every Ship mark in docs/leaf-model.md section 8 on the one final test (models/leaf_eval_v2.json). Field performance is unknown for sheath blight, leaf blast, leaf scald, rice hispa and narrow brown leaf spot.",
+  "serve_as": "experimental",
+  "serve_reason": "Served as experimental by our choice on 2026-12-21, although it met every Ship mark: the field test photos come from the same collection as training, and 5 classes have no field photos. See docs/leaf-model.md section 11."
 }

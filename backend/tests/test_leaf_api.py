@@ -157,3 +157,14 @@ def test_broken_model_file_gives_503_not_500(client, monkeypatch, tmp_path):
         r = client.post("/health/leaf", files={"photo": ("leaf.png", png(), "image/png")})
         assert r.status_code == 503
     lm.load.cache_clear()
+
+
+def test_notice_only_when_metadata_serves_it_as_experimental(client, monkeypatch):
+    """serve_as is our choice to be careful; it does not change the rule's status or add the 'missed marks' warning."""
+    for extra, want in (({}, None), ({"serve_as": "experimental"}, "experimental")):
+        meta = {"version": "t", "classes": ["Brown Spot", "Healthy Rice Leaf"], "threshold": 0.5, "status": "ship", **extra}
+        monkeypatch.setattr(lm, "load", lambda meta=meta: (FakeSession([0.0, 5.0]), meta))
+        body = client.post("/health/leaf", files={"photo": ("leaf.png", png(), "image/png")}).json()
+        assert body["model"]["status"] == "ship" and "warning" not in body
+        assert body["model"].get("served_as") == want
+        assert ("notice" in body) == (want is not None)

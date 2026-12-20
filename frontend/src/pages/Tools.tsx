@@ -6,6 +6,7 @@ import { SoilReport } from '../components/SoilReport';
 import { VoiceButton } from '../components/VoiceButton';
 import { CLIMATE, CROP_IDS, CROPS, DROPS, FACTORS, PLOTS, ROTATIONS, type CropId, type Drop } from '../data';
 import { after, answer, margin, place, ranked, score, SLOTS } from '../lib';
+import { amount, money } from '../money';
 import { motionOn, Num, Rain, useFlip } from '../motion';
 import { DEFAULT_WEIGHTS, useApp, type Message } from '../state';
 
@@ -91,6 +92,7 @@ export function Planner() {
           <section className="panel"><h2>{t('Load a rotation', 'একটি চক্র আনুন')}</h2><div className="actions">{ROTATIONS.map(r => <button key={r.id} className="btn ghost" onClick={() => change([...r.crops])}>{L(r.name)}</button>)}</div><p className="src">{t('Season windows are simplified. Confirm variety dates with BRRI or BARI.', 'মৌসুমের সময় সরলীকৃত। ব্রি বা বারি থেকে জাতের তারিখ নিশ্চিত করুন।')}</p></section>
         </div>
         <PlotCheck />
+        <MyCosts />
         <Backtest />
       </div>
     </>
@@ -124,6 +126,7 @@ function PlotCheck() {
       <section className="panel" aria-busy={next.loading}>
         <h2>{t('What to plant next', 'এরপর কী লাগাবেন')}</h2>
         <div className="actions" role="group" aria-label={t('Crops per year', 'বছরে কয়টি ফসল')}><span className="src">{t('Crops per year', 'বছরে কয়টি ফসল')}</span>{[1, 2, 3].map(k => <button key={k} type="button" className="btn ghost small" aria-pressed={k === perYear} onClick={() => setPerYear(k)}>{n(k)}</button>)}</div>
+        {perYear === 3 && <Note>{t('Three crops a year usually means more cost and labour. Our backtest did not show higher earnings after costs.', 'বছরে তিন ফসলে সাধারণত খরচ ও শ্রম বেশি লাগে। আমাদের অতীত-পরীক্ষায় খরচ বাদ দিলে বেশি আয় দেখা যায়নি।')}</Note>}
         {next.failed ? <Note>{t('The server could not suggest a crop.', 'সার্ভার ফসল প্রস্তাব করতে পারেনি।')}</Note> : !next.data ? <div className="skeleton"><i /><i /><i /></div> : <>
           <ol className="proposals">{next.data.proposals.map((p, i) => (
             <li key={p.crop}><span className="rank-no">{n(i + 1)}</span>
@@ -155,6 +158,60 @@ function YieldEstimate({ crop }: { crop: CropId }) {
       <p><b>{t('Yield estimate', 'ফলনের অনুমান')}</b> · {L(CROPS[d.crop].name)}, {t('Sunamganj', 'সুনামগঞ্জ')}, {t(`${d.target_year} harvest`, `${n(d.target_year)} সালের ফসল`)}: <b>{n(d.estimate.toFixed(2))}</b> {t('t/ha', 'টন/হেক্টর')} ({t('likely range', 'সম্ভাব্য সীমা')} {n(d.low.toFixed(2))}–{n(d.high.toFixed(2))})
         {d.confidence === 'low' && <span className="badge bad">{t('Low confidence', 'কম নির্ভরযোগ্য')}</span>}</p>
       <p className="src">{t('Estimate from a statistical model of past district yields, for a normal season. It does not change the rule score.', 'অতীতের জেলাভিত্তিক ফলনের পরিসংখ্যান মডেলের অনুমান, স্বাভাবিক মৌসুমের জন্য। এটি নিয়মের স্কোর বদলায় না।')}</p>
+    </div>
+  );
+}
+
+const LOW_CONF: CropId[] = ['wheat', 'mustard', 'mung'];
+const COSTS_KEY = 'myCosts';
+
+/** The farmer's own cost and price, kept only in this browser. Never prefilled; never changes a rule score or the order of suggestions. */
+function MyCosts() {
+  const { t, L } = useApp();
+  const [vals, setVals] = useState<Record<string, string>>(() => {
+    try { const v = JSON.parse(localStorage.getItem(COSTS_KEY) ?? '{}'); return v && typeof v === 'object' ? v : {}; } catch { return {}; }
+  });
+  const set = (k: string, v: string) => setVals(old => {
+    const next = { ...old, [k]: v };
+    try { localStorage.setItem(COSTS_KEY, JSON.stringify(next)); } catch { /* storage blocked: values last for this visit only */ }
+    return next;
+  });
+  return (
+    <details className="panel my-costs">
+      <summary><h2>{t('My costs and price (optional)', 'আমার খরচ ও দাম (ঐচ্ছিক)')}</h2></summary>
+      <p className="src">{t('Enter your own cost per bigha and the price you expect per maund (40 kg). The result is an estimate from your own numbers and the yield estimate for Sunamganj. Kept only in this browser. It does not change rule scores or the order of suggestions.', 'বিঘাপ্রতি আপনার নিজের খরচ ও মণপ্রতি (৪০ কেজি) প্রত্যাশিত দাম লিখুন। ফলাফল আপনার নিজের সংখ্যা ও সুনামগঞ্জের ফলনের অনুমান থেকে হিসাব। শুধু এই ব্রাউজারে থাকে। এটি নিয়মের স্কোর বা প্রস্তাবের ক্রম বদলায় না।')}</p>
+      <ul className="cost-list">{CROP_IDS.map(c => {
+        const cost = amount(vals[`${c}.cost`]), price = amount(vals[`${c}.price`]);
+        return <li key={c}>
+          <b>{L(CROPS[c].name)}</b>{LOW_CONF.includes(c) && <span className="badge bad">{t('Low confidence', 'কম নির্ভরযোগ্য')}</span>}
+          <div className="cost-fields">
+            <label><span>{t('Cost, Tk per bigha', 'খরচ, বিঘাপ্রতি টাকা')}</span><input type="number" inputMode="decimal" min={0} step="any" value={vals[`${c}.cost`] ?? ''} onChange={e => set(`${c}.cost`, e.target.value)} /></label>
+            <label><span>{t('Price, Tk per maund', 'দাম, মণপ্রতি টাকা')}</span><input type="number" inputMode="decimal" min={0} step="any" value={vals[`${c}.price`] ?? ''} onChange={e => set(`${c}.price`, e.target.value)} /></label>
+          </div>
+          {cost !== null && price !== null && <CostResult crop={c} cost={cost} price={price} />}
+        </li>;
+      })}</ul>
+    </details>
+  );
+}
+
+function CostResult({ crop, cost, price }: { crop: CropId; cost: number; price: number }) {
+  const { t, n } = useApp();
+  const y = useServer(() => api.yieldEstimate('Sunamganj', crop), [crop], 300);
+  if (y.loading && y.data?.crop !== crop) return <p className="src">{t('Loading the yield estimate…', 'ফলনের অনুমান আসছে…')}</p>;
+  if (!y.data) return <p className="src">{t('Yield estimate unavailable, so there is no money estimate.', 'ফলনের অনুমান পাওয়া যাচ্ছে না, তাই টাকার হিসাব নেই।')}</p>;
+  const cols = [y.data.low, y.data.estimate, y.data.high].map(v => money(v, cost, price));
+  const tk = (v: number) => n(v.toLocaleString('en-US'));
+  return (
+    <div className="estimate">
+      <p className="src"><b>{t('Estimate from your own numbers', 'আপনার নিজের সংখ্যা থেকে অনুমান')}</b> · {t('Tk per bigha, from the low, middle and high yield estimate', 'বিঘাপ্রতি টাকা, ফলনের কম, মাঝামাঝি ও বেশি অনুমান থেকে')}</p>
+      {(LOW_CONF.includes(crop) || y.data.confidence === 'low') && <p className="src">{t('Low confidence: the yield estimate for this crop is less reliable.', 'কম নির্ভরযোগ্য: এই ফসলের ফলনের অনুমান কম নির্ভরযোগ্য।')}</p>}
+      <div className="scroll"><table><thead><tr><th /><th>{t('Low', 'কম')}</th><th>{t('Middle', 'মাঝামাঝি')}</th><th>{t('High', 'বেশি')}</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">{t('Income', 'আয়')}</th>{cols.map((m, i) => <td key={i}>{tk(m.income)}</td>)}</tr>
+          <tr><th scope="row">{t('Cost', 'খরচ')}</th>{cols.map((m, i) => <td key={i}>{tk(m.cost)}</td>)}</tr>
+          <tr><th scope="row">{t('Left', 'যা থাকে')}</th>{cols.map((m, i) => <td key={i}>{tk(m.left)}</td>)}</tr>
+        </tbody></table></div>
     </div>
   );
 }
