@@ -72,7 +72,7 @@ Two rules hold everywhere: **rules score, AI explains**, and **RL proposes, rule
 | Next-crop plan (exact search) and RL agents | **Simulated**: they optimise the sample rule scores over past rain years |
 | Yield estimate | **Statistical model** trained on real district yields; a separate estimate that never changes a rule score |
 | Backtest | Real yields and prices, district averages, **before costs** ([docs/backtest.md](docs/backtest.md)) |
-| Leaf photo check | Small image model, **experimental** ([docs/leaf-model.md](docs/leaf-model.md)) |
+| Leaf photo check | Small image model; met its shipping rule, but tested only on photos from the collections it learned from ([docs/leaf-model.md](docs/leaf-model.md)) |
 
 ### Key features
 
@@ -85,7 +85,7 @@ Two rules hold everywhere: **rules score, AI explains**, and **RL proposes, rule
 - **Backtest:** on real district yields and BBS harvest prices, before costs, shown with its bad news (it loses once 2020 costs are subtracted).
 - **Checked answers:** the LangGraph agent answers in the asker's language, cites a guide or the rule engine, and rejects any number that did not come from a tool.
 - **Voice questions:** a microphone button on the Ask page types a spoken question in Bangla (`bn-BD`) or English with the browser's own speech recognition; the farmer checks the text and presses Ask, and the NVIDIA Nemotron model writes the answer. NVIDIA's hosted speech models open to our key do not accept Bangla, so speech stays in the browser (Chrome sends audio to Google's speech service; the page says so).
-- **Leaf disease check (experimental):** a photo of one rice leaf goes to a small ONNX model on the server, which names the likely disease out of 8, or says "not sure". It never gives a dose, always sends the farmer to the agriculture officer, and carries a warning because it missed two of our accuracy marks.
+- **Leaf disease check:** a photo of one rice leaf goes to a small ONNX model on the server, which names the likely disease out of 9 (with Tungro), says "not a rice leaf", or says "not sure". It never gives a dose and always sends the farmer to the agriculture officer. Version 2 met every mark of a rule fixed before training, but its field test came from the same photo collection it trained on (see below).
 - **Soil reports:** a photo and the values from a soil test card are saved to the database for the plot, after the farmer confirms them.
 - **NVIDIA models:** with the team's key, `nvidia/nemotron-3.5-super-vl-120b-a12b` writes the agent's answers in Bangla or English, about 1.3 s per answer, with its hidden reasoning turned off.
 - **Works offline:** if the server cannot be reached, the site falls back to built-in data and scripted answers.
@@ -106,7 +106,7 @@ Two rules hold everywhere: **rules score, AI explains**, and **RL proposes, rule
 | `POST /plans`, `GET /plans/{id}` | Save and load a planner layout |
 | `POST /agent/ask`, `GET /agent/runs/{id}` | Agent answer with sources, checks and steps |
 | `POST /rl/propose`, `GET /rl/policies` | Next-crop proposals with rule checks; trained policies against baselines |
-| `POST /health/leaf` | Rice leaf photo (JPEG, PNG or WebP, up to 10 MB, never stored): top 3 diseases or "not sure", fixed advice, experimental warning |
+| `POST /health/leaf` | Rice leaf photo (JPEG, PNG or WebP, up to 10 MB, never stored): top 3 answers, "not a rice leaf" or "not sure", fixed advice, blight confusion note |
 | `GET /ml/baselines` | Leave-one-year-out results of the ML baselines, when trained |
 
 There is no authentication; this is a public demo and all plots are samples.
@@ -156,7 +156,7 @@ flowchart LR
 | `backend/app/agent/graph.py` | LangGraph agent with verify and retry |
 | `backend/app/rl/` | Gymnasium farm simulator, exact rotation search (proposals), and DQN, Double DQN, offline RL, MaskablePPO as an offline experiment |
 | `backend/app/ml/leaf_model.py`, `leaf_data.py`, `train_leaf.py` | Leaf photo preparation and serving (NumPy and Pillow only); data cleaning; training and the one-time test |
-| `backend/models/leaf_v1.onnx` | The experimental leaf model and its reports (`leaf_*_v1.json`) |
+| `backend/models/leaf_v2.onnx` | The served leaf model and its reports (`leaf_*_v2.json`); v1 kept for rollback |
 | `backend/app/ml/baselines.py` | Logistic regression, LightGBM and XGBoost, leave one year out |
 | `backend/app/db/` | Twelve tables, connection, seed data |
 | `backend/data/guides/` | Guide notes with source links, used by the retriever |
@@ -277,18 +277,23 @@ Full method, numbers and decision: [docs/leaf-model.md](docs/leaf-model.md). The
 
 | Step | What we did |
 |---|---|
-| Data | "Original Images" (1,701 photos, 8 classes, CC BY 4.0); 50 duplicates or conflicting labels removed; split by near-duplicate group, 1,167 train / 243 validation / 241 test |
-| Model | MobileNetV3-Large, fine-tuned on a laptop CPU, 3 seeds, 69 minutes; exported to ONNX (matches PyTorch within 0.000004) |
-| "Not sure" | Threshold 0.73, chosen on validation rice photos and a separate half of Caltech-101 non-rice photos |
+| Data | "Original Images" (1,701 photos, 8 classes, CC BY 4.0) plus 60 % of RiceLeafBD Bangladesh field photos (bacterial leaf blight, brown spot, healthy, Tungro), split by near-copy group before training; "not a rice leaf" from Caltech-101 objects and PlantDoc leaves, with train, threshold and test categories kept apart |
+| Model | MobileNetV3-Large (same size as v1), 3 seeds, 197 minutes on a laptop CPU; exported to ONNX (matches PyTorch within 0.000004) |
+| "Not sure" | Threshold 0.74, chosen on validation photos only |
 | Serving | The API prepares a photo exactly as training did (tested), refuses extreme sizes, keeps it in memory only, and returns only sentences from a fixed list |
 
-| Test, run once | Model | Best baseline |
-|---|---|---|
-| Internal test, macro F1 (8 classes) | 0.851 | 0.620 |
-| RiceLeafBD field photos, macro F1 (3 shared classes) | 0.548 | 0.103 |
-| Non-rice photos answered "not sure" | 77 % | |
+Final test, run once; v1 and v2 on the same photos:
 
-Decision: **experimental**. It missed two marks (RiceLeafBD at least 0.70, non-rice at least 80 %). On the field photos it almost never recognises bacterial leaf blight (recall 0.04, usually called sheath blight). The API adds a `warning` field and the Crop health page shows it. With the model loaded, the API's peak memory was 224 MB.
+| Mark | Ship needs | v2 | v1 |
+|---|---|---|---|
+| Internal test, macro F1 | ≥ 0.85 | 0.871 | 0.851 |
+| Held-out field photos, macro F1 (3 shared classes) | ≥ 0.70 | 0.970 | 0.516 |
+| Bacterial leaf blight recall, field | ≥ 0.70 | 0.918 | 0.059 |
+| Everyday objects answered "not a rice leaf" or "not sure" | ≥ 80 % | 100 % | 82 % |
+| Other plants' leaves answered the same | ≥ 80 % | 100 % | 59 % |
+| Peak API memory | ≤ 400 MB | 203 MB | 224 MB |
+
+Decision by the rule: **ship v2**. Limits: the held-out field photos come from the same collection, cameras and fields v2 trained on, and v1 never saw that collection, so real farmer photos may score much lower. Sheath blight, blast, scald, hispa and narrow brown spot have no field photos, so their field accuracy is unknown, and the page still says it cannot tell sheath blight from bacterial leaf blight.
 
 ## Results
 
@@ -437,7 +442,7 @@ Backend settings come from environment variables or `backend/.env`; see `backend
 - The yield estimate is for a normal season only; Aus and wheat errors are large, and mustard and mungbean were tested on only 2 years.
 - The backtest uses national prices, district averages and only 5 periods, and does not show higher profit after costs.
 - Without the team's NVIDIA key, agent answers are written by fixed templates from rule engine results.
-- The leaf check is experimental: rice leaves only, 8 diseases, weak on field photos (see [docs/leaf-model.md](docs/leaf-model.md)); about 1 in 4 photos of other things still get a disease name. Soil report photos are stored, but the values are typed by the farmer.
+- The leaf check is tested only on photos from the collections it learned from; no photo taken by the team or a farmer has been tested yet. Field accuracy is unknown for 5 of its 9 diseases (see [docs/leaf-model.md](docs/leaf-model.md)). Soil report photos are stored, but the values are typed by the farmer.
 - Voice input uses the browser's speech recognition (Chrome, Edge); NVIDIA's hosted speech models open to our key do not accept Bangla.
 - Crop calendars, water needs and pH limits are simplified planning values, still to be checked against BRRI and BARI guides.
 
