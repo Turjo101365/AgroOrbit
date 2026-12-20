@@ -95,6 +95,7 @@ export function Health() {
         <section className="panel result" aria-live="polite" aria-busy={checking}>
           {checking ? <p className="checking"><i /><i /><i /> {t('Checking the photo (a sleeping server can take a minute)', 'ছবি পরীক্ষা হচ্ছে (ঘুমন্ত সার্ভারে এক মিনিট লাগতে পারে)')}</p> : leaf ? <>
             {(leaf.warning || leaf.model.status !== 'ship') && <p className="leaf-warn" role="alert"><b>{t('Experimental model', 'পরীক্ষামূলক মডেল')}</b> {t('It has not met AgroOrbit\'s accuracy marks. Do not rely on it alone.', 'এটি অ্যাগ্রোঅরবিটের নির্ভুলতার মান পূরণ করেনি। শুধু এর ওপর নির্ভর করবেন না।')}</p>}
+            <p className="leaf-warn"><b>{L(leaf.notice ? [leaf.notice.en, leaf.notice.bn] : ['Experimental: not yet tested on independent farm photos.', 'পরীক্ষামূলক: স্বাধীনভাবে সংগ্রহ করা খামারের ছবিতে এখনও পরীক্ষা হয়নি।'])}</b></p>
             <div className="res-head"><span className="badge warn">{t('Photo estimate, not a diagnosis', 'ছবি দেখে অনুমান, রোগ নির্ণয় নয়')}</span><h2>{leaf.not_sure ? t('Not sure', 'নিশ্চিত নয়') : L(name(leaf.label))}</h2></div>
             {(leaf.confusion || BLIGHTS.has(leaf.top3[0]?.class)) && <p className="leaf-warn"><b>{t('Sheath blight or bacterial leaf blight: this model cannot tell them apart.', 'খোলপোড়া নাকি ব্যাকটেরিয়াজনিত পাতা পোড়া: এই মডেল দুটিকে আলাদা করতে পারে না।')}</b></p>}
             {leaf.label !== 'Not a Rice Leaf' && <><h3>{t('Closest matches', 'সবচেয়ে কাছের মিল')}</h3>
