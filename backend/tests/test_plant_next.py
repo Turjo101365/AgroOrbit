@@ -124,3 +124,11 @@ def test_no_internal_words_in_answers(dec21):
         a = graph.ask(q, W, "bn" if graph.bn_share(q) > 0.5 else "en", EAST, llm=None)["answer"].lower()
         assert not any(b in a for b in BANNED)
     assert not any(b in graph.answer({"verified": False, "language": "bn", "route": "unknown", "tools": []})["answer"] for b in BANNED)
+
+
+def test_unknown_never_calls_the_model():
+    class Boom:
+        def invoke(self, _):
+            raise AssertionError("the model must not answer an unmatched question")
+    s = graph.ask("How do I fix my tractor?", W, "en", EAST, llm=Boom())
+    assert not s["used_llm"] and s["answer"].startswith("I don't have information on that yet")

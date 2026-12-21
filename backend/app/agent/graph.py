@@ -32,7 +32,7 @@ ROUTES = [
     ("water", r"water|irrigat|পানি|সেচ"),
     ("soil", r"soil|ph\b|মাটি"),
     ("source", r"source|data|nasa|তথ্য|উৎস"),
-    ("ranking", r"why|first|best|rank|compare|current|score|কেন|প্রথম|ভালো|সেরা|স্কোর"),
+    ("ranking", r"why|first|best|rank|compare|current|score|\b(keno|prothom|valo|bhalo|shera|sera)\b|কেন|প্রথম|ভালো|সেরা|স্কোর"),
     ("guide", r"when|season|plant|sow|grow|crop|mung|mustard|boro|aman|aus|wheat|flood|কখন|মৌসুম|ফসল|লাগা|বন্যা"),
 ]
 
@@ -238,9 +238,8 @@ def template(state: State) -> str:
 
 SYSTEM = """You are AgroOrbit's farm assistant. Answer the farmer's question in {lang}, in at most four short sentences.
 Use ONLY the facts in TOOL RESULTS. Do not add any number that is not in them. Do not give a score of your own.
-If the scores are marked sample, say they are sample scores. Never mention "tool results" or the "rule engine".
-If these facts do not answer the question, say "I don't have information on that yet" (in Bangla: "এ বিষয়ে এখনও আমার কাছে তথ্য নেই")
-and list what you can answer: {can}.
+If the scores are marked sample, say they are sample scores. If the tool results do not answer the question, say so.
+Never write the words "tool results" or "rule engine" in your answer.
 {feedback}"""
 
 
@@ -258,11 +257,11 @@ def draft(state: State, config: RunnableConfig) -> State:
     llm = (config.get("configurable") or {}).get("llm", "auto")
     if llm == "auto":
         llm = get_llm()
-    if llm is None or state["route"] in ("no_weights", "leaf", "plant_now") or any("error" in c for c in state["tools"]) and state["route"] != "soil":
+    if llm is None or state["route"] in ("no_weights", "leaf", "plant_now", "unknown") or any("error" in c for c in state["tools"]) and state["route"] != "soil":
         return {"draft": template(state), "used_llm": False}
     lang = "Bangla (Bengali script, Bangla digits are fine)" if state["language"] == "bn" else "English"
     fb = f"Your last answer failed a check: {state['feedback']}. Fix it." if state.get("feedback") else ""
-    msgs = [("system", SYSTEM.format(lang=lang, feedback=fb, can=CAN_ANSWER[1 if state["language"] == "bn" else 0])),
+    msgs = [("system", SYSTEM.format(lang=lang, feedback=fb)),
             ("human", f"QUESTION: {state['question']}\n\nTOOL RESULTS:\n{json.dumps(_one_language(state['tools'], state['language']), ensure_ascii=False)}")]
     try:
         text = llm.invoke(msgs).content
