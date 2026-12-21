@@ -164,3 +164,43 @@ def test_empty_guide_search_is_a_plain_dont_know():
 def test_chat_lists_every_refused_crop_like_the_panel(dec21):
     a = graph.ask("What should I plant now?", W, "en", EAST, llm=None)["answer"]
     assert "Not Boro rice" in a and "Not Aman rice" in a
+
+
+@pytest.mark.parametrize("q,lang,want,not_in", [
+    ("Can I plant boro now?", "en", ["Boro rice can be planted from 16 January.", "It is refused on this plot:", "58%"], ["Wheat", "Mungbean"]),
+    ("Can I plant wheat now?", "en", ["Wheat can be planted now, until 31 December.", "It is risky here:", "71%"], ["Boro", "Aman"]),
+    ("এখন কি বোরো লাগাতে পারি?", "bn", ["বোরো ধান ১৬ জানুয়ারি থেকে লাগানো যায়।", "এই জমিতে এটি বাতিল:", "৫৮%"], ["গম", "মুগডাল"]),
+])
+def test_one_crop_now_answers_for_that_crop_only(dec21, q, lang, want, not_in):
+    s = graph.ask(q, W, lang, EAST, llm=None)
+    assert s["route"] == "plant_now" and s["verified"] and not s["used_llm"]
+    assert all(w in s["answer"] for w in want), s["answer"]
+    assert not any(w in s["answer"] for w in not_in), s["answer"]
+
+
+def test_one_crop_allowed_on_canal(dec21):
+    a = graph.ask("Can I plant mustard now?", W, "en", CANAL, llm=None)["answer"]
+    assert "Mustard" in a and "It is allowed on this plot." in a and "Wheat" not in a
+
+
+@pytest.mark.parametrize("q,lang", [("mug kokhon lagabo", "bn"), ("মুগডাল কখন লাগাব?", "bn"), ("mug kokhon lagabo", "en")])
+def test_mung_questions_get_the_mungbean_guide(q, lang):
+    s = graph.ask(q, W, lang, EAST, llm=None)
+    assert s["route"] == "guide"
+    a = s["answer"]
+    assert ("মুগডাল" if lang == "bn" else "Mungbean") in a, a
+    assert "বন্যা" not in a.split("মুগডাল")[0] and "flood" not in a.lower().split("mungbean")[0], a
+
+
+@pytest.mark.parametrize("q,lang,route,frag", [
+    ("What should I plant now?", "en", "plant_now", "Not Boro rice"),
+    ("এখন কী লাগাব?", "bn", "plant_now", "বোরো ধান নয়"),
+    ("বৃষ্টি ২০% কমলে কী হবে?", "bn", "rain", "২০%"),
+    ("বৃষ্টি ২০% কমলে কোন চক্র সবচেয়ে ভালো?", "bn", "rain", "২০%"),
+    ("Why is this one first?", "en", "ranking", "ranks first"),
+    ("boro dhan kokhon lagabo?", "bn", "guide", "বোরো"),
+    ("আমার ধানের পাতায় দাগ", "bn", "leaf", "ফসলের স্বাস্থ্য"),
+])
+def test_existing_questions_keep_route_and_answer(dec21, q, lang, route, frag):
+    s = graph.ask(q, W, lang, EAST, llm=None)
+    assert s["route"] == route and frag in s["answer"], s["answer"]

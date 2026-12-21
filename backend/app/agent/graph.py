@@ -86,10 +86,13 @@ def route(state: State) -> State:
     return {"route": "unknown"}
 
 
-BANGLISH = {"boro": "বোরো", "aman": "আমন", "aus": "আউশ", "mug": "মুগডাল", "mung": "মুগডাল", "shorisha": "সরিষা",
+BANGLISH = {"boro": "বোরো", "aman": "আমন", "aus": "আউশ", "mug": "মুগডাল মুগডালে", "mung": "মুগডাল মুগডালে", "shorisha": "সরিষা",
             "sorisha": "সরিষা", "gom": "গম", "dhan": "ধান", "kokhon": "কখন", "lagabo": "লাগানো", "bonna": "বন্যা"}
 MONTHS_EN = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]
 MONTHS_BN = ["জানুয়ারি", "ফেব্রুয়ারি", "মার্চ", "এপ্রিল", "মে", "জুন", "জুলাই", "আগস্ট", "সেপ্টেম্বর", "অক্টোবর", "নভেম্বর", "ডিসেম্বর"]
+CROP_WORDS = {"boro": r"\bboro\b|বোরো", "aman": r"\baman\b|আমন", "aus": r"\baus\b|আউশ",
+              "mustard": r"\b(mustard|shorisha|sorisha)\b|সরিষা", "mung": r"\b(mung|mungbean|mug)\b|মুগ",
+              "wheat": r"\b(wheat|gom)\b|গম"}
 CAN_ANSWER = ("what to plant now, crop seasons, less rain, water, soil, the ranking and data sources",
               "এখন কী লাগাবেন, ফসলের মৌসুম, কম বৃষ্টি, পানি, মাটি, ক্রম ও তথ্যের উৎস")
 
@@ -138,8 +141,10 @@ def tools(state: State) -> State:
         plot = state.get("plot") or {}
         soil = engine.Soil(**plot["soil"]) if plot.get("soil") else None
         today = engine.today_dhaka()
+        named = [k for k, pat in CROP_WORDS.items() if re.search(pat, q)]
         calls.append({"tool": "plant_now", "today": today.isoformat(), "slot": engine.slot_of(today), "months_ahead": 4,
                       "plot": plot.get("name_en"), "plot_bn": plot.get("name_bn"),
+                      "only": named[0] if len(named) == 1 else None,  # one crop named: answer for that crop only
                       "crops": engine.next_crops(plot.get("land_type", "medium-high"), plot.get("irrigation", False), soil, today)})
         sources.append(rule_src)
     if r == "source":
@@ -149,6 +154,8 @@ def tools(state: State) -> State:
         query = state["question"]
         if state["language"] == "bn" and bn_share(query) < 0.5:  # Banglish: add the Bangla words so Bangla guides match
             query += " " + " ".join(b for w, b in BANGLISH.items() if re.search(rf"\b{w}\b", q))
+        elif re.search(r"\b(mug|mung)\b", q):  # Banglish mung on the English page: match the mungbean paragraph
+            query += " mungbean pulse"
         docs = get_retriever().invoke(query)
         lang = state["language"]
         docs = sorted(docs, key=lambda d: d.metadata["language"] != lang)[:2]
@@ -183,6 +190,20 @@ def template(state: State) -> str:
         where = (pn.get("plot_bn") or pn["plot"]) if bn else pn["plot"]
         head = pick(f"Today is {_day(pn['today'], False)}" + (f". On {where}:" if where else ". With no plot chosen:"),
                     f"আজ {_day(pn['today'], True)}" + (f"। {where}:" if where else "। কোনো জমি বাছাই করা নেই:"))
+        tail = pick("Simplified calendar. Confirm dates with your agriculture officer.", "সরলীকৃত ক্যালেন্ডার। তারিখ আপনার কৃষি কর্মকর্তার কাছে নিশ্চিত করুন।")
+        if pn.get("only"):
+            c = next(x for x in crops if x["crop"] == pn["only"])
+            when = (pick(f"{cname(c)} can be planted now, until {_day(c['closes'], False)}.", f"{cname(c)} এখন লাগানো যায়, {_day(c['closes'], True)} পর্যন্ত।")
+                    if c["open_now"] else pick(f"{cname(c)} can be planted from {_day(c['opens'], False)}.", f"{cname(c)} {_day(c['opens'], True)} থেকে লাগানো যায়।"))
+            if c["status"] == "refused":
+                why = " ".join(pick(k["reason_en"], bn_num(k["reason_bn"])) for k in c["checks"][:3] if k["passed"] is False)
+                verdict = pick(f"It is refused on this plot: {why}", f"এই জমিতে এটি বাতিল: {why}")
+            elif c["status"] == "risky":
+                k = next(k for k in c["checks"] if k["name"] == "water")
+                verdict = pick(f"It is risky here: {k['reason_en']}", f"এখানে এটি ঝুঁকিপূর্ণ: {bn_num(k['reason_bn'])}")
+            else:
+                verdict = pick("It is allowed on this plot.", "এই জমিতে এটি অনুমোদিত।")
+            return " ".join((head, when, verdict, tail))
         soon = [c for c in crops if c["status"] != "refused" and c["slot"] - pn["slot"] <= 8]
         parts = []
         for c in soon:
@@ -197,7 +218,6 @@ def template(state: State) -> str:
         refused = [c for c in crops if c["status"] == "refused"]  # same list as the Planner panel
         no = " ".join(pick(f"Not {cname(c)}: {k['reason_en']}", f"{cname(c)} নয়: {bn_num(k['reason_bn'])}")
                       for c in refused for k in c["checks"][:3] if k["passed"] is False)
-        tail = pick("Simplified calendar. Confirm dates with your agriculture officer.", "সরলীকৃত ক্যালেন্ডার। তারিখ আপনার কৃষি কর্মকর্তার কাছে নিশ্চিত করুন।")
         return " ".join(x for x in (head, body, no, tail) if x)
     if r == "no_weights":
         return pick("Every priority is at zero. Raise at least one slider on the Compare page.",
