@@ -70,9 +70,13 @@ def bn_share(text: str) -> float:
     return sum(1 for c in letters if BN.match(c)) / max(1, len(letters))
 
 
+# Common Banglish words that never appear in an English question: a Latin question with one of them answers in Bangla.
+BANGLISH_WORDS = r"\b(kokhon|lagabo|lagai|lagate|ekhon|keno|kemon|koto|amar|korbo|korte|hobe|kothay|dhan|bhalo|valo|prothom|brishti|jomi|pani|mati)\b"
+
+
 def detect(state: State) -> State:
-    # Bangla letters in the question win over the page; else the page (keeps Banglish on the Bangla page); else English.
-    lang = "bn" if bn_share(state["question"]) > 0.5 else state.get("language") or "en"
+    # Bangla letters or Banglish words in the question win over the page; else the page (keeps Banglish on the Bangla page); else English.
+    lang = "bn" if bn_share(state["question"]) > 0.5 or re.search(BANGLISH_WORDS, state["question"].lower()) else state.get("language") or "en"
     return {"language": lang, "retries": 0, "tools": [], "sources": [], "checks": []}
 
 

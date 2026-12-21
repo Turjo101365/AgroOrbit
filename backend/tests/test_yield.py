@@ -369,3 +369,19 @@ def test_ml_baselines_labelled_simulated(client, monkeypatch, tmp_path):
     monkeypatch.setattr(config, "ROOT", tmp_path)
     b = client.get("/ml/baselines").json()
     assert b["simulated"] is True and "rules" in b["label"]
+
+
+def test_ml_baselines_missing_file_is_200_with_note(client, monkeypatch, tmp_path):
+    from app import config
+    monkeypatch.setattr(config, "ROOT", tmp_path)
+    r = client.get("/ml/baselines")
+    assert r.status_code == 200 and r.json()["available"] is False and "/ml/yield/metrics" in r.json()["note"]
+
+
+def test_openapi_has_summaries_and_marks_writes(client):
+    paths = client.get("/openapi.json").json()["paths"]
+    ops = [(p, mth, op) for p, v in paths.items() for mth, op in v.items()]
+    assert ops and all(op.get("summary") and op.get("description") for _, _, op in ops)
+    for p, mth in [("/plots", "post"), ("/plots/{plot_id}/soil", "post"), ("/soil/{soil_id}", "patch"), ("/plans", "post")]:
+        assert "WRITES" in paths[p][mth]["description"]
+    assert "exact search at POST /rl/propose" in paths["/rl/policies"]["get"]["description"]

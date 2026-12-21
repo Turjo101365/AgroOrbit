@@ -20,7 +20,7 @@ MAX_PHOTO = 10 * 1024 * 1024
 PHOTO_TYPES = {"image/jpeg": ".jpg", "image/png": ".png", "image/webp": ".webp"}
 
 
-@router.get("/health", tags=["core"])
+@router.get("/health", tags=["core"], summary="Server health", description="Reports whether the API and database are up. Read only.")
 def health(db: Session = Depends(get_db)):
     db.execute(text("select 1"))
     s = get_settings()
@@ -30,12 +30,12 @@ def health(db: Session = Depends(get_db)):
             "tracing": bool(s.langsmith_api_key)}
 
 
-@router.get("/crops", response_model=list[CropOut], tags=["core"])
+@router.get("/crops", response_model=list[CropOut], tags=["core"], summary="List crops", description="The crops the rules know, with their seasons. Read only.")
 def crops(db: Session = Depends(get_db)):
     return db.scalars(select(m.Crop)).all()
 
 
-@router.get("/climate", tags=["core"])
+@router.get("/climate", tags=["core"], summary="Climate record", description="Yearly rain, and monthly rain and soil wetness, from NASA POWER, 1995-2024. Read only.")
 def climate(db: Session = Depends(get_db)):
     years = db.scalars(select(m.ClimateYear).order_by(m.ClimateYear.year)).all()
     months = db.scalars(select(m.ClimateMonth).order_by(m.ClimateMonth.month)).all()
@@ -86,12 +86,12 @@ def plot_soil(p: m.Plot | None) -> engine.Soil | None:
     return engine.Soil(ph=s.ph, texture=s.texture, confirmed=True)
 
 
-@router.get("/rotations", tags=["rotations"])
+@router.get("/rotations", tags=["rotations"], summary="List rotations", description="The sample rotations with their scores. Read only.")
 def rotations(db: Session = Depends(get_db)):
     return load_rotations(db)
 
 
-@router.post("/rotations/score", tags=["rotations"])
+@router.post("/rotations/score", tags=["rotations"], summary="Rank rotations", description="Scores the rotations with your priority weights and an optional rain drop. Writes nothing.")
 def score_rotations(body: ScoreRequest, db: Session = Depends(get_db)):
     if not any(body.weights):
         raise HTTPException(422, "Every priority is at zero. Raise at least one.")
@@ -106,7 +106,7 @@ def score_rotations(body: ScoreRequest, db: Session = Depends(get_db)):
     return {"weights": body.weights, "drop": body.drop, "rotations": out}
 
 
-@router.post("/rotations/place", tags=["rotations"])
+@router.post("/rotations/place", tags=["rotations"], summary="Place crops in time", description="Places a crop sequence on the calendar. Writes nothing.")
 def place(body: PlaceRequest):
     placed = engine.place(list(body.crops))
     if placed is None:
@@ -115,7 +115,7 @@ def place(body: PlaceRequest):
     return {"fits": True, "slots": data.SLOTS, "placed": [p.__dict__ for p in placed]}
 
 
-@router.post("/rotations/margin", tags=["rotations"])
+@router.post("/rotations/margin", tags=["rotations"], summary="Safety margin", description="How far a rotation's score stays above a safe line with 10-40% less rain. Writes nothing.")
 def margin(body: MarginRequest, db: Session = Depends(get_db)):
     if body.rotation_id:
         r = next((x for x in load_rotations(db) if x["id"] == body.rotation_id), None)
@@ -133,7 +133,7 @@ def margin(body: MarginRequest, db: Session = Depends(get_db)):
             "after": {d: round(engine.after(scores, loss, body.weights, d), 1) for d in data.DROPS}, "method": method}
 
 
-@router.post("/rotations/check", tags=["rotations"])
+@router.post("/rotations/check", tags=["rotations"], summary="Rule check", description="Checks a crop sequence against land, water and soil rules, optionally for a plot. Writes nothing.")
 def check_rotation(body: PlaceRequest, plot_id: int | None = None, db: Session = Depends(get_db)):
     """Rule scores and checks for any crop list, optionally on one plot."""
     p = get_plot(db, plot_id)
@@ -142,12 +142,12 @@ def check_rotation(body: PlaceRequest, plot_id: int | None = None, db: Session =
 
 # --- plots and soil -------------------------------------------------------------------------
 
-@router.get("/plots", response_model=list[PlotOut], tags=["plots"])
+@router.get("/plots", response_model=list[PlotOut], tags=["plots"], summary="List plots", description="All saved plots. Read only.")
 def plots(db: Session = Depends(get_db)):
     return db.scalars(select(m.Plot).options(selectinload(m.Plot.soil_reports)).order_by(m.Plot.id)).all()
 
 
-@router.post("/plots", response_model=PlotOut, status_code=201, tags=["plots"])
+@router.post("/plots", response_model=PlotOut, status_code=201, tags=["plots"], summary="Add a plot", description="WRITES data: saves a new plot.")
 def add_plot(body: PlotIn, db: Session = Depends(get_db)):
     p = m.Plot(**body.model_dump(exclude={"name_bn"}), name_bn=body.name_bn or body.name_en)
     db.add(p)
@@ -156,12 +156,12 @@ def add_plot(body: PlotIn, db: Session = Depends(get_db)):
     return p
 
 
-@router.get("/plots/{plot_id}", response_model=PlotOut, tags=["plots"])
+@router.get("/plots/{plot_id}", response_model=PlotOut, tags=["plots"], summary="Get a plot", description="One plot with its land type, irrigation and soil. Read only.")
 def plot(plot_id: int, db: Session = Depends(get_db)):
     return get_plot(db, plot_id)
 
 
-@router.post("/plots/{plot_id}/soil", response_model=SoilOut, status_code=201, tags=["plots"])
+@router.post("/plots/{plot_id}/soil", response_model=SoilOut, status_code=201, tags=["plots"], summary="Add a soil report", description="WRITES data: saves a soil report (pH and an optional photo) for a plot.")
 async def add_soil(plot_id: int, photo: UploadFile | None = File(None), ph: float | None = Form(None),
                    organic_carbon: float | None = Form(None), texture: str | None = Form(None),
                    db: Session = Depends(get_db)):
@@ -190,7 +190,7 @@ async def add_soil(plot_id: int, photo: UploadFile | None = File(None), ph: floa
     return r
 
 
-@router.patch("/soil/{soil_id}", response_model=SoilOut, tags=["plots"])
+@router.patch("/soil/{soil_id}", response_model=SoilOut, tags=["plots"], summary="Edit or confirm a soil report", description="WRITES data: changes or confirms a soil report.")
 def patch_soil(soil_id: int, body: SoilPatch, db: Session = Depends(get_db)):
     r = db.get(m.SoilReport, soil_id)
     if r is None:
@@ -206,7 +206,7 @@ def patch_soil(soil_id: int, body: SoilPatch, db: Session = Depends(get_db)):
 
 # --- plans ------------------------------------------------------------------------------------
 
-@router.post("/plans", response_model=PlanOut, status_code=201, tags=["plans"])
+@router.post("/plans", response_model=PlanOut, status_code=201, tags=["plans"], summary="Save a plan", description="WRITES data: saves a crop plan for a plot.")
 def add_plan(body: PlanIn, db: Session = Depends(get_db)):
     get_plot(db, body.plot_id)
     if engine.place(list(body.crops)) is None:
@@ -218,7 +218,7 @@ def add_plan(body: PlanIn, db: Session = Depends(get_db)):
     return p
 
 
-@router.get("/plans/{plan_id}", response_model=PlanOut, tags=["plans"])
+@router.get("/plans/{plan_id}", response_model=PlanOut, tags=["plans"], summary="Get a plan", description="One saved plan. Read only.")
 def plan(plan_id: int, db: Session = Depends(get_db)):
     p = db.get(m.Plan, plan_id)
     if p is None:
@@ -226,7 +226,7 @@ def plan(plan_id: int, db: Session = Depends(get_db)):
     return p
 
 
-@router.get("/crops/next", tags=["core"])
+@router.get("/crops/next", tags=["core"], summary="What can I plant next", description="Crops by opening date for a plot, each allowed, risky or refused. Simplified calendar. Read only.")
 def crops_next(plot_id: int | None = None, db: Session = Depends(get_db)):
     """What can be planted next on a plot, from today's date in Dhaka. Existing crop checks only."""
     p = get_plot(db, plot_id)
