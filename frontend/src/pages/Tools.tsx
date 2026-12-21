@@ -25,7 +25,7 @@ function ScoredBy({ server, loading }: { server: boolean; loading: boolean }) {
 
 export function Field() {
   const { t, L, n, plot, setPlot } = useApp();
-  const { plots } = useApi();
+  const { plots, status } = useApi();
   const p = PLOTS[plot];
   const sp = serverPlot(plots, p.name[0]);
   return (
@@ -42,7 +42,7 @@ export function Field() {
           </svg>
           <dl className="facts">
             <dt>{t('Plot', 'জমি')}</dt><dd>{L(p.name)}</dd><dt>{t('Area', 'আয়তন')}</dt><dd>{n(p.area)} {t('ha', 'হেক্টর')}</dd>
-            <dt>{t('District', 'জেলা')}</dt><dd>{t('Sunamganj', 'সুনামগঞ্জ')}</dd><dt>{t('Land type', 'জমির ধরন')}</dt><dd>{sp ? L(LAND[sp.land_type] ?? [sp.land_type, sp.land_type]) : t('Medium-high', 'মাঝারি উঁচু')}</dd>
+            <dt>{t('District', 'জেলা')}</dt><dd>{t('Sunamganj', 'সুনামগঞ্জ')}</dd><dt>{t('Land type', 'জমির ধরন')}</dt><dd>{sp ? L(LAND[sp.land_type] ?? [sp.land_type, sp.land_type]) : status === 'offline' ? t('Unavailable: the server is not connected', 'পাওয়া যাচ্ছে না: সার্ভার যুক্ত নেই') : t('Loading land type…', 'জমির ধরন লোড হচ্ছে…')}</dd>
             {sp && <><dt>{t('Irrigation', 'সেচ')}</dt><dd>{sp.irrigation ? t('Yes', 'আছে') : t('No', 'নেই')}</dd></>}
           </dl>
           <p className="src">{t('Plots and field details are examples.', 'জমি ও তথ্যগুলো উদাহরণ।')}</p>
