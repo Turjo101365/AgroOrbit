@@ -64,3 +64,63 @@ def test_crops_next_api(client, monkeypatch):
     assert r["today"] == "2026-12-21" and r["slot"] == 11 and r["plot"]["name_en"] == "East plot"
     assert by_crop(r["crops"])["wheat"]["open_now"]
     assert client.get("/crops/next?plot_id=999").status_code == 404
+
+
+# --- chat -------------------------------------------------------------------------------------
+
+from app.agent import graph  # noqa: E402
+
+W = [1, 1, 1, 1, 1]
+EAST = {"name_en": "East plot", "name_bn": "পূর্ব জমি", "land_type": "low", "irrigation": False, "soil": None}
+CANAL = {"name_en": "Canal plot", "name_bn": "খালের জমি", "land_type": "medium-low", "irrigation": True, "soil": None}
+BANNED = ("tool results", "rule engine results", "নিয়ম ইঞ্জিনের ফলাফল")
+
+
+@pytest.fixture
+def dec21(monkeypatch):
+    monkeypatch.setattr(engine, "today_dhaka", lambda: date(2026, 12, 21))
+
+
+@pytest.mark.parametrize("q,lang", [("What should I plant now?", "en"), ("What can I grow this month?", "en"),
+                                    ("এখন কী লাগাব?", "bn"), ("ekhon ki lagabo?", "bn"), ("ei mashe ki chash korbo?", "bn")])
+def test_plant_now_uses_the_calendar_not_the_model(dec21, q, lang):
+    class Boom:
+        def invoke(self, _):
+            raise AssertionError("the model must not write this answer")
+    s = graph.ask(q, W, lang, EAST, llm=Boom())
+    assert s["route"] == "plant_now" and s["verified"] and not s["used_llm"]
+    a = s["answer"]
+    assert ("২১ ডিসেম্বর" if lang == "bn" else "21 December") in a
+    assert ("ঝুঁকিপূর্ণ" if lang == "bn" else "risky") in a and ("৫৮%" if lang == "bn" else "58%") in a
+
+
+def test_plant_now_canal(dec21):
+    a = graph.ask("What should I plant now?", W, "en", CANAL, llm=None)["answer"]
+    assert "Wheat can be planted now, until 31 December" in a and "Boro rice from 16 January" in a and "Mungbean from 1 March" in a
+    assert "risky" not in a and "Not " not in a
+
+
+@pytest.mark.parametrize("q,lang", [("আমার ধানের পাতায় দাগ", "bn"), ("My rice leaves are yellow", "en"),
+                                    ("dhaner patay dag", "bn"), ("What disease is this?", "en")])
+def test_leaf_questions_point_to_photo_check(q, lang):
+    s = graph.ask(q, W, lang, EAST, llm=None)
+    assert s["route"] == "leaf" and s["verified"]
+    assert ("ফসলের স্বাস্থ্য" if lang == "bn" else "Crop health") in s["answer"]
+    assert not any(w in s["answer"].lower() for w in ("dose", "spray", "ml", "gram", "মাত্রা"))
+
+
+def test_unknown_says_so_and_lists_topics():
+    a = graph.ask("Tell me about tractors", W, "en", None, llm=None)["answer"]
+    assert a.startswith("I don't have information on that yet") and "what to plant now" in a
+
+
+def test_banglish_boro_question_gets_bangla_guide_with_flash_flood():
+    a = graph.ask("boro dhan kokhon lagabo?", W, "bn", EAST, llm=None)["answer"]
+    assert "জানুয়ারি" in a and "আকস্মিক বন্যা" in a
+
+
+def test_no_internal_words_in_answers(dec21):
+    for q in ("What should I plant now?", "Tell me about tractors", "বৃষ্টি ২০% কমলে কী হবে?", "আমার ধানের পাতায় দাগ"):
+        a = graph.ask(q, W, "bn" if graph.bn_share(q) > 0.5 else "en", EAST, llm=None)["answer"].lower()
+        assert not any(b in a for b in BANNED)
+    assert not any(b in graph.answer({"verified": False, "language": "bn", "route": "unknown", "tools": []})["answer"] for b in BANNED)

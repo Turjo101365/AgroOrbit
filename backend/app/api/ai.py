@@ -29,7 +29,7 @@ async def ask(body: AskRequest, db: Session = Depends(get_db)):
     plot = None
     if p is not None:
         soil = plot_soil(p)
-        plot = {"name_en": p.name_en, "land_type": p.land_type, "irrigation": p.irrigation,
+        plot = {"name_en": p.name_en, "name_bn": p.name_bn, "land_type": p.land_type, "irrigation": p.irrigation,
                 "soil": soil.__dict__ if soil else None}
     s = await run_in_threadpool(graph.ask, body.question, body.weights, body.language, plot)
     run = m.AgentRun(question=body.question, language=s["language"], route=s["route"], tools=s["tools"],
