@@ -18,7 +18,7 @@ const LIMITS: { title: Pair; text: Pair }[] = [
   { title: ['Sample scores', 'নমুনা স্কোর'], text: ['Rotation scores and rain losses are examples, not field results.', 'রোটেশনের স্কোর ও বৃষ্টির ক্ষতি উদাহরণ, মাঠের ফলাফল নয়।'] },
   { title: ['Area climate', 'এলাকার জলবায়ু'], text: ['NASA POWER describes a wide area, not one field. The jump after 2015 needs checking against gauges.', 'নাসা পাওয়ার বড় এলাকার হিসাব দেয়, একটি জমির নয়। ২০১৫ সালের পরের বৃদ্ধি স্থানীয় মাপে যাচাই দরকার।'] },
   { title: ['Simplified calendar', 'সরলীকৃত পঞ্জিকা'], text: ['Season windows do not cover every variety. Confirm dates with BRRI, BARI or an extension officer.', 'সব জাতের সময় এতে নেই। ব্রি, বারি বা কৃষি কর্মকর্তার কাছে তারিখ নিশ্চিত করুন।'] },
-  { title: ['Floods not modelled', 'বন্যা হিসাবে নেই'], text: ['Deep haor land floods in the monsoon. Check that Aman suits your land.', 'গভীর হাওর বর্ষায় ডুবে যায়। আপনার জমিতে আমন চলে কি না দেখুন।'] },
+  { title: ['Floods are simplified', 'বন্যা সরলীকৃত'], text: ['We check land type and season, not real flood forecasts. Deep haor land floods in the monsoon.', 'আমরা জমির ধরন ও মৌসুম দেখি, আসল বন্যার পূর্বাভাস নয়। গভীর হাওর বর্ষায় ডুবে যায়।'] },
 ];
 const SDGS: { no: number; name: Pair; text: Pair }[] = [
   { no: 1, name: ['No poverty', 'দারিদ্র্য বিলোপ'], text: ['Target 1.5', 'লক্ষ্য ১.৫'] }, { no: 2, name: ['Zero hunger', 'ক্ষুধা মুক্তি'], text: ['Target 2.4', 'লক্ষ্য ২.৪'] },

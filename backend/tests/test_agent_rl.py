@@ -27,7 +27,7 @@ def test_verify_loops_back_on_invented_number():
 def test_gives_up_after_two_retries():
     llm = FakeLLM(["It is 99."] * 3)
     s = graph.ask("Why is Rotation A first?", [25, 20, 25, 20, 10], llm=llm)
-    assert llm.calls == 3 and not s["verified"] and s["answer"].startswith("I could not check")
+    assert llm.calls == 3 and not s["verified"] and s["answer"].startswith("The AI answer could not be checked")
 
 
 def test_wrong_language_fails():

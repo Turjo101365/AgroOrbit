@@ -42,6 +42,8 @@ export interface ProposeReply {
   policy: string; simulated: boolean; proposals: Proposal[]; refused_by_rules: { crop: CropId; checks: Check[] }[];
   plan?: PlanStep[]; plan_value?: number; worst_case?: number; max_crops_per_year?: number; n_crops?: number;
 }
+export interface NextCrop { crop: CropId; name_en: string; name_bn: string; slot: number; opens: string; closes: string; open_now: boolean; allowed: boolean; status: 'allowed' | 'risky' | 'refused'; checks: Check[] }
+export interface NextReply { today: string; slot: number; plot: { id: number; name_en: string; name_bn: string } | null; crops: NextCrop[] }
 export interface YieldReply {
   label_en: string; label_bn: string; district: string; crop: CropId; target_year: number;
   estimate: number; low: number; high: number; confidence: 'low' | 'normal'; unit: string;
@@ -66,6 +68,7 @@ export const api = {
   yieldEstimate: (district: string, crop: CropId) =>
     call<YieldReply>('/ml/yield', { method: 'POST', json: { district, crop } }),
   plots: () => call<ServerPlot[]>('/plots'),
+  next: (plot_id?: number) => call<NextReply>(`/crops/next${plot_id ? `?plot_id=${plot_id}` : ''}`),
   leaf(photo: Blob, name: string) {
     const form = new FormData();
     form.append('photo', photo, name || 'leaf.jpg');

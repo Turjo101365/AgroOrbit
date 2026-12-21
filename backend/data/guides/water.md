@@ -9,6 +9,6 @@ Alternate wetting and drying lets a rice field dry for a few days between irriga
 
 Mustard, mungbean and wheat need much less water than rice. In AgroOrbit their water need is set to low or medium, and rice to medium or high.
 
-Monthly rain at the pilot location, from NASA POWER, is lowest from November to February and highest from May to September.
+Monthly rain at the sample location (Sunamganj, 25.07 N 91.40 E), from NASA POWER, is lowest from November to February and highest from May to September.
 
 This is an AgroOrbit planning note in our own words. Check figures with BRRI guides before use.

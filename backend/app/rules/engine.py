@@ -4,6 +4,7 @@ score / after / ranked / margin / place are a direct port of frontend/src/lib.ts
 The crop checks (season, land, water, soil) are rule-of-thumb planning values, marked method="rule".
 """
 from dataclasses import asdict, dataclass, field
+from datetime import date, datetime, timedelta, timezone
 
 from app import data
 
@@ -206,3 +207,46 @@ def rotation_rule(crops: list[str], land_type: str = "medium-high", irrigation: 
     loss = {d: round(sum(r.loss[d] for r in res) / n, 1) for d in data.DROPS}
     return dict(fits=True, misfit=None, crops=[r.to_dict() for r in res], scores=scores, loss=loss, method="rule",
                 allowed=all(r.allowed for r in res))
+
+
+# --- planting calendar ------------------------------------------------------------------------
+
+DHAKA = timezone(timedelta(hours=6))  # Bangladesh has no daylight saving
+
+
+def today_dhaka() -> date:
+    return datetime.now(DHAKA).date()
+
+
+def slot_of(d: date) -> int:
+    """Half-month slot 0-23 counted from 1 July: 1-15 is the first half, 16-end the second."""
+    return ((d.month - 7) % 12) * 2 + (1 if d.day >= 16 else 0)
+
+
+def slot_dates(slot: int, today: date) -> tuple[date, date]:
+    """First and last calendar day of a slot, counted from the crop year (from 1 July) that holds today."""
+    year0 = today.year if today.month >= 7 else today.year - 1
+    months = 6 + slot // 2  # months from 1 January of year0
+    y, mo = year0 + months // 12, months % 12 + 1
+    if slot % 2 == 0:
+        return date(y, mo, 1), date(y, mo, 15)
+    nxt = date(y + mo // 12, mo % 12 + 1, 1)
+    return date(y, mo, 16), nxt - timedelta(days=1)
+
+
+def next_crops(land_type: str, irrigation: bool, soil: Soil | None, today: date) -> list[dict]:
+    """Each crop's next planting window from today, with the existing crop checks. No new scores."""
+    now = slot_of(today)
+    out = []
+    for crop, c in data.CROPS.items():
+        start = next_start(crop, now)
+        if start is None:
+            continue
+        last = c["late"] + 24 * ((start - c["early"]) // 24)  # late slot of the same window
+        r = crop_result(crop, start, land_type, irrigation, soil)
+        dry = not irrigation and season_water(crop, start, start + c["length"]) < 0.95
+        status = "refused" if not r.allowed else "risky" if dry else "allowed"
+        out.append(dict(crop=crop, name_en=c["name_en"], name_bn=c["name_bn"], slot=start,
+                        opens=slot_dates(start, today)[0].isoformat(), closes=slot_dates(last, today)[1].isoformat(),
+                        open_now=start == now, allowed=r.allowed, status=status, checks=[asdict(k) for k in r.checks]))
+    return sorted(out, key=lambda x: x["slot"])
