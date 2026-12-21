@@ -219,8 +219,7 @@ def test_two_crops_keep_the_full_list(dec21):
 @pytest.mark.parametrize("lang", ["bn", "en"])
 def test_mung_dal_gets_the_mungbean_guide(lang):
     a = graph.ask("mung dal kokhon lagabo", W, lang, EAST, llm=None)["answer"]
-    assert "মুগডাল" in a or "Mungbean" in a
-    assert "flood" not in a.lower() and "বন্যা" not in a
+    assert ("মুগডাল ডালজাতীয় ফসল" if lang == "bn" else "Mungbean is a short pulse crop") in a, a  # the mungbean paragraph, not the flood one
 
 
 def test_data_source_keeps_route():
