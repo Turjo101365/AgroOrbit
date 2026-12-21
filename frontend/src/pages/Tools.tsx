@@ -115,8 +115,8 @@ function PlantNow() {
   const sp = serverPlot(plots, PLOTS[plot].name[0]);
   const next = useServer(() => api.next(sp?.id), [sp?.id], 0);
   const title = <h2>{t('What can I plant next?', 'এরপর কী লাগাতে পারি?')}</h2>;
-  if (status !== 'online' || !sp) return <section className="panel muted-panel">{title}<p className="src">{status === 'waking' ? t('Waiting for the server…', 'সার্ভারের অপেক্ষা…') : t('The server is not connected, so planting dates cannot be checked now.', 'সার্ভার যুক্ত নেই, তাই এখন লাগানোর তারিখ যাচাই করা যাচ্ছে না।')}</p></section>;
-  const d = next.data;
+  if (status !== 'online' || !sp) return <section className="panel muted-panel">{title}<p className="src">{status !== 'offline' ? t('Waiting for the server…', 'সার্ভারের অপেক্ষা…') : t('The server is not connected, so planting dates cannot be checked now.', 'সার্ভার যুক্ত নেই, তাই এখন লাগানোর তারিখ যাচাই করা যাচ্ছে না।')}</p></section>;
+  const d = next.data?.plot?.id === sp.id ? next.data : null;  // never show the last plot's crops under this plot's name
   const soon = d?.crops.filter(c => c.status !== 'refused' && c.slot - d.slot <= 8) ?? [];
   const refused = d?.crops.filter(c => c.status === 'refused') ?? [];
   return (

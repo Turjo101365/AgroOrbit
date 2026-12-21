@@ -25,15 +25,15 @@ RULE_SOURCE_BN = {"name": "অ্যাগ্রোঅরবিট নিয়�
 NASA_SOURCE = {"name": "NASA POWER, 25.07 N 91.40 E, 1995-2024", "url": "https://power.larc.nasa.gov/"}
 
 ROUTES = [
-    ("leaf", r"leaf|leaves|spot|disease|yellow|blight|\b(pata|patay|patar|dag|rog|holud)\b|পাতা|দাগ|রোগ|হলুদ"),
-    ("plant_now", r"(\bnow\b|this month|right now|\bekhon\b|\bei mash|এখন|এই মাস)[^?]*(plant|sow|grow|lagab|lagai|lagan|chash|লাগা|বুন|চাষ)"
-                  r"|(plant|sow|grow|lagab|lagai|লাগা|বুন|চাষ)[^?]*(\bnow\b|this month|\bekhon\b|এখন|এই মাস)"),
+    ("leaf", r"\b(leaf|leaves|spots?|diseased?|blight)\b|\byellow(ing)?\s+(leaf|leaves)|\b(dag|rog|holud pata|pata holud)\b|দাগ|রোগ|হলুদ পাতা|পাতা হলুদ"),  # পাতা alone also means "page"
     ("rain", r"rain|drought|dry|বৃষ্টি|খরা"),
+    ("plant_now", r"(\bnow\b|this month|\bnext\b|\bekhon\b|\bei mash|এখন|এই মাস|এরপর)[^?]*(plant|sow|grow|crop|lagab|lagai|lagan|chash|লাগা|বুন|চাষ|ফসল)"
+                  r"|(plant|sow|grow|crop|lagab|lagai|লাগা|বুন|চাষ|ফসল)[^?]*(\bnow\b|this month|\bnext\b|\bekhon\b|এখন|এই মাস|এরপর)"),
     ("water", r"water|irrigat|পানি|সেচ"),
     ("soil", r"soil|ph\b|মাটি"),
     ("source", r"source|data|nasa|তথ্য|উৎস"),
     ("ranking", r"why|first|best|rank|compare|current|score|\b(keno|prothom|valo|bhalo|shera|sera)\b|কেন|প্রথম|ভালো|সেরা|স্কোর"),
-    ("guide", r"when|season|plant|sow|grow|crop|mung|mustard|boro|aman|aus|wheat|flood|কখন|মৌসুম|ফসল|লাগা|বন্যা"),
+    ("guide", r"when|season|plant|sow|grow|crop|mung|mustard|boro|aman|aus|wheat|flood|\b(dhan|kokhon|lagabo|lagai|gom|shorisha|sorisha|bonna|mug)\b|কখন|মৌসুম|ফসল|লাগা|বন্যা"),
 ]
 
 
@@ -138,7 +138,7 @@ def tools(state: State) -> State:
         plot = state.get("plot") or {}
         soil = engine.Soil(**plot["soil"]) if plot.get("soil") else None
         today = engine.today_dhaka()
-        calls.append({"tool": "plant_now", "today": today.isoformat(), "slot": engine.slot_of(today),
+        calls.append({"tool": "plant_now", "today": today.isoformat(), "slot": engine.slot_of(today), "months_ahead": 4,
                       "plot": plot.get("name_en"), "plot_bn": plot.get("name_bn"),
                       "crops": engine.next_crops(plot.get("land_type", "medium-high"), plot.get("irrigation", False), soil, today)})
         sources.append(rule_src)
@@ -158,6 +158,8 @@ def tools(state: State) -> State:
                 s = {"name": d.metadata["source_name"], "url": d.metadata["source_url"]}
                 if s not in sources:
                     sources.append(s)
+    if r in ("guide", "water") and not calls:  # nothing found: the plain don't-know answer, not a failed check
+        return {"tools": calls, "sources": sources, "route": "unknown"}
     return {"tools": calls, "sources": sources}
 
 
@@ -192,7 +194,7 @@ def template(state: State) -> str:
             parts.append(when)
         body = pick("; ".join(parts) + "." if parts else "No allowed crop opens in the next 4 months.",
                     "; ".join(parts) + "।" if parts else "আগামী ৪ মাসে কোনো অনুমোদিত ফসল নেই।")
-        refused = [c for c in crops if c["status"] == "refused" and c["slot"] - pn["slot"] <= 8]
+        refused = [c for c in crops if c["status"] == "refused"]  # same list as the Planner panel
         no = " ".join(pick(f"Not {cname(c)}: {k['reason_en']}", f"{cname(c)} নয়: {bn_num(k['reason_bn'])}")
                       for c in refused for k in c["checks"][:3] if k["passed"] is False)
         tail = pick("Simplified calendar. Confirm dates with your agriculture officer.", "সরলীকৃত ক্যালেন্ডার। তারিখ আপনার কৃষি কর্মকর্তার কাছে নিশ্চিত করুন।")
