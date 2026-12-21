@@ -105,7 +105,7 @@ export function Planner() {
 
 /** A calendar date like "16 Jan" in the page's language; ISO dates are read as calendar days, not times. */
 function day(iso: string, lang: 'en' | 'bn') {
-  return new Date(`${iso}T00:00:00Z`).toLocaleDateString(lang === 'bn' ? 'bn-BD' : 'en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' });
+  return new Date(`${iso}T00:00:00Z`).toLocaleDateString(lang === 'bn' ? 'bn-BD' : 'en-GB', { day: 'numeric', month: lang === 'bn' ? 'long' : 'short', timeZone: 'UTC' });
 }
 
 /** What the rules allow on this plot from today's date: open windows in the next 4 months, and refused crops. */
