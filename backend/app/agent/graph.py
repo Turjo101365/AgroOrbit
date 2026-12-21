@@ -25,6 +25,9 @@ RULE_SOURCE_BN = {"name": "অ্যাগ্রোঅরবিট নিয়�
 NASA_SOURCE = {"name": "NASA POWER, 25.07 N 91.40 E, 1995-2024", "url": "https://power.larc.nasa.gov/"}
 
 ROUTES = [
+    ("leaf", r"leaf|leaves|spot|disease|yellow|blight|\b(pata|patay|patar|dag|rog|holud)\b|পাতা|দাগ|রোগ|হলুদ"),
+    ("plant_now", r"(\bnow\b|this month|right now|\bekhon\b|\bei mash|এখন|এই মাস)[^?]*(plant|sow|grow|lagab|lagai|lagan|chash|লাগা|বুন|চাষ)"
+                  r"|(plant|sow|grow|lagab|lagai|লাগা|বুন|চাষ)[^?]*(\bnow\b|this month|\bekhon\b|এখন|এই মাস)"),
     ("rain", r"rain|drought|dry|বৃষ্টি|খরা"),
     ("water", r"water|irrigat|পানি|সেচ"),
     ("soil", r"soil|ph\b|মাটি"),
@@ -83,6 +86,19 @@ def route(state: State) -> State:
     return {"route": "unknown"}
 
 
+BANGLISH = {"boro": "বোরো", "aman": "আমন", "aus": "আউশ", "mug": "মুগডাল", "mung": "মুগডাল", "shorisha": "সরিষা",
+            "sorisha": "সরিষা", "gom": "গম", "dhan": "ধান", "kokhon": "কখন", "lagabo": "লাগানো", "bonna": "বন্যা"}
+MONTHS_EN = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]
+MONTHS_BN = ["জানুয়ারি", "ফেব্রুয়ারি", "মার্চ", "এপ্রিল", "মে", "জুন", "জুলাই", "আগস্ট", "সেপ্টেম্বর", "অক্টোবর", "নভেম্বর", "ডিসেম্বর"]
+CAN_ANSWER = ("what to plant now, crop seasons, less rain, water, soil, the ranking and data sources",
+              "এখন কী লাগাবেন, ফসলের মৌসুম, কম বৃষ্টি, পানি, মাটি, ক্রম ও তথ্যের উৎস")
+
+
+def _day(iso: str, bn: bool) -> str:
+    _, mo, d = (int(x) for x in iso.split("-"))
+    return f"{bn_num(d)} {MONTHS_BN[mo - 1]}" if bn else f"{d} {MONTHS_EN[mo - 1]}"
+
+
 def _ranked(weights, drop=0):
     rows = []
     for r in data.ROTATIONS:
@@ -118,11 +134,22 @@ def tools(state: State) -> State:
             sources.append(rule_src)
         else:
             calls.append({"tool": "soil_check", "error": "no_confirmed_report"})
+    if r == "plant_now":
+        plot = state.get("plot") or {}
+        soil = engine.Soil(**plot["soil"]) if plot.get("soil") else None
+        today = engine.today_dhaka()
+        calls.append({"tool": "plant_now", "today": today.isoformat(), "slot": engine.slot_of(today),
+                      "plot": plot.get("name_en"), "plot_bn": plot.get("name_bn"),
+                      "crops": engine.next_crops(plot.get("land_type", "medium-high"), plot.get("irrigation", False), soil, today)})
+        sources.append(rule_src)
     if r == "source":
         calls.append({"tool": "data_sources", "climate": NASA_SOURCE["name"], "samples": "rotation scores and plots"})
         sources.append(NASA_SOURCE)
-    if r in ("guide", "soil", "unknown", "water"):
-        docs = get_retriever().invoke(state["question"])
+    if r in ("guide", "soil", "water"):  # "unknown" gets the plain don't-know answer, not a loosely matched guide
+        query = state["question"]
+        if state["language"] == "bn" and bn_share(query) < 0.5:  # Banglish: add the Bangla words so Bangla guides match
+            query += " " + " ".join(b for w, b in BANGLISH.items() if re.search(rf"\b{w}\b", q))
+        docs = get_retriever().invoke(query)
         lang = state["language"]
         docs = sorted(docs, key=lambda d: d.metadata["language"] != lang)[:2]
         if docs:
@@ -142,6 +169,34 @@ def template(state: State) -> str:
     name = lambda x: x["name_bn"] if bn else x["name_en"]
     t = {c["tool"]: c for c in state["tools"]}
     r = state["route"]
+    if r == "leaf":
+        return pick("I can't diagnose leaf spots or disease from a chat message. Use the photo check on the Crop health page, "
+                    "and show the leaves to your agriculture officer before you treat anything.",
+                    "চ্যাট থেকে পাতার দাগ বা রোগ নির্ণয় করা যায় না। ফসলের স্বাস্থ্য পাতায় ছবি দিয়ে যাচাই করুন, "
+                    "আর কোনো চিকিৎসার আগে পাতা আপনার কৃষি কর্মকর্তাকে দেখান।")
+    if r == "plant_now" and "plant_now" in t:
+        pn = t["plant_now"]
+        crops = pn["crops"]
+        cname = lambda c: c["name_bn"] if bn else c["name_en"]
+        where = (pn.get("plot_bn") or pn["plot"]) if bn else pn["plot"]
+        head = pick(f"Today is {_day(pn['today'], False)}" + (f". On {where}:" if where else ". With no plot chosen:"),
+                    f"আজ {_day(pn['today'], True)}" + (f"। {where}:" if where else "। কোনো জমি বাছাই করা নেই:"))
+        soon = [c for c in crops if c["status"] != "refused" and c["slot"] - pn["slot"] <= 8]
+        parts = []
+        for c in soon:
+            when = (pick(f"{cname(c)} can be planted now, until {_day(c['closes'], False)}", f"{cname(c)} এখন লাগানো যায়, {_day(c['closes'], True)} পর্যন্ত")
+                    if c["open_now"] else pick(f"{cname(c)} from {_day(c['opens'], False)}", f"{cname(c)} {_day(c['opens'], True)} থেকে"))
+            if c["status"] == "risky":
+                why = next(k for k in c["checks"] if k["name"] == "water")
+                when += pick(f" (risky: {why['reason_en'].rstrip('.')})", f" (ঝুঁকিপূর্ণ: {bn_num(why['reason_bn'].rstrip('।'))})")
+            parts.append(when)
+        body = pick("; ".join(parts) + "." if parts else "No allowed crop opens in the next 4 months.",
+                    "; ".join(parts) + "।" if parts else "আগামী ৪ মাসে কোনো অনুমোদিত ফসল নেই।")
+        refused = [c for c in crops if c["status"] == "refused" and c["slot"] - pn["slot"] <= 8]
+        no = " ".join(pick(f"Not {cname(c)}: {k['reason_en']}", f"{cname(c)} নয়: {bn_num(k['reason_bn'])}")
+                      for c in refused for k in c["checks"][:3] if k["passed"] is False)
+        tail = pick("Simplified calendar. Confirm dates with your agriculture officer.", "সরলীকৃত ক্যালেন্ডার। তারিখ আপনার কৃষি কর্মকর্তার কাছে নিশ্চিত করুন।")
+        return " ".join(x for x in (head, body, no, tail) if x)
     if r == "no_weights":
         return pick("Every priority is at zero. Raise at least one slider on the Compare page.",
                     "সব অগ্রাধিকার শূন্য। তুলনা পাতায় অন্তত একটি স্লাইডার বাড়ান।")
@@ -177,13 +232,15 @@ def template(state: State) -> str:
     if "guide_search" in t:
         chunk = t["guide_search"]["chunks"][0]
         return pick(f"From \"{chunk['source']}\": {chunk['text']}", f"\"{chunk['source']}\" থেকে: {chunk['text']}")
-    return pick("I can answer about the ranking, water, less rain, soil, crop seasons and data sources. I found no guide for this question.",
-                "আমি ক্রম, পানি, কম বৃষ্টি, মাটি, ফসলের মৌসুম ও তথ্যের উৎস নিয়ে উত্তর দিতে পারি। এই প্রশ্নের কোনো নির্দেশিকা পাইনি।")
+    return pick(f"I don't have information on that yet. I can answer about {CAN_ANSWER[0]}.",
+                f"এ বিষয়ে এখনও আমার কাছে তথ্য নেই। আমি উত্তর দিতে পারি: {CAN_ANSWER[1]}।")
 
 
 SYSTEM = """You are AgroOrbit's farm assistant. Answer the farmer's question in {lang}, in at most four short sentences.
 Use ONLY the facts in TOOL RESULTS. Do not add any number that is not in them. Do not give a score of your own.
-If the scores are marked sample, say they are sample scores. If the tool results do not answer the question, say so.
+If the scores are marked sample, say they are sample scores. Never mention "tool results" or the "rule engine".
+If these facts do not answer the question, say "I don't have information on that yet" (in Bangla: "এ বিষয়ে এখনও আমার কাছে তথ্য নেই")
+and list what you can answer: {can}.
 {feedback}"""
 
 
@@ -201,11 +258,11 @@ def draft(state: State, config: RunnableConfig) -> State:
     llm = (config.get("configurable") or {}).get("llm", "auto")
     if llm == "auto":
         llm = get_llm()
-    if llm is None or state["route"] in ("no_weights",) or any("error" in c for c in state["tools"]) and state["route"] != "soil":
+    if llm is None or state["route"] in ("no_weights", "leaf", "plant_now") or any("error" in c for c in state["tools"]) and state["route"] != "soil":
         return {"draft": template(state), "used_llm": False}
     lang = "Bangla (Bengali script, Bangla digits are fine)" if state["language"] == "bn" else "English"
     fb = f"Your last answer failed a check: {state['feedback']}. Fix it." if state.get("feedback") else ""
-    msgs = [("system", SYSTEM.format(lang=lang, feedback=fb)),
+    msgs = [("system", SYSTEM.format(lang=lang, feedback=fb, can=CAN_ANSWER[1 if state["language"] == "bn" else 0])),
             ("human", f"QUESTION: {state['question']}\n\nTOOL RESULTS:\n{json.dumps(_one_language(state['tools'], state['language']), ensure_ascii=False)}")]
     try:
         text = llm.invoke(msgs).content
@@ -236,7 +293,7 @@ def verify(state: State) -> State:
     stray = [x for x in NUM.findall(text) if not any(abs(float(x) - a) < 0.051 for a in allowed)]
     share = bn_share(state["draft"])
     lang_ok = share > 0.5 if state["language"] == "bn" else share < 0.2  # against the language detect() chose
-    needs_source = state["route"] not in ("no_weights", "unknown") and not any("error" in c for c in state["tools"])
+    needs_source = state["route"] not in ("no_weights", "unknown", "leaf") and not any("error" in c for c in state["tools"])
     checks = [
         {"name": "numbers_from_tools", "passed": not stray, "detail": f"not in tool results: {stray}" if stray else "ok"},
         {"name": "source_present", "passed": bool(state["sources"]) or not needs_source, "detail": f"{len(state['sources'])} sources"},
@@ -258,7 +315,7 @@ def answer(state: State) -> State:
     if state["verified"]:
         return {"answer": state["draft"]}
     bn = state["language"] == "bn"
-    note = "আমি উত্তরটি যাচাই করতে পারিনি। নিয়ম ইঞ্জিনের ফলাফল:" if bn else "I could not check the AI answer. Rule engine results:"
+    note = "এআই উত্তরটি যাচাই করা যায়নি, তাই নির্দিষ্ট উত্তর দেখানো হলো:" if bn else "The AI answer could not be checked, so here is the fixed answer:"
     return {"answer": f"{note} {template(state)}", "used_llm": False}
 
 
