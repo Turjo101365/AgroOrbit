@@ -188,7 +188,7 @@ def test_mung_questions_get_the_mungbean_guide(q, lang):
     s = graph.ask(q, W, lang, EAST, llm=None)
     assert s["route"] == "guide"
     a = s["answer"]
-    assert ("মুগডাল" if lang == "bn" else "Mungbean") in a, a
+    assert "মুগডাল" in a, a  # Banglish answers in Bangla on any page
     assert "বন্যা" not in a.split("মুগডাল")[0] and "flood" not in a.lower().split("mungbean")[0], a
 
 
@@ -219,9 +219,21 @@ def test_two_crops_keep_the_full_list(dec21):
 @pytest.mark.parametrize("lang", ["bn", "en"])
 def test_mung_dal_gets_the_mungbean_guide(lang):
     a = graph.ask("mung dal kokhon lagabo", W, lang, EAST, llm=None)["answer"]
-    assert ("মুগডাল ডালজাতীয় ফসল" if lang == "bn" else "Mungbean is a short pulse crop") in a, a  # the mungbean paragraph, not the flood one
+    assert "মুগডাল ডালজাতীয় ফসল" in a, a  # the mungbean paragraph, not the flood one; Banglish answers in Bangla on any page
 
 
 def test_data_source_keeps_route():
     s = graph.ask("What is the data source?", W, "en", EAST, llm=None)
     assert s["route"] == "source" and "NASA POWER" in s["answer"]
+
+
+@pytest.mark.parametrize("q", ["boro dhan kokhon lagabo?", "boro dhan kokhon lagabo"])
+@pytest.mark.parametrize("page", ["en", "bn"])
+def test_banglish_answers_in_bangla_on_any_page(q, page):
+    s = graph.ask(q, W, page, EAST, llm=None)
+    assert s["language"] == "bn" and s["route"] == "guide" and "বোরো ধান জানুয়ারি থেকে" in s["answer"], s["answer"]
+
+
+@pytest.mark.parametrize("q", ["What should I plant now?", "Why is this one first?", "What is the data source?", "When should I plant mungbean?"])
+def test_english_questions_stay_english(q):
+    assert graph.ask(q, W, "en", EAST, llm=None)["language"] == "en"
