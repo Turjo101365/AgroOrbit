@@ -25,7 +25,7 @@ function ScoredBy({ server, loading }: { server: boolean; loading: boolean }) {
 
 export function Field() {
   const { t, L, n, plot, setPlot } = useApp();
-  const { plots } = useApi();
+  const { plots, status } = useApi();
   const p = PLOTS[plot];
   const sp = serverPlot(plots, p.name[0]);
   return (
@@ -42,7 +42,7 @@ export function Field() {
           </svg>
           <dl className="facts">
             <dt>{t('Plot', 'জমি')}</dt><dd>{L(p.name)}</dd><dt>{t('Area', 'আয়তন')}</dt><dd>{n(p.area)} {t('ha', 'হেক্টর')}</dd>
-            <dt>{t('District', 'জেলা')}</dt><dd>{t('Sunamganj', 'সুনামগঞ্জ')}</dd><dt>{t('Land type', 'জমির ধরন')}</dt><dd>{sp ? L(LAND[sp.land_type] ?? [sp.land_type, sp.land_type]) : t('Medium-high', 'মাঝারি উঁচু')}</dd>
+            <dt>{t('District', 'জেলা')}</dt><dd>{t('Sunamganj', 'সুনামগঞ্জ')}</dd><dt>{t('Land type', 'জমির ধরন')}</dt><dd>{sp ? L(LAND[sp.land_type] ?? [sp.land_type, sp.land_type]) : status === 'offline' ? t('Unavailable: the server is not connected', 'পাওয়া যাচ্ছে না: সার্ভার যুক্ত নেই') : t('Loading land type…', 'জমির ধরন লোড হচ্ছে…')}</dd>
             {sp && <><dt>{t('Irrigation', 'সেচ')}</dt><dd>{sp.irrigation ? t('Yes', 'আছে') : t('No', 'নেই')}</dd></>}
           </dl>
           <p className="src">{t('Plots and field details are examples.', 'জমি ও তথ্যগুলো উদাহরণ।')}</p>
@@ -94,11 +94,47 @@ export function Planner() {
           <section className="panel"><h2>{t('Load a rotation', 'একটি চক্র আনুন')}</h2><div className="actions">{ROTATIONS.map(r => <button key={r.id} className="btn ghost" onClick={() => change([...r.crops])}>{L(r.name)}</button>)}</div><p className="src">{t('Season windows are simplified. Confirm variety dates with BRRI or BARI.', 'মৌসুমের সময় সরলীকৃত। ব্রি বা বারি থেকে জাতের তারিখ নিশ্চিত করুন।')}</p></section>
         </div>
         <SavedPlans />
+        <PlantNow />
         <PlotCheck />
         <MyCosts />
         <Backtest />
       </div>
     </>
+  );
+}
+
+/** A calendar date like "16 Jan" in the page's language; ISO dates are read as calendar days, not times. */
+function day(iso: string, lang: 'en' | 'bn') {
+  return new Date(`${iso}T00:00:00Z`).toLocaleDateString(lang === 'bn' ? 'bn-BD' : 'en-GB', { day: 'numeric', month: lang === 'bn' ? 'long' : 'short', timeZone: 'UTC' });
+}
+
+/** What the rules allow on this plot from today's date: open windows in the next 4 months, and refused crops. */
+function PlantNow() {
+  const { t, L, n, lang, plot } = useApp();
+  const { status, plots } = useApi();
+  const sp = serverPlot(plots, PLOTS[plot].name[0]);
+  const next = useServer(() => api.next(sp?.id), [sp?.id], 0);
+  const title = <h2>{t('What can I plant next?', 'এরপর কী লাগাতে পারি?')}</h2>;
+  if (status !== 'online' || !sp) return <section className="panel muted-panel">{title}<p className="src">{status !== 'offline' ? t('Waiting for the server…', 'সার্ভারের অপেক্ষা…') : t('The server is not connected, so planting dates cannot be checked now.', 'সার্ভার যুক্ত নেই, তাই এখন লাগানোর তারিখ যাচাই করা যাচ্ছে না।')}</p></section>;
+  const d = next.data?.plot?.id === sp.id ? next.data : null;  // never show the last plot's crops under this plot's name
+  const soon = d?.crops.filter(c => c.status !== 'refused' && c.slot - d.slot <= 8) ?? [];
+  const refused = d?.crops.filter(c => c.status === 'refused') ?? [];
+  return (
+    <section className="panel" aria-busy={next.loading}>
+      {title}
+      {next.failed ? <Note>{t('The server could not load planting dates.', 'সার্ভার লাগানোর তারিখ আনতে পারেনি।')}</Note> : !d ? <div className="skeleton" aria-label={t('Loading', 'লোড হচ্ছে')}><i /><i /><i /></div> : <>
+        <p className="src">{t('Today', 'আজ')} {day(d.today, lang)} · {L(PLOTS[plot].name)}</p>
+        <h3>{t('Opening in the next 4 months', 'আগামী ৪ মাসে যা লাগানো যায়')}</h3>
+        {soon.length ? <ul className="rule-list">{soon.map(c => (
+          <li key={c.crop} className={c.status === 'risky' ? '' : 'ok'}><div className="rule-head"><span className="dot" style={{ background: CROPS[c.crop].color }} /><b>{L(CROPS[c.crop].name)}</b>
+            <span className={`badge ${c.open_now ? 'ok' : ''}`}>{c.open_now ? t(`Open now, until ${day(c.closes, lang)}`, `এখন লাগানো যায়, ${day(c.closes, lang)} পর্যন্ত`) : t(`From ${day(c.opens, lang)} to ${day(c.closes, lang)}`, `${day(c.opens, lang)} থেকে ${day(c.closes, lang)}`)}</span>
+            {c.status === 'risky' && <span className="badge warn">{t('Risky', 'ঝুঁকিপূর্ণ')}</span>}</div>
+            {c.status === 'risky' && <ul>{c.checks.filter(k => k.name === 'water').map(k => <li key={k.name} className="skip"><Minus size={14} aria-hidden /><span>{n(L([k.reason_en, k.reason_bn]))}</span></li>)}</ul>}</li>))}</ul>
+          : <p className="src">{t('No allowed crop opens in the next 4 months.', 'আগামী ৪ মাসে কোনো অনুমোদিত ফসল নেই।')}</p>}
+        {refused.length > 0 && <><h3>{t('Refused on this plot', 'এই জমিতে বাতিল')}</h3><ul className="rule-list">{refused.map(c => <li key={c.crop} className="bad"><div className="rule-head"><span className="dot" style={{ background: CROPS[c.crop].color }} /><b>{L(CROPS[c.crop].name)}</b><span className="badge bad">{t(`From ${day(c.opens, lang)}`, `${day(c.opens, lang)} থেকে`)}</span></div><ul>{c.checks.filter(k => k.passed === false).map(k => <li key={k.name} className="bad"><X size={14} aria-hidden /><span>{n(L([k.reason_en, k.reason_bn]))}</span></li>)}</ul></li>)}</ul></>}
+        <p className="src">{t('Simplified calendar. Confirm dates with your agriculture officer.', 'সরলীকৃত ক্যালেন্ডার। তারিখ আপনার কৃষি কর্মকর্তার কাছে নিশ্চিত করুন।')}</p>
+      </>}
+    </section>
   );
 }
 
@@ -127,7 +163,7 @@ function PlotCheck() {
         <p className="src">{t('Checks: monsoon flood on this land type, rain plus irrigation against the crop’s need, and soil pH from a confirmed report.', 'যাচাই: এই জমিতে বর্ষার বন্যা, ফসলের প্রয়োজনের তুলনায় বৃষ্টি ও সেচ, এবং নিশ্চিত রিপোর্টের মাটির পিএইচ।')}</p>
       </section>
       <section className="panel" aria-busy={next.loading}>
-        <h2>{t('What to plant next', 'এরপর কী লাগাবেন')}</h2>
+        <h2>{t('Best two-year plan', 'সেরা দুই বছরের পরিকল্পনা')}</h2>
         <div className="actions" role="group" aria-label={t('Crops per year', 'বছরে কয়টি ফসল')}><span className="src">{t('Crops per year', 'বছরে কয়টি ফসল')}</span>{[1, 2, 3].map(k => <button key={k} type="button" className="btn ghost small" aria-pressed={k === perYear} onClick={() => setPerYear(k)}>{n(k)}</button>)}</div>
         {perYear === 3 && <Note>{t('Three crops a year usually means more cost and labour. Our backtest did not show higher earnings after costs.', 'বছরে তিন ফসলে সাধারণত খরচ ও শ্রম বেশি লাগে। আমাদের অতীত-পরীক্ষায় খরচ বাদ দিলে বেশি আয় দেখা যায়নি।')}</Note>}
         {next.failed ? <Note>{t('The server could not suggest a crop.', 'সার্ভার ফসল প্রস্তাব করতে পারেনি।')}</Note> : !next.data ? <div className="skeleton"><i /><i /><i /></div> : <>
@@ -139,7 +175,7 @@ function PlotCheck() {
             </li>))}</ol>
           {firstCrop && <YieldEstimate crop={firstCrop} />}
           {next.data.plan && <><h3>{t('Chosen plan (crop years start 1 July)', 'বাছাই করা পরিকল্পনা (ফসল-বছর শুরু ১ জুলাই)')}</h3>
-            <ul className="plan-years">{[0, 1].map(y => <li key={y}><b>{y ? t('Next crop year', 'পরের ফসল-বছর') : t('Rest of this crop year', 'এই ফসল-বছরের বাকি সময়')}:</b> {next.data!.plan!.filter(s => s.crop !== 'fallow' && Math.floor(s.start_slot / 24) === y).map(s => L(CROPS[s.crop as CropId].name)).join(', ') || t('no more crops', 'আর কোনো ফসল নয়')}</li>)}</ul>
+            <ul className="plan-years">{[0, 1].map(y => <li key={y}><b>{y ? t('Plan year 2', 'পরিকল্পনার ২য় বছর') : t('Plan year 1 (from July)', 'পরিকল্পনার ১ম বছর (জুলাই থেকে)')}:</b> {next.data!.plan!.filter(s => s.crop !== 'fallow' && Math.floor(s.start_slot / 24) === y).map(s => L(CROPS[s.crop as CropId].name)).join(', ') || t('no more crops', 'আর কোনো ফসল নয়')}</li>)}</ul>
             {next.data.worst_case !== undefined && next.data.plan_value !== undefined && <p className="src">{t(`Plan total of sample rule scores: ${next.data.plan_value.toFixed(2)} on average; ${next.data.worst_case.toFixed(2)} in the worst of the 23 past years (each plan year may get any past year's rain, CHIRPS 2003–2025).`, `নমুনা নিয়ম-স্কোরের মোট: গড়ে ${n(next.data.plan_value.toFixed(2))}; অতীতের ২৩ বছরের সবচেয়ে খারাপটিতে ${n(next.data.worst_case.toFixed(2))} (প্রতিটি বছরে অতীতের যেকোনো বছরের বৃষ্টি হতে পারে, CHIRPS ২০০৩–২০২৫)।`)}</p>}</>}
           {next.data.refused_by_rules.length > 0 && <><h3>{t('Refused by the rules here', 'এখানে নিয়মে বাতিল')}</h3><ul className="rule-list">{next.data.refused_by_rules.map(r => <li key={r.crop} className="bad"><div className="rule-head"><span className="dot" style={{ background: CROPS[r.crop].color }} /><b>{L(CROPS[r.crop].name)}</b></div><ul>{r.checks.map(k => <li key={k.name} className="bad"><X size={14} aria-hidden /><span>{n(L([k.reason_en, k.reason_bn]))}</span></li>)}</ul></li>)}</ul></>}
           <p className="src">{next.data.policy === 'exact_search' ? t('Ranked by an exact search over a two-year simulated plan, averaged over past rain years. The rules still decide; results are simulated.', 'অতীতের বৃষ্টির বছরগুলোর গড়ে, দুই বছরের সিমুলেটেড পরিকল্পনার পূর্ণ অনুসন্ধানে সাজানো। সিদ্ধান্ত এখনও নিয়মের; ফলাফল সিমুলেশনের।') : next.data.policy === 'rules_only' ? t('Ranked by the rule engine. RL policies are trained offline and are not on this server yet.', 'নিয়ম ইঞ্জিনে সাজানো। আরএল পলিসি অফলাইনে প্রশিক্ষিত, এখনও এই সার্ভারে নেই।') : t('Proposed by a simulated RL policy; the rules still decide.', 'সিমুলেশনে প্রশিক্ষিত আরএল পলিসির প্রস্তাব; সিদ্ধান্ত নিয়মের।')}</p>

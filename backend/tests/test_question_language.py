@@ -41,10 +41,7 @@ def language_check(state):
     return next(c for c in state["checks"][-1]["results"] if c["name"] == "language_matches")
 
 
-BANGLISH_TEMPLATE_GAP = pytest.mark.xfail(strict=True, reason=(
-    "Already on main, separate from this fix: the router does not understand Banglish, so it falls back to the "
-    "guide search, which finds only English guides for a Latin-letter query; the template then quotes English."))
-TEMPLATE_CASES = [pytest.param(*c, marks=BANGLISH_TEMPLATE_GAP) if c[0] == BANGLISH_Q else c for c in CASES]
+TEMPLATE_CASES = CASES  # the Banglish gap is closed: unmatched questions now get a plain answer in the page's language
 
 
 def test_banglish_on_bangla_page_is_answered_in_bangla_language():

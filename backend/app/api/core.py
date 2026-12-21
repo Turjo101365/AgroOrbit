@@ -224,3 +224,13 @@ def plan(plan_id: int, db: Session = Depends(get_db)):
     if p is None:
         raise HTTPException(404, "Plan not found")
     return p
+
+
+@router.get("/crops/next", tags=["core"])
+def crops_next(plot_id: int | None = None, db: Session = Depends(get_db)):
+    """What can be planted next on a plot, from today's date in Dhaka. Existing crop checks only."""
+    p = get_plot(db, plot_id)
+    today = engine.today_dhaka()
+    return {"today": today.isoformat(), "slot": engine.slot_of(today),
+            "plot": {"id": p.id, "name_en": p.name_en, "name_bn": p.name_bn} if p else None,
+            "crops": engine.next_crops(p.land_type if p else "medium-high", p.irrigation if p else False, plot_soil(p), today)}

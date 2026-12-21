@@ -466,6 +466,7 @@ Listed as required by Aethermind 2026 rule 7.2.
 
 - **Claude Code (Anthropic):** wrote most of the frontend and backend code, the pitch deck, the video animation and captions, and the thumbnail, directed by the team.
 - **Claude (Anthropic):** used as the AI design tool for the interface: layout, colours, typography, the field scene and the page components. The team reviewed, adjusted and built it into the app.
+- **Claude (Anthropic), final day:** code help (the planting calendar and chat fixes), the demo video and the demo documents. The team checked every claim against the live site.
 - **ChatGPT (OpenAI):** early project planning. The first sample rotation scores came from this plan and are not field results.
 - **Cartesia:** synthetic voice in the pitch video.
 - **NVIDIA Nemotron (build.nvidia.com):** writes agent answers from rule engine results, only when the team's key is set. It never sets a score.
