@@ -204,3 +204,25 @@ def test_mung_questions_get_the_mungbean_guide(q, lang):
 def test_existing_questions_keep_route_and_answer(dec21, q, lang, route, frag):
     s = graph.ask(q, W, lang, EAST, llm=None)
     assert s["route"] == route and frag in s["answer"], s["answer"]
+
+
+def test_banglish_gom_now_answers_for_wheat_only(dec21):
+    a = graph.ask("ekhon ki gom lagabo?", W, "bn", EAST, llm=None)["answer"]
+    assert "গম এখন লাগানো যায়, ৩১ ডিসেম্বর পর্যন্ত।" in a and "ঝুঁকিপূর্ণ" in a and "বোরো" not in a
+
+
+def test_two_crops_keep_the_full_list(dec21):
+    a = graph.ask("Can I plant boro or wheat now?", W, "en", EAST, llm=None)["answer"]
+    assert "Mungbean from 1 March" in a and "Not Boro rice" in a
+
+
+@pytest.mark.parametrize("lang", ["bn", "en"])
+def test_mung_dal_gets_the_mungbean_guide(lang):
+    a = graph.ask("mung dal kokhon lagabo", W, lang, EAST, llm=None)["answer"]
+    assert "মুগডাল" in a or "Mungbean" in a
+    assert "flood" not in a.lower() and "বন্যা" not in a
+
+
+def test_data_source_keeps_route():
+    s = graph.ask("What is the data source?", W, "en", EAST, llm=None)
+    assert s["route"] == "source" and "NASA POWER" in s["answer"]
