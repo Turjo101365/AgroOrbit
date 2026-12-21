@@ -132,3 +132,35 @@ def test_unknown_never_calls_the_model():
             raise AssertionError("the model must not answer an unmatched question")
     s = graph.ask("How do I fix my tractor?", W, "en", EAST, llm=Boom())
     assert not s["used_llm"] and s["answer"].startswith("I don't have information on that yet")
+
+
+@pytest.mark.parametrize("q,route", [("When to sow yellow mustard?", "guide"), ("dhan kokhon lagabo?", "guide"), ("gom kokhon?", "guide"),
+                                     ("My rice leaves are yellow", "leaf"), ("What if rain drops 20%?", "rain"),
+                                     ("When should I plant mungbean?", "guide")])
+def test_routes_after_review(q, route):
+    assert graph.ask(q, W, "bn" if "kokhon" in q else "en", EAST, llm=None)["route"] == route
+
+
+def test_no_crop_soon_still_verifies(monkeypatch):
+    monkeypatch.setattr(engine, "today_dhaka", lambda: date(2026, 12, 21))
+    monkeypatch.setattr(engine, "next_crops", lambda *a: [])
+    s = graph.ask("What should I plant now?", W, "en", EAST, llm=None)
+    assert s["verified"] and "next 4 months" in s["answer"]
+
+
+@pytest.mark.parametrize("q,lang,route", [
+    ("তুলনা পাতায় কী দেখায়?", "bn", "unknown"), ("What is the best crop now?", "en", "plant_now"),
+    ("What crop should I plant next?", "en", "plant_now"), ("If rain drops 20% next year, which crop?", "en", "rain"),
+    ("Why is Rotation A first?", "en", "ranking"), ("আমার ধানের পাতায় দাগ", "bn", "leaf")])
+def test_routes_after_adversarial_review(dec21, q, lang, route):
+    assert graph.ask(q, W, lang, EAST, llm=None)["route"] == route
+
+
+def test_empty_guide_search_is_a_plain_dont_know():
+    s = graph.ask("What can I sow?", W, "en", EAST, llm=None)
+    assert s["verified"] and s["answer"].startswith("I don't have information on that yet")
+
+
+def test_chat_lists_every_refused_crop_like_the_panel(dec21):
+    a = graph.ask("What should I plant now?", W, "en", EAST, llm=None)["answer"]
+    assert "Not Boro rice" in a and "Not Aman rice" in a
