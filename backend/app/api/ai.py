@@ -23,7 +23,7 @@ def _run_out(r: m.AgentRun, steps=None) -> dict:
             "used_llm": r.used_llm, "created_at": r.created_at}
 
 
-@router.post("/agent/ask", tags=["agent"])
+@router.post("/agent/ask", tags=["agent"], summary="Ask a question", description="The rules make every number; the AI only explains. Stores a run log for review.")
 async def ask(body: AskRequest, db: Session = Depends(get_db)):
     p = get_plot(db, body.plot_id)
     plot = None
@@ -40,7 +40,7 @@ async def ask(body: AskRequest, db: Session = Depends(get_db)):
     return _run_out(run)
 
 
-@router.get("/agent/runs/{run_id}", tags=["agent"])
+@router.get("/agent/runs/{run_id}", tags=["agent"], summary="Get an agent run", description="The steps and checks of one answer. Read only.")
 def agent_run(run_id: int, db: Session = Depends(get_db)):
     r = db.get(m.AgentRun, run_id)
     if r is None:
@@ -48,7 +48,7 @@ def agent_run(run_id: int, db: Session = Depends(get_db)):
     return _run_out(r)
 
 
-@router.post("/rl/propose", tags=["rl"])
+@router.post("/rl/propose", tags=["rl"], summary="Propose rotations", description="Exact search over rotations; the rules decide what is allowed. Writes nothing.")
 def propose(body: ProposeRequest, db: Session = Depends(get_db)):
     p = get_plot(db, body.plot_id)
     land = body.land_type or (p.land_type if p else "medium-high")
@@ -56,7 +56,7 @@ def propose(body: ProposeRequest, db: Session = Depends(get_db)):
                       body.max_crops_per_year)
 
 
-@router.get("/rl/policies", tags=["rl"])
+@router.get("/rl/policies", tags=["rl"], summary="RL policies", description="Offline RL experiment. Empty on the live server: plans come from the exact search at POST /rl/propose.")
 def policies(db: Session = Depends(get_db)):
     rows = db.scalars(select(m.RLPolicy).order_by(m.RLPolicy.trained_at.desc())).all()
     return [{"name": r.name, "trained_at": r.trained_at, "episodes": r.episodes, "mean_reward": r.mean_reward,
@@ -64,13 +64,13 @@ def policies(db: Session = Depends(get_db)):
              "note": r.note} for r in rows]
 
 
-@router.get("/ml/baselines", tags=["ml"])
+@router.get("/ml/baselines", tags=["ml"], summary="Simulated model comparison", description="Simulated scores (labels came from AgroOrbit's own rules). Not evidence of real accuracy. Read only.")
 def ml_baselines():
     from app.config import ROOT
     path = ROOT / "ml_results.json"
     res = json.loads(path.read_text()) if path.exists() else None
     if res is None:
-        raise HTTPException(404, "Not trained yet. Run: python -m app.ml.baselines")
+        return {"available": False, "note": "Comparison scores are not stored on the live server. See GET /ml/yield/metrics for the live yield model."}
     return {**res, "simulated": True,
             "label": "Simulated: labels came from AgroOrbit's own rules, so these scores are not evidence of real accuracy."}
 
@@ -80,7 +80,7 @@ def _yield_ready():
         raise HTTPException(404, "Yield model not trained. Run: python -m app.ml.train_yield")
 
 
-@router.post("/ml/yield", tags=["ml"])
+@router.post("/ml/yield", tags=["ml"], summary="Yield estimate", description="Yield estimate for a crop and district from the yield model. Writes nothing.")
 def ml_yield(body: YieldRequest):
     _yield_ready()
     try:
@@ -91,7 +91,7 @@ def ml_yield(body: YieldRequest):
         raise HTTPException(503, str(e))
 
 
-@router.get("/ml/yield/metrics", tags=["ml"])
+@router.get("/ml/yield/metrics", tags=["ml"], summary="Yield model metrics", description="Test scores of the live yield model. Read only.")
 def ml_yield_metrics():
     _yield_ready()
     return yield_model.metrics()
@@ -120,7 +120,7 @@ NOT_RICE = "Not a Rice Leaf"
 BLIGHTS = {"Sheath Blight", "Bacterial Leaf Blight"}
 
 
-@router.post("/health/leaf", tags=["ml"])
+@router.post("/health/leaf", tags=["ml"], summary="Leaf photo check", description="Sample result from a leaf photo, not a diagnosis. Writes nothing.")
 async def health_leaf(photo: UploadFile = File(...)):
     if photo.content_type not in PHOTO_TYPES:
         raise HTTPException(415, "Photo must be JPEG, PNG or WebP")
