@@ -1,0 +1,26 @@
+# Run the API and the website together: docker compose up --build
+# Website: http://localhost:8080   API docs: http://localhost:8000/docs
+services:
+  api:
+    build: ./backend
+    image: agroorbit-api
+    ports:
+      - "8000:8000"
+    environment:
+      CORS_ORIGINS: http://localhost:8080
+      # NVIDIA_API_KEY: put it in backend/.env and uncomment env_file below
+    # env_file: ./backend/.env
+    volumes:
+      - agroorbit-data:/app/var
+  web:
+    build:
+      context: ./frontend
+      args:
+        VITE_API_URL: http://localhost:8000
+    image: agroorbit-web
+    ports:
+      - "8080:8080"
+    depends_on:
+      - api
+volumes:
+  agroorbit-data:

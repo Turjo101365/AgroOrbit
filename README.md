@@ -498,3 +498,19 @@ Team: **Last Call**
 ---
 
 <p align="center"><sub>Part of <a href="https://github.com/Turjo101365">Tanmoy Chowdhury Turjo</a>’s portfolio · <a href="https://turjo-portfolio.onrender.com">turjo-portfolio.onrender.com</a></sub></p>
+
+## Docker
+
+GitHub Actions (`.github/workflows/docker-publish.yml`) builds two images on every push and pushes them to Docker Hub from `main` and from `v*` tags:
+
+| Image | What it runs | Port |
+|---|---|---|
+| `<dockerhub-user>/agroorbit-web` | the React frontend, served by nginx | 8080 |
+| `<dockerhub-user>/agroorbit-api` | the FastAPI backend (Render requirements, no PyTorch) | 8000 |
+
+```bash
+docker compose up --build        # both, wired together: http://localhost:8080 and http://localhost:8000/docs
+docker run -p 8000:8000 -e NVIDIA_API_KEY=... -v agroorbit-data:/app/var <dockerhub-user>/agroorbit-api
+```
+
+The API keeps its SQLite database and uploads in `/app/var`; set `DATABASE_URL` for PostgreSQL. Keys (`NVIDIA_API_KEY`, `LANGSMITH_API_KEY`, `SUPABASE_*`) are passed at run time and never copied into the image. The published web image talks to the Render API unless you build it with `--build-arg VITE_API_URL=...`.
