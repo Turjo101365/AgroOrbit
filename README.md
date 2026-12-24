@@ -305,8 +305,8 @@ Checked on 11 December 2026.
 
 | Check | Command | Result |
 |---|---|---|
-| Backend tests | `cd backend && .venv\Scripts\python -m pytest -q` | 259 passed, 3 skipped, 1 expected failure (20 December 2026, branch `final-night`) |
-| Frontend tests | `cd frontend && npm test` | 12 passed (forecast, saved plans, money) |
+| Backend tests | `cd backend && .venv\Scripts\python -m pytest -q` | 272 passed, 6 skipped with `requirements.txt` only (24 December 2026); the skipped ones need `requirements-train.txt` |
+| Frontend tests | `cd frontend && npm test` | 23 passed |
 | Frontend type check and build | `cd frontend && npm run build` | Pass |
 | Backend matches frontend | `tests/test_rules.py` | Same sample scores as the live site: Rotation A 82.6, B 77.3, C 68.2, current 58.2 |
 | Live API | `GET /health` | `{"status":"ok","database":"ok"}` |
@@ -363,7 +363,7 @@ python -m venv .venv
 .venv/Scripts/pip install -r requirements.txt
 cp .env.example .env
 .venv/Scripts/uvicorn app.main:app --reload     # http://127.0.0.1:8000/docs
-.venv/Scripts/python -m pytest -q               # 259 passed, 3 skipped, 1 xfailed
+.venv/Scripts/python -m pytest -q               # 272 passed, 6 skipped
 .venv/Scripts/python -m app.rl.train            # optional: DQN, Double DQN, PPO, offline RL
 .venv/Scripts/python -m app.ml.baselines        # optional: ML baselines
 ```
