@@ -8,12 +8,12 @@ import { CLIMATE, CROP_IDS, CROPS, DROPS, FACTORS, PLOTS, ROTATIONS, type CropId
 import { after, answer, margin, place, ranked, score, SLOTS } from '../lib';
 import { amount, money } from '../money';
 import { speak, speechOf, stopSpeech } from '../speech';
-import { loadPlans, MAX_PLANS, savePlans, withoutPlan, withPlan, type Saved } from '../plans';
 import { motionOn, Num, Rain, useFlip } from '../motion';
 import { DEFAULT_WEIGHTS, useApp, type Message } from '../state';
 import { ScoredBy } from '../components/tools/ScoredBy';
 import { PlantNow } from '../components/tools/PlantNow';
 import { PlotCheck } from '../components/tools/PlotCheck';
+import { SavedPlans } from '../components/tools/SavedPlans';
 
 const LAND: Record<string, [string, string]> = { high: ['High', 'উঁচু'], 'medium-high': ['Medium-high', 'মাঝারি উঁচু'], 'medium-low': ['Medium-low', 'মাঝারি নিচু'], low: ['Low (floods in monsoon)', 'নিচু (বর্ষায় ডোবে)'] };
 
@@ -94,40 +94,6 @@ export function Planner() {
         <Backtest />
       </div>
     </>
-  );
-}
-
-// localStorage is read inside the helpers' try, so blocked storage cannot crash the page.
-const STORE = { getItem: (k: string) => localStorage.getItem(k), setItem: (k: string, v: string) => localStorage.setItem(k, v) };
-
-/** Up to 5 named plans, kept only in this browser. */
-function SavedPlans() {
-  const { t, L, n, plan, setPlan } = useApp();
-  const [list, setList] = useState<Saved[]>(() => loadPlans(STORE, CROP_IDS));
-  const [name, setName] = useState('');
-  const [msg, setMsg] = useState('');
-  const keep = (next: Saved[]) => { setList(next); setMsg(savePlans(STORE, next) ? '' : t('This browser blocks saving. The list lasts for this visit only.', 'এই ব্রাউজার সংরক্ষণ করতে দিচ্ছে না। তালিকাটি শুধু এই ভিজিটে থাকবে।')); };
-  const save = (e: FormEvent) => {
-    e.preventDefault();
-    const next = withPlan(list, name, plan);
-    if (!next) return setMsg(name.trim() ? t(`${MAX_PLANS} plans are saved. Delete one first.`, `${n(MAX_PLANS)}টি পরিকল্পনা সংরক্ষিত। আগে একটি মুছুন।`) : t('Give the plan a name.', 'পরিকল্পনার একটি নাম দিন।'));
-    keep(next); setName('');
-  };
-  const load = (p: Saved) => (place(p.crops as CropId[]) ? (setMsg(''), setPlan(p.crops as CropId[])) : setMsg(t('This saved plan no longer fits the seasons.', 'এই সংরক্ষিত পরিকল্পনা আর মৌসুমে মেলে না।')));
-  return (
-    <section className="panel">
-      <h2>{t('Saved plans', 'সংরক্ষিত পরিকল্পনা')}</h2>
-      <p className="src">{t(`Saved on this device only. Up to ${MAX_PLANS} plans.`, `শুধু এই ডিভাইসে সংরক্ষিত। সর্বোচ্চ ${n(MAX_PLANS)}টি পরিকল্পনা।`)}</p>
-      <form className="cost-fields" onSubmit={save}>
-        <label><span>{t('Plan name', 'পরিকল্পনার নাম')}</span><input value={name} maxLength={40} onChange={e => setName(e.target.value)} /></label>
-        <button type="submit" className="btn" disabled={!plan.length}>{t('Save this plan', 'এই পরিকল্পনা সংরক্ষণ')}</button>
-      </form>
-      <div role="status">{msg && <Note>{msg}</Note>}</div>
-      {list.length ? <ul className="cost-list">{list.map(p => <li key={p.name}>
-        <b>{p.name}</b>: {p.crops.map(c => L(CROPS[c as CropId].name)).join(' → ')}
-        <div className="actions"><button type="button" className="btn ghost small" onClick={() => load(p)}>{t('Load', 'খুলুন')}</button><button type="button" className="btn ghost small" aria-label={t(`Delete ${p.name}`, `${p.name} মুছুন`)} onClick={() => keep(withoutPlan(list, p.name))}><X size={14} aria-hidden /> {t('Delete', 'মুছুন')}</button></div>
-      </li>)}</ul> : <p className="src">{t('No saved plans yet.', 'এখনও কোনো পরিকল্পনা সংরক্ষিত নেই।')}</p>}
-    </section>
   );
 }
 
