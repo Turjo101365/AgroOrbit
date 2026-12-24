@@ -105,3 +105,21 @@ def test_route_matches_whole_words_and_banglish(q, route):
 def test_banglish_water_question_finds_the_bangla_guide():
     s = graph.ask("jomite pani kom, ki korbo?", W, None, None, llm=None)
     assert s["language"] == "bn" and s["verified"] and "পানি" in s["answer"]
+
+
+@pytest.mark.parametrize("q,lang", [
+    ("What if there is 20% more rain?", "en"), ("What happens with heavy rain?", "en"), ("What if rainfall increases by 30%?", "en"),
+    ("What if the rain gets heavier?", "en"), ("beshi brishti hole ki hobe?", "bn"), ("brishti 20% beshi hole?", "bn"),
+    ("বৃষ্টি ৩০% বেশি হলে কী হবে?", "bn"), ("অতিরিক্ত বৃষ্টি হলে?", "bn"), ("বৃষ্টি অনেক বাড়লে কী হবে?", "bn"),
+])
+def test_more_rain_does_not_get_the_answer_for_less_rain(q, lang):
+    s = graph.ask(q, W, None, None, llm=None)
+    assert s["route"] == "rain" and s["language"] == lang and s["verified"]
+    assert ("I can only test less rain" if lang == "en" else "আমি শুধু কম বৃষ্টি") in s["answer"]
+
+
+@pytest.mark.parametrize("q", ["What if there is 20% less rain?", "Which rotation loses more with less rain?", "বৃষ্টি ২০% কমলে কোনটা ভালো?",
+                               "brishti 20% kom hole ki hobe?", "Is a dry year worse?"])
+def test_less_rain_is_still_tested(q):
+    s = graph.ask(q, W, None, None, llm=None)
+    assert s["route"] == "rain" and "20%" in graph.to_ascii(s["answer"]), s["answer"]

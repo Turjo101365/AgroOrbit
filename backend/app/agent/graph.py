@@ -6,6 +6,7 @@ Without a key, fixed templates write the answer, so it works offline.
 """
 import json
 import re
+import unicodedata
 from typing import Any, TypedDict
 
 from langchain_core.runnables import RunnableConfig
@@ -36,6 +37,12 @@ ROUTES = [
     ("ranking", r"why|first|best|rank|compare|current|score|\b(keno|prothom|valo|bhalo|shera|sera)\b|কেন|প্রথম|ভালো|সেরা|স্কোর"),
     ("guide", r"\b(when|season\w*|plant\w*|sow\w*|grow\w*|crops?|mung\w*|mustard|boro|aman|aus|wheat|flood\w*|dhan|kokhon|lagabo|lagai|gom|shorisha|sorisha|bonna|mug)\b|কখন|মৌসুম|ফসল|লাগা|বন্যা"),
 ]
+
+
+# The rain test only goes one way. A question about more rain must not get the answer for less rain.
+MORE_RAIN = unicodedata.normalize("NFC",
+    r"\b(more|extra|heavier|heavy|too much|excess|beshi)\s+(rain|brishti|bristi)|\brain(fall|s)?\s+(\w+\s+){0,3}(increas|rises?\b|goes up|heavier)"
+    r"|\bbri?sh?ti\s+(\S+\s+){0,2}(beshi|bare)\b|(বেশি|অতিরিক্ত|ভারী)\s+বৃষ্টি|বৃষ্টি\S*\s+(\S+\s+){0,2}(বেশি|বাড়)")
 
 
 class State(TypedDict, total=False):
@@ -128,7 +135,9 @@ def tools(state: State) -> State:
         if r == "rain":
             m = re.search(r"(\d+)\s*(%|percent|শতাংশ)", q)
             drop = int(m.group(1)) if m else 20
-        if drop not in data.DROPS:
+        if r == "rain" and re.search(MORE_RAIN, unicodedata.normalize("NFC", q)):
+            calls.append({"tool": "rain_test", "error": "more_rain", "tested": list(data.DROPS[1:])})
+        elif drop not in data.DROPS:
             calls.append({"tool": "rain_test", "error": "untested_drop", "asked": drop, "tested": list(data.DROPS[1:])})
         else:
             rows = _ranked(w, drop)
@@ -228,6 +237,9 @@ def template(state: State) -> str:
     if r == "no_weights":
         return pick("Every priority is at zero. Raise at least one slider on the Compare page.",
                     "সব অগ্রাধিকার শূন্য। তুলনা পাতায় অন্তত একটি স্লাইডার বাড়ান।")
+    if t.get("rain_test", {}).get("error") == "more_rain":
+        return pick("I can only test less rain: 10, 20, 30 or 40%. I can't test more rain or a flood yet.",
+                    "আমি শুধু কম বৃষ্টি পরীক্ষা করতে পারি: ১০, ২০, ৩০ বা ৪০%। বেশি বৃষ্টি বা বন্যা এখনও পরীক্ষা করতে পারি না।")
     if "rain_test" in t:
         return pick("I can test 10, 20, 30 or 40% less rain.", "আমি ১০, ২০, ৩০ বা ৪০% কম বৃষ্টি পরীক্ষা করতে পারি।")
     if r == "rain" and "rank_rotations" in t:
