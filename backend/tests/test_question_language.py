@@ -88,3 +88,20 @@ def test_edge_questions(question, page, want):
 
 def test_bangla_digits_do_not_count_as_bangla_letters():
     assert graph.bn_share("১২৩৪৫ rain") == 0.0 and graph.bn_share("ধান") == 1.0
+
+
+@pytest.mark.parametrize("q,route", [
+    ("How do I store grain after harvest?", "unknown"), ("Can I get training?", "unknown"), ("Show me a graph", "unknown"),
+    ("Do I need fertilizer because my land is old?", "unknown"), ("What is the price of watermelon?", "unknown"),
+    ("What happens with less rain?", "rain"), ("What if rainfall drops?", "rain"), ("Is my soil good?", "soil"), ("Is pH6.5 fine?", "soil"),
+    ("brishti kom hole ki hobe?", "rain"), ("khora hole kon fosol bhalo?", "rain"), ("jomite pani kom, ki korbo?", "water"),
+    ("sech chara boro hobe?", "water"), ("amar jomir mati kemon?", "soil"),
+])
+def test_route_matches_whole_words_and_banglish(q, route):
+    state = graph.detect({"question": q, "weights": W})
+    assert graph.route({"question": q, "weights": W, **state})["route"] == route
+
+
+def test_banglish_water_question_finds_the_bangla_guide():
+    s = graph.ask("jomite pani kom, ki korbo?", W, None, None, llm=None)
+    assert s["language"] == "bn" and s["verified"] and "পানি" in s["answer"]
