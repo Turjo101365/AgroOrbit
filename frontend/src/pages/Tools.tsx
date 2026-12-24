@@ -1,4 +1,4 @@
-import { BookOpen, Check, Loader, Minus, Monitor, Plus, Send, ServerCog, Square, Volume2, X } from 'lucide-react';
+import { BookOpen, Check, Minus, Plus, Send, Square, Volume2, X } from 'lucide-react';
 import { api, serverPlot, useApi, useServer } from '../api';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { ByMonth, Note, PageHead, RainByYear, RankList, SampleNote, Sequence, Timeline } from '../components/ui';
@@ -11,17 +11,9 @@ import { speak, speechOf, stopSpeech } from '../speech';
 import { loadPlans, MAX_PLANS, savePlans, withoutPlan, withPlan, type Saved } from '../plans';
 import { motionOn, Num, Rain, useFlip } from '../motion';
 import { DEFAULT_WEIGHTS, useApp, type Message } from '../state';
+import { ScoredBy } from '../components/tools/ScoredBy';
 
 const LAND: Record<string, [string, string]> = { high: ['High', 'উঁচু'], 'medium-high': ['Medium-high', 'মাঝারি উঁচু'], 'medium-low': ['Medium-low', 'মাঝারি নিচু'], low: ['Low (floods in monsoon)', 'নিচু (বর্ষায় ডোবে)'] };
-
-/** Shows where a number came from: the server's rule engine, or this browser. */
-function ScoredBy({ server, loading }: { server: boolean; loading: boolean }) {
-  const { t } = useApp();
-  if (loading && !server) return <span className="src-pill wait"><Loader size={13} aria-hidden className="spin" /> {t('Checking with the server…', 'সার্ভারে যাচাই হচ্ছে…')}</span>;
-  return server
-    ? <span className="src-pill live"><ServerCog size={13} aria-hidden /> {t('Scored by the server rule engine', 'সার্ভারের নিয়ম ইঞ্জিনে স্কোর')}</span>
-    : <span className="src-pill"><Monitor size={13} aria-hidden /> {t('Scored in this browser', 'এই ব্রাউজারে স্কোর')}</span>;
-}
 
 export function Field() {
   const { t, L, n, plot, setPlot } = useApp();
