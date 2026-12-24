@@ -13,6 +13,7 @@ import { motionOn, Num, Rain, useFlip } from '../motion';
 import { DEFAULT_WEIGHTS, useApp, type Message } from '../state';
 import { ScoredBy } from '../components/tools/ScoredBy';
 import { PlantNow } from '../components/tools/PlantNow';
+import { YieldEstimate } from '../components/tools/YieldEstimate';
 
 const LAND: Record<string, [string, string]> = { high: ['High', 'উঁচু'], 'medium-high': ['Medium-high', 'মাঝারি উঁচু'], 'medium-low': ['Medium-low', 'মাঝারি নিচু'], low: ['Low (floods in monsoon)', 'নিচু (বর্ষায় ডোবে)'] };
 
@@ -139,22 +140,6 @@ function PlotCheck() {
           <p className="src">{next.data.policy === 'exact_search' ? t('Ranked by an exact search over a two-year simulated plan, averaged over past rain years. The rules still decide; results are simulated.', 'অতীতের বৃষ্টির বছরগুলোর গড়ে, দুই বছরের সিমুলেটেড পরিকল্পনার পূর্ণ অনুসন্ধানে সাজানো। সিদ্ধান্ত এখনও নিয়মের; ফলাফল সিমুলেশনের।') : next.data.policy === 'rules_only' ? t('Ranked by the rule engine. RL policies are trained offline and are not on this server yet.', 'নিয়ম ইঞ্জিনে সাজানো। আরএল পলিসি অফলাইনে প্রশিক্ষিত, এখনও এই সার্ভারে নেই।') : t('Proposed by a simulated RL policy; the rules still decide.', 'সিমুলেশনে প্রশিক্ষিত আরএল পলিসির প্রস্তাব; সিদ্ধান্ত নিয়মের।')}</p>
         </>}
       </section>
-    </div>
-  );
-}
-
-/** A separate, labelled estimate from the statistical yield model. It never changes a rule score. */
-function YieldEstimate({ crop }: { crop: CropId }) {
-  const { t, L, n } = useApp();
-  const y = useServer(() => api.yieldEstimate('Sunamganj', crop), [crop], 300);
-  if (y.loading && y.data?.crop !== crop) return <p className="src">{t('Loading the yield estimate…', 'ফলনের অনুমান আসছে…')}</p>;
-  if (!y.data) return <p className="src">{t('Yield estimate unavailable right now.', 'এখন ফলনের অনুমান পাওয়া যাচ্ছে না।')}</p>;
-  const d = y.data;
-  return (
-    <div className="estimate">
-      <p><b>{t('Yield estimate', 'ফলনের অনুমান')}</b> · {L(CROPS[d.crop].name)}, {t('Sunamganj', 'সুনামগঞ্জ')}, {t(`${d.target_year} harvest`, `${n(d.target_year)} সালের ফসল`)}: <b>{n(d.estimate.toFixed(2))}</b> {t('t/ha', 'টন/হেক্টর')} ({t('likely range', 'সম্ভাব্য সীমা')} {n(d.low.toFixed(2))}–{n(d.high.toFixed(2))})
-        {d.confidence === 'low' && <span className="badge bad">{t('Low confidence', 'কম নির্ভরযোগ্য')}</span>}</p>
-      <p className="src">{t('Estimate from a statistical model of past district yields, for a normal season. It does not change the rule score.', 'অতীতের জেলাভিত্তিক ফলনের পরিসংখ্যান মডেলের অনুমান, স্বাভাবিক মৌসুমের জন্য। এটি নিয়মের স্কোর বদলায় না।')}</p>
     </div>
   );
 }
