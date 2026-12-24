@@ -3,6 +3,7 @@ import numpy as np
 import pytest
 
 torch = pytest.importorskip("torch")
+pytest.importorskip("torchvision")  # training only: requirements-train.txt
 from app.ml import train_leaf_v2 as t2  # noqa: E402
 
 V1 = {"field_macro_f1": 0.548, "blight_recall": 0.04, "internal_macro_f1": 0.851}
