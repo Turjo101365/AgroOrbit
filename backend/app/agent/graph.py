@@ -26,14 +26,15 @@ NASA_SOURCE = {"name": "NASA POWER, 25.07 N 91.40 E, 1995-2024", "url": "https:/
 
 ROUTES = [
     ("leaf", r"\b(leaf|leaves|spots?|diseased?|blight)\b|\byellow(ing)?\s+(leaf|leaves)|\b(dag|rog|holud pata|pata holud)\b|দাগ|রোগ|হলুদ পাতা|পাতা হলুদ"),  # পাতা alone also means "page"
-    ("rain", r"rain|drought|dry|বৃষ্টি|খরা"),
+    # Whole words only: "grain" and "training" are not about rain, "graph" is not about pH, "because" is not Aus rice.
+    ("rain", r"\b(rain(s|y|fall|ing|ed)?|droughts?|dry|drier|drying|brishti|bristi|khora)\b|বৃষ্টি|খরা"),
     ("plant_now", r"(\bnow\b|this month|\bnext\b|\bekhon\b|\bei mash|এখন|এই মাস|এরপর)[^?]*(plant|sow|grow|crop|lagab|lagai|lagan|chash|লাগা|বুন|চাষ|ফসল)"
                   r"|(plant|sow|grow|crop|lagab|lagai|লাগা|বুন|চাষ|ফসল)[^?]*(\bnow\b|this month|\bnext\b|\bekhon\b|এখন|এই মাস|এরপর)"),
-    ("water", r"water|irrigat|পানি|সেচ"),
-    ("soil", r"soil|ph\b|মাটি"),
-    ("source", r"source|data|nasa|তথ্য|উৎস"),
+    ("water", r"\b(water(s|ing|ed|logg\w*)?|irrigat\w*|pani(r|te)?|sech)\b|পানি|সেচ"),
+    ("soil", r"\b(soils?\b|ph(?=\d)|ph\b|mati(r|te)?\b)|মাটি"),
+    ("source", r"\b(sources?|data|nasa)\b|তথ্য|উৎস"),
     ("ranking", r"why|first|best|rank|compare|current|score|\b(keno|prothom|valo|bhalo|shera|sera)\b|কেন|প্রথম|ভালো|সেরা|স্কোর"),
-    ("guide", r"when|season|plant|sow|grow|crop|mung|mustard|boro|aman|aus|wheat|flood|\b(dhan|kokhon|lagabo|lagai|gom|shorisha|sorisha|bonna|mug)\b|কখন|মৌসুম|ফসল|লাগা|বন্যা"),
+    ("guide", r"\b(when|season\w*|plant\w*|sow\w*|grow\w*|crops?|mung\w*|mustard|boro|aman|aus|wheat|flood\w*|dhan|kokhon|lagabo|lagai|gom|shorisha|sorisha|bonna|mug)\b|কখন|মৌসুম|ফসল|লাগা|বন্যা"),
 ]
 
 
@@ -91,7 +92,8 @@ def route(state: State) -> State:
 
 
 BANGLISH = {"boro": "বোরো", "aman": "আমন", "aus": "আউশ", "mug": "মুগডাল মুগডালে", "mung": "মুগডাল মুগডালে", "shorisha": "সরিষা",
-            "sorisha": "সরিষা", "gom": "গম", "dhan": "ধান", "kokhon": "কখন", "lagabo": "লাগানো", "bonna": "বন্যা"}
+            "sorisha": "সরিষা", "gom": "গম", "dhan": "ধান", "kokhon": "কখন", "lagabo": "লাগানো", "bonna": "বন্যা",
+            "pani": "পানি", "sech": "সেচ", "mati": "মাটি"}
 MONTHS_EN = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]
 MONTHS_BN = ["জানুয়ারি", "ফেব্রুয়ারি", "মার্চ", "এপ্রিল", "মে", "জুন", "জুলাই", "আগস্ট", "সেপ্টেম্বর", "অক্টোবর", "নভেম্বর", "ডিসেম্বর"]
 CROP_WORDS = {"boro": r"\bboro\b|বোরো", "aman": r"\baman\b|আমন", "aus": r"\baus\b|আউশ",
